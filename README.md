@@ -21,7 +21,7 @@ Open `index.html` in a browser, or use the GitHub Pages link once Pages is turne
 | Shoot | Click | FIRE button |
 | Jump | Space | JUMP button |
 | Switch weapons | 1–9, mouse wheel, Q / E | Tap a weapon slot |
-| Pause | Esc | — |
+| Pause / Restart | Esc, or the Pause button | Pause button |
 | Sound | M | — |
 
 Headshots do double damage.

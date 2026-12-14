@@ -28,6 +28,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 #hpn{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:900;line-height:14px}
 .row{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:14px;margin-top:6px}
 .sv{pointer-events:auto;margin-top:8px;width:100%;min-height:34px;font:900 14px Nunito,sans-serif;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:9px;cursor:pointer}
+.svr{display:flex;gap:6px}.alt2{background:#fff}
 .sv:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #map{position:absolute;right:12px;top:12px;width:clamp(110px,22vw,170px);height:clamp(110px,22vw,170px);overflow:hidden;padding:0}
 #map canvas{width:100%;height:100%;display:block}
@@ -62,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div id="stats" class="card"><div class="hpbar"><div id="hp"></div><div id="hpn">100</div></div>
     <div class="row"><span id="sc">Score 0</span><span id="wv">Wave 1</span></div>
     <div class="row"><span id="fo">Enemies 0</span><span id="kl">KOs 0</span></div>
-    <button id="save" class="sv">Save game</button></div>
+    <div class="svr"><button id="save" class="sv">Save game</button><button id="pauseB" class="sv alt2">Pause</button></div></div>
   <div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
@@ -98,8 +99,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
 </div></div>
 <div id="pause" class="over" style="display:none"><div class="panel card">
-  <h1 class="disp">Paused</h1><p>Your progress is saved.</p>
-  <div class="btns"><button id="resume" class="disp">Continue</button></div>
+  <h1 class="disp">Paused</h1><p>Your progress is saved. Restart begins a brand-new game from Wave 1.</p>
+  <div class="btns"><button id="resume" class="disp">Continue</button><button id="restart" class="disp alt">Restart</button></div>
 </div></div>
 <div id="over" class="over" style="display:none"><div class="panel card">
   <h1 class="disp">Knocked out!</h1>
@@ -428,6 +429,9 @@ function start(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clear
 function nextWave(){wave++;toSpawn=Math.min(16,3+wave*2);spT=1.5;banner('Wave '+wave);save(wave>1)}
 function pause(){if(state!=='play')return;state='paused';firing=false;save(false);$('pause').style.display='grid'}
 function resume(){$('pause').style.display='none';state='play';lockReq()}
+let rsT=0;$('restart').onclick=()=>{const b=$('restart');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to restart';clearTimeout(rsT);
+ rsT=setTimeout(()=>{delete b.dataset.ok;b.textContent='Restart'},3000);return}delete b.dataset.ok;b.textContent='Restart';start(false)};
+$('pauseB').onclick=()=>{try{document.exitPointerLock()}catch(e){}pause()};
 function gameOver(){state='over';firing=false;clearSave();try{document.exitPointerLock()}catch(e){}let best=0;
  try{best=+localStorage.getItem('ccs-best')||0;if(score>best){best=score;localStorage.setItem('ccs-best',score)}}catch(e){}
  setTimeout(()=>{$('fs').textContent=score;$('fd').textContent=`You reached wave ${wave} with ${kills} KOs and the ${GUNS[P.own.lastIndexOf(1)].n}. Best score: ${best}.`;
