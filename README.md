@@ -4,7 +4,9 @@ A first-person 3D cartoon shooter that runs in your web browser. Explore a colou
 
 Start with a pistol, hunt the glowing chests in the streets, inside buildings and out in the jungle to unlock stronger guns, and battle the AI crew roaming the streets in waves.
 
-**Gun ladder:** Pistol → Shotgun → Rifle → Minigun → Bazooka → Rocket Launcher (fires 3 homing rockets)
+**Weapon ladder:** Pistol → Ninja Star (pierces 2 enemies) → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword (also fires a magic wave) → Bazooka → Rocket Launcher (fires 3 homing rockets)
+
+**Buildings:** one-storey shops have a single room; towers have every floor open, connected by ramps, with windows you can shoot from.
 
 ## Play
 
@@ -18,7 +20,7 @@ Open `index.html` in a browser, or use the GitHub Pages link once Pages is turne
 | Look | Mouse (click the game first) | Drag on the right side |
 | Shoot | Click | FIRE button |
 | Jump | Space | JUMP button |
-| Switch guns | 1–6, mouse wheel, Q / E | Tap a gun slot |
+| Switch weapons | 1–9, mouse wheel, Q / E | Tap a weapon slot |
 | Pause | Esc | — |
 | Sound | M | — |
 
