@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chest City Showdown</title>
-<meta name="claude:search" content="A first-person 3D cartoon shooter game played in the browser. You explore a colourful toon-shaded city with buildings you can walk inside and a jungle all around it, battle AI opponents and open treasure chests to upgrade from a pistol to a shotgun, rifle, minigun, bazooka and finally a rocket launcher. It has multi-storey towers you can climb, a ninja star, a sword and an ultra magic sword, waves of enemies, a minimap, health kits, headshots and saved progress you can continue, like an FPS or a battle-royale loot game.">
+<meta name="claude:search" content="A first-person 3D cartoon shooter game played in the browser. You explore a colourful toon-shaded city with buildings you can walk inside and a jungle all around it, battle AI opponents and open treasure chests to upgrade from a pistol to a shotgun, rifle, minigun, bazooka and finally a rocket launcher. It has drivable cars, multi-storey towers you can climb, a ninja star, a sword and an ultra magic sword, waves of enemies, a minimap, health kits, headshots and saved progress you can continue, like an FPS or a battle-royale loot game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 #banner{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:clamp(44px,9vw,92px);color:#fff;-webkit-text-stroke:3px var(--ink);text-shadow:0 6px 0 var(--ink);opacity:0;transition:opacity .3s}
 #banner.show{opacity:1}
 #hint{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:6px 16px;font-weight:900;display:none;white-space:nowrap}
+#carHint{position:absolute;left:50%;bottom:clamp(140px,19vw,160px);transform:translateX(-50%);padding:5px 14px;font-weight:900;font-size:14px;display:none;white-space:nowrap}
+#driveB{right:18px;bottom:236px;width:76px;height:76px;background:var(--gold);font-size:15px}
+.touch #driveB{display:none}.touch #driveB.on{display:block}
 #ret{position:fixed;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;display:none}
 #ret::before,#ret::after{content:'';position:absolute;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:2px}
 #ret::before{left:13px;top:0;width:4px;height:30px}#ret::after{top:13px;left:0;width:30px;height:4px}
@@ -69,7 +72,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div id="belt"></div>
   <div id="toast" class="card disp"></div>
   <div id="banner" class="disp"></div>
-  <div id="hint" class="card">Click to look around</div>
+  <div id="hint" class="card">Click to look around</div><div id="carHint" class="card"></div>
+  <button id="driveB" class="tb">DRIVE</button>
   <button id="fireB" class="tb">FIRE</button><button id="jumpB" class="tb">JUMP</button>
 </div>
 <div id="ret"></div><div id="hm" class="disp">Headshot!</div><div id="hurt"></div>
@@ -93,7 +97,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 </style>
 <div id="menu" class="over"><div class="panel card">
   <h1 class="disp">Chest City Showdown</h1>
-  <p>See the city through your own eyes. Climb the towers floor by floor, hunt the glowing chests in the streets, inside buildings and out in the jungle, to unlock stronger guns, and battle the AI crew.</p>
+  <p>See the city through your own eyes. Climb the towers, drive the cars, and battle the AI crew. Your first chest unlocks every weapon; after that, chests refill your ammo and health.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
@@ -167,10 +171,12 @@ function solve(p,r,fy=0){for(const b of around(p.x,p.z,r)){if(b.h<=fy+(b.rp?.95:
  if(d>0&&d<r){p.x=cx+dx/d*r;p.z=cz+dz/d*r}
  else if(d===0){const l=p.x-b.x1,rr=b.x2-p.x,t=p.z-b.z1,bt=b.z2-p.z,m=Math.min(l,rr,t,bt);
   if(m===l)p.x=b.x1-r;else if(m===rr)p.x=b.x2+r;else if(m===t)p.z=b.z1-r;else p.z=b.z2+r}}
+ if(fy<2)for(const c of cars)if(c!==(P&&P.drive))carPush(p,r,c);
  p.x=Math.max(-WB+r,Math.min(WB-r,p.x));p.z=Math.max(-WB+r,Math.min(WB-r,p.z))}
-function blocked(x,z,y){if(Math.abs(x)>WB||Math.abs(z)>WB)return true;const a=grid.get(gk(Math.floor(x/GS),Math.floor(z/GS)));
+function blockedS(x,z,y){if(Math.abs(x)>WB||Math.abs(z)>WB)return true;const a=grid.get(gk(Math.floor(x/GS),Math.floor(z/GS)));
  if(a)for(const b of a)if(x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2&&y>=b.y0&&y<b.h)return true;return false}
-const free=(p,r)=>!around(p.x,p.z,r).some(b=>b.y0<1.8&&b.h>.45&&p.x+r>b.x1&&p.x-r<b.x2&&p.z+r>b.z1&&p.z-r<b.z2);
+function blocked(x,z,y){if(blockedS(x,z,y))return true;if(y<2.1)for(const c of cars)if(inCar(x,z,c))return true;return false}
+const free=(p,r)=>!cars.some(c=>flat(c.p,p)<r+2.4)&&!around(p.x,p.z,r).some(b=>b.y0<1.8&&b.h>.45&&p.x+r>b.x1&&p.x-r<b.x2&&p.z+r>b.z1&&p.z-r<b.z2);
 const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function los(a,ay,b,by){const d=flat(a,b),n=Math.ceil(d/.8);for(let k=1;k<n;k++){const t=k/n;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,ay+(by-ay)*t))return false}return true}
 
@@ -228,11 +234,18 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x0=-H+ST+i*CELL,z0=-H+ST+j*CELL;
    tree(cx+rnd(-2.8,-1.2),cz+rnd(-2.5,2.5));if(RNG()<.7)tree(cx+rnd(1.2,2.8),cz+rnd(-2.5,2.5))}
   else building(cx,cz,rnd(8,9.6),rnd(8,9.6),a?1:-1,b?1:-1)}}
 const WH=new THREE.CylinderGeometry(.45,.45,.4,12).rotateZ(Math.PI/2),CARB=new THREE.BoxGeometry(2.1,1,4.2),CARC=new THREE.BoxGeometry(1.8,.8,2.2);
-function car(x,z,alongX){const g=new THREE.Group();
+const cars=[],LITE=new THREE.BoxGeometry(.4,.25,.1);
+function car(x,z,alongX){const g=new THREE.Group(),wheels=[];
  g.add(mesh(CARB,pick(['#ff4d6d','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ffffff']),0,.85,0,1.05),mesh(CARC,'#cfe8ff',0,1.7,-.2,1.05));
- for(const[wx,wz]of[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]])g.add(mesh(WH,'#222',wx,.45,wz,0,false));
- g.position.set(x,0,z);if(alongX)g.rotation.y=Math.PI/2;S.add(g);
- alongX?addBox(x-2.2,z-1.15,x+2.2,z+1.15,2.1):addBox(x-1.15,z-2.2,x+1.15,z+2.2,2.1)}
+ for(const sx of[-.6,.6])g.add(mesh(LITE,'#fff3a0',sx,.95,2.12,0,false),mesh(LITE,'#ff3b3b',sx,.95,-2.12,0,false));
+ for(const[wx,wz]of[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]]){const w=mesh(WH,'#222',wx,.45,wz,0,false);w.rotation.order='YXZ';wheels.push(w);g.add(w)}
+ const yaw=alongX?Math.PI/2:0;g.position.set(x,0,z);g.rotation.y=yaw;S.add(g);cars.push({g,p:g.position,yaw,spd:0,st:0,wheels})}
+function inCar(x,z,c,m=0){const dx=x-c.p.x,dz=z-c.p.z;if(dx*dx+dz*dz>(2.4+m)**2)return false;const s=Math.sin(c.yaw),co=Math.cos(c.yaw);
+ return Math.abs(dx*co-dz*s)<1.05+m&&Math.abs(dx*s+dz*co)<2.1+m}
+function carPush(p,r,c){const dx=p.x-c.p.x,dz=p.z-c.p.z;if(dx*dx+dz*dz>(r+2.4)**2)return;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co,
+ cx=Math.max(-1.05,Math.min(1.05,lx)),cz=Math.max(-2.1,Math.min(2.1,lz)),ex=lx-cx,ez=lz-cz,d=Math.hypot(ex,ez);let nx,nz;if(d>=r)return;
+ if(d>0){nx=cx+ex/d*r;nz=cz+ez/d*r}else if(1.05-Math.abs(lx)<2.1-Math.abs(lz)){nx=Math.sign(lx||1)*(1.05+r);nz=lz}else{nx=lx;nz=Math.sign(lz||1)*(2.1+r)}
+ p.x=c.p.x+nx*co+nz*s;p.z=c.p.z-nx*s+nz*co}
 for(let n=0;n<24;n++){const s=RNG()*(N+1)|0,b=RNG()*N|0,t=-H+ST+b*CELL+rnd(3,B-3),o=pick([-3.8,3.8]);
  if(Math.abs(lane(s)+o)>H-1)continue;RNG()<.5?car(lane(s)+o,t,false):car(t,lane(s)+o,true)}
 const gt=new THREE.CanvasTexture(gc);gt.anisotropy=8;
@@ -318,7 +331,7 @@ function setVM(t){setGun(VMG,t);VMG.gun.traverse(o=>{o.castShadow=false});const 
 // ---------- game state
 let state='menu',wave=0,score=0,kills=0,toSpawn=0,spT=0,between=0,shake=0,T=0,firing=false,saveT=10,locked=false,noLock=false;
 const foes=[],shots=[],parts=[],chests=[],kits=[],later=[];
-const newPlayer=()=>({p:V(0,0),vy:0,gr:true,swing:0,hp:100,own:GUNS.map((g,i)=>i?0:1),ammo:GUNS.map(G=>G.ammo),cur:0,cool:0,yaw:Math.PI,pitch:0,bob:0,kick:0,fl:0});
+const newPlayer=()=>({p:V(0,0),vy:0,gr:true,swing:0,drive:null,hp:100,own:GUNS.map((g,i)=>i?0:1),ammo:GUNS.map(G=>G.ammo),cur:0,cool:0,yaw:Math.PI,pitch:0,bob:0,kick:0,fl:0});
 const SHIRTS=['#ff6b6b','#f77f00','#9b5de5','#00bbf9','#00f5d4','#fee440','#f15bb5','#8ac926'],SKINS=['#ffdbac','#f1c27d','#e0ac69','#c68642','#8d5524'];
 function spawnEnemy(){const v=person(pick(SHIRTS),pick(SKINS),Math.random()<.5?pick(['#222','#6a4c93','#2a9d8f']):null);
  const allow=Math.min(5,Math.floor((wave-1)/1.5));let t=0;for(let k=0;k<allow;k++)if(Math.random()<.45)t++;t=[0,1,2,3,5,7][t];
@@ -405,6 +418,7 @@ const mm=$('mm').getContext('2d');
 function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidth=2;
  for(const c of chests)if(!c.open){mm.fillStyle='#ffc93c';mm.fillRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10);mm.strokeRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10)}
  mm.fillStyle='#ff4d6d';for(const e of foes){mm.beginPath();mm.arc(MX(e.p.x),MX(e.p.z),4.5,0,7);mm.fill()}
+ mm.fillStyle='#dfe7ef';for(const c of cars)mm.fillRect(MX(c.p.x)-3,MX(c.p.z)-3,6,6);
  mm.fillStyle='#fff';for(const kt of kits)mm.fillRect(MX(kt.p.x)-4,MX(kt.p.z)-4,8,8);
  mm.save();mm.translate(MX(P.p.x),MX(P.p.z));mm.rotate(-P.yaw);mm.fillStyle='#2f80ff';mm.strokeStyle='#fff';
  mm.beginPath();mm.moveTo(0,11);mm.lineTo(8,-7);mm.lineTo(-8,-7);mm.closePath();mm.fill();mm.stroke();mm.restore()}
@@ -416,7 +430,7 @@ function hud(){$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'li
 // ---------- flow
 function save(note){if(!P||(state!=='play'&&state!=='paused'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,x:P.p.x,z:P.p.z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
-function clearAll(){for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
+function clearAll(){if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 function start(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();P=newPlayer();
  const sv=cont?loadSave():null;wave=0;score=0;kills=0;toSpawn=0;between=0;
@@ -432,7 +446,7 @@ function resume(){$('pause').style.display='none';state='play';lockReq()}
 let rsT=0;$('restart').onclick=()=>{const b=$('restart');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to restart';clearTimeout(rsT);
  rsT=setTimeout(()=>{delete b.dataset.ok;b.textContent='Restart'},3000);return}delete b.dataset.ok;b.textContent='Restart';start(false)};
 $('pauseB').onclick=()=>{try{document.exitPointerLock()}catch(e){}pause()};
-function gameOver(){state='over';firing=false;clearSave();try{document.exitPointerLock()}catch(e){}let best=0;
+function gameOver(){state='over';firing=false;if(eng){try{eng.o.stop()}catch(e){}eng=null}clearSave();try{document.exitPointerLock()}catch(e){}let best=0;
  try{best=+localStorage.getItem('ccs-best')||0;if(score>best){best=score;localStorage.setItem('ccs-best',score)}}catch(e){}
  setTimeout(()=>{$('fs').textContent=score;$('fd').textContent=`You reached wave ${wave} with ${kills} KOs and the ${GUNS[P.own.lastIndexOf(1)].n}. Best score: ${best}.`;
   $('over').style.display='grid';$('hud').style.display='none';$('ret').style.display='none';VM.visible=false;SL.el.style.display='none'},900)}
@@ -440,7 +454,7 @@ $('play').onclick=()=>start(false);$('again').onclick=()=>start(false);$('cont')
 if(SAVE0&&SAVE0.wave){$('cont').style.display='';$('cont').textContent='Continue · Wave '+SAVE0.wave;$('play').textContent='New game';$('play').classList.add('alt')}
 addEventListener('pagehide',()=>save(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(false)});
 function openChest(c){c.open=.001;sfx('chest');score+=50;const best=P.own.lastIndexOf(1);
- if(best<5){const n=best+1;P.own[n]=1;P.ammo[n]=GUNS[n].ammo;equip(n);toast(GUNS[n].n+' unlocked!',GUNS[n].c)}
+ if(best<GUNS.length-1){P.own=GUNS.map(()=>1);P.ammo=GUNS.map(G=>G.ammo);equip(GUNS.length-1);toast('All weapons unlocked!')}
  else{P.ammo=GUNS.map(G=>G.ammo);P.hp=Math.min(100,P.hp+40);toast('Ammo refilled + health!')}
  for(let k=0;k<20;k++)part(STAR,pick([0xffe066,0xffc93c,0xffffff]),c.p.clone().setY(c.p.y+1.5),rv(4,4),1,.2,.08,12);
  later.push({t:9,f:spawnChest});renderBelt()}
@@ -449,12 +463,12 @@ function openChest(c){c.open=.001;sfx('chest');score+=50;const best=P.own.lastIn
 const keys={},SENS=.0022;
 addEventListener('keydown',e=>{keys[e.code]=true;if(state!=='play')return;const n=+e.key;if(n>=1&&n<=9)equip(n-1);
  if(e.code==='KeyM')muted=!muted,toast(muted?'Sound off':'Sound on','#fff');if(e.code==='KeyQ')cycle(-1);if(e.code==='KeyE')cycle(1);
- if(e.code==='Space'){jump();e.preventDefault()}if(e.code==='Escape'&&noLock)pause()});
+ if(e.code==='KeyF')toggleCar();if(e.code==='Space'){if(!P.drive)jump();e.preventDefault()}if(e.code==='Escape'&&noLock)pause()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===host;if(!locked&&state==='play'&&!noLock)pause()});
 document.addEventListener('pointerlockerror',()=>{noLock=true});
-addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock))return;P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
+addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive)return;P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
 host.addEventListener('mousedown',e=>{if(state!=='play'||e.button!==0)return;if(!locked&&!noLock){lockReq();return}firing=true});
 addEventListener('mouseup',()=>firing=false);
 addEventListener('wheel',e=>{if(state==='play'&&!touch)cycle(Math.sign(e.deltaY))},{passive:true});
@@ -469,10 +483,46 @@ host.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.change
 const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===SL.id){SL.id=null;SL.x=SL.y=0;SL.el.style.display='none'}if(t.identifier===LK.id)LK.id=null}};
 host.addEventListener('touchend',tEnd);host.addEventListener('touchcancel',tEnd);
 $('fireB').addEventListener('touchstart',e=>{e.preventDefault();firing=true},{passive:false});$('fireB').addEventListener('touchend',()=>firing=false);
-$('jumpB').addEventListener('touchstart',e=>{e.preventDefault();jump()},{passive:false});
+$('jumpB').addEventListener('touchstart',e=>{e.preventDefault();if(!P.drive)jump()},{passive:false});
+$('driveB').addEventListener('touchstart',e=>{e.preventDefault();toggleCar()},{passive:false});$('driveB').addEventListener('click',()=>toggleCar());
 
+// ---------- driving
+let eng=null;
+function nearCar(){let best=null,bd=3.4;if(P.p.y>1)return null;for(const c of cars){const d=flat(c.p,P.p);if(d<bd){bd=d;best=c}}return best}
+function toggleCar(){if(state!=='play'||!P)return;
+ if(P.drive){const c=P.drive,s=Math.sin(c.yaw),co=Math.cos(c.yaw);c.spd=0;let ok=false;
+  for(const lx of[2.4,-2.4,0]){const lz=lx?0:-3.6,p=V(c.p.x+lx*co+lz*s,c.p.z-lx*s+lz*co);P.drive=null;if(free(p,.5)){P.p.copy(p);ok=true;break}P.drive=c}
+  if(!ok){P.drive=null;P.p.set(c.p.x+2.4*co,0,c.p.z-2.4*s);solve(P.p,.45,0)}
+  P.yaw=c.yaw;P.pitch=0;VM.visible=true;$('ret').style.display='block';if(eng){try{eng.o.stop()}catch(e){}eng=null}return}
+ const c=nearCar();if(!c)return;P.drive=c;firing=false;VM.visible=false;$('ret').style.display='none';
+ if(AC&&!muted)try{const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=45;f.type='lowpass';f.frequency.value=380;g.gain.value=.05;
+  o.connect(f);f.connect(g);g.connect(AC.destination);o.start();eng={o,g}}catch(e){}}
+const CPTS=[[-1.05,-2.1],[1.05,-2.1],[-1.05,2.1],[1.05,2.1],[-1.05,0],[1.05,0],[0,2.1],[0,-2.1]];
+function carBlocked(c,x,z,yaw){const s=Math.sin(yaw),co=Math.cos(yaw);for(const[lx,lz]of CPTS){const wx=x+lx*co+lz*s,wz=z-lx*s+lz*co;
+ if(blockedS(wx,wz,1))return true;for(const o of cars)if(o!==c&&inCar(wx,wz,o))return true}return false}
+function drive(dt){const c=P.drive;let th=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),sv=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);
+ if(SL.id!==null){th=-SL.y;sv=-SL.x}
+ const acc=th>0?(c.spd<0?30:15):th<0?(c.spd>0?-30:-10):0;c.spd+=acc*Math.abs(th)*dt;c.spd*=1-(th?.25:1.1)*dt;if(keys.Space)c.spd*=1-4*dt;
+ c.spd=Math.max(-11,Math.min(28,c.spd));if(Math.abs(c.spd)<.05&&!th)c.spd=0;
+ const ny=c.yaw+sv*dt*2.1*Math.max(-1,Math.min(1,c.spd/7)),nx=c.p.x+Math.sin(ny)*c.spd*dt,nz=c.p.z+Math.cos(ny)*c.spd*dt;
+ if(carBlocked(c,nx,nz,ny)){if(Math.abs(c.spd)>8){shake=Math.max(shake,.3);sfx('heavy',.5)}c.spd*=-.3}else{c.p.x=nx;c.p.z=nz;c.yaw=ny}
+ c.g.rotation.y=c.yaw;c.st+=(sv*.5-c.st)*Math.min(1,dt*8);c.wheels.forEach((w,i)=>{w.rotation.x+=c.spd*dt/.45;if(i<2)w.rotation.y=c.st});
+ if(Math.abs(c.spd)>5)for(const e of foes.slice())if(!(e.rh>0)&&inCar(e.p.x,e.p.z,c,.6)){e.rh=.6;const f=V(Math.sin(c.yaw),Math.cos(c.yaw));
+  e.p.addScaledVector(f,2*Math.sign(c.spd));hurt(e,Math.abs(c.spd)*7+20,false,false);shake=Math.max(shake,.25)}
+ P.p.set(c.p.x,0,c.p.z);P.yaw=c.yaw;
+ const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw);tv.set(c.p.x-fx*9.5,4.6,c.p.z-fz*9.5);cam.position.lerp(tv,1-Math.exp(-dt*5));
+ if(shake>0){cam.position.x+=rnd(-1,1)*shake*.3;shake=Math.max(0,shake-dt*2)}cam.lookAt(c.p.x+fx*5,1.4,c.p.z+fz*5);
+ sun.position.set(c.p.x+25,50,c.p.z+15);sun.target.position.set(c.p.x,0,c.p.z);
+ if(eng){eng.o.frequency.value=45+Math.abs(c.spd)*5;eng.g.gain.value=muted?0:.05}}
 // ---------- update
 function update(dt){
+ if(P.drive)drive(dt);else walk(dt);
+ for(const e of foes)e.rh=(e.rh||0)-dt;
+ const nc=P.drive?P.drive:nearCar(),ch=$('carHint'),db=$('driveB');
+ ch.style.display=nc&&!touch?'block':'none';ch.textContent=P.drive?'W/S drive · A/D steer · Space brake · F get out':'Press F to drive';
+ db.classList.toggle('on',!!nc);db.textContent=P.drive?'EXIT':'DRIVE';
+ common(dt)}
+function walk(dt){
  let fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),st=(keys.KeyD?1:0)-(keys.KeyA?1:0);
  P.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.4*dt;
  if(SL.id!==null){fw=-SL.y;st=SL.x}
@@ -488,7 +538,8 @@ function update(dt){
  if(GUNS[P.cur].melee){const t=P.swing>0?1-P.swing/.28:1;VMG.gun.rotation.x=P.swing>0?1.5-t*2.1:.9;VM.rotation.z=P.swing>0?(.5-t)*1.3:0}else VM.rotation.z=0;
  sun.position.set(P.p.x+25,50,P.p.z+15);sun.target.position.set(P.p.x,0,P.p.z);
  P.cool-=dt;if(firing&&P.cool<=0&&P.ammo[P.cur]>0){playerShoot();P.cool=GUNS[P.cur].rate;
-  if(P.ammo[P.cur]!==Infinity&&--P.ammo[P.cur]<=0){toast(GUNS[P.cur].n+' is empty!','#fff');cycle(-1)}}
+  if(P.ammo[P.cur]!==Infinity&&--P.ammo[P.cur]<=0){toast(GUNS[P.cur].n+' is empty!','#fff');cycle(-1)}}}
+function common(dt){
  if(toSpawn>0){spT-=dt;if(spT<=0){spawnEnemy();toSpawn--;spT=.45}}
  else if(!foes.length&&!between){between=3;const bonus=150*wave;score+=bonus;banner('Wave cleared! +'+bonus)}
  if(between){between-=dt;if(between<=0){between=0;nextWave()}}

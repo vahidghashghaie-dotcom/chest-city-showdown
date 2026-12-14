@@ -6,6 +6,10 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Weapon ladder:** Pistol → Ninja Star (pierces 2 enemies) → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword (also fires a magic wave) → Bazooka → Rocket Launcher (fires 3 homing rockets)
 
+**Chests:** your first chest unlocks every weapon; after that, chests refill ammo and health.
+
+**Cars:** walk up to any car and press F (or tap DRIVE) to get in. W/S to drive, A/D to steer, Space to brake, F to get out. Run enemies over for big damage.
+
 **Buildings:** one-storey shops have a single room; towers have every floor open, connected by ramps, with windows you can shoot from.
 
 ## Play
