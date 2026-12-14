@@ -1,6 +1,6 @@
-# Chest City Showdown
+# City Gun Battle
 
-A first-person 3D cartoon shooter that runs in your web browser. Explore a colourful city — walk inside the buildings — and the jungle that surrounds it.
+A first-person 3D cartoon shooter that runs in your web browser. Explore a colourful city — walk inside furnished buildings and climb the towers — and the jungle around it, home to elephants, tigers, monkeys and parrots.
 
 Start with a pistol, hunt the glowing chests in the streets, inside buildings and out in the jungle to unlock stronger guns, and battle the AI crew roaming the streets in waves.
 

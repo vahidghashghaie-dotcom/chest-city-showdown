@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chest City Showdown</title>
-<meta name="claude:search" content="A first-person 3D cartoon shooter game played in the browser. You explore a colourful toon-shaded city with buildings you can walk inside and a jungle all around it, battle AI opponents and open treasure chests to upgrade from a pistol to a shotgun, rifle, minigun, bazooka and finally a rocket launcher. It has drivable cars, multi-storey towers you can climb, a ninja star, a sword and an ultra magic sword, waves of enemies, a minimap, health kits, headshots and saved progress you can continue, like an FPS or a battle-royale loot game.">
+<title>City Gun Battle</title>
+<meta name="claude:search" content="City Gun Battle is a first-person 3D cartoon shooter game played in the browser. You explore a colourful toon-shaded city with buildings you can walk inside and a jungle full of elephants, tigers, monkeys and parrots all around it, battle AI opponents and open treasure chests to upgrade from a pistol to a shotgun, rifle, minigun, bazooka and finally a rocket launcher. It has drivable cars, multi-storey towers you can climb, a ninja star, a sword and an ultra magic sword, waves of enemies, a minimap, health kits, headshots and saved progress you can continue, like an FPS or a battle-royale loot game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -96,7 +96,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 .big{font-size:clamp(40px,8vw,64px);line-height:1;margin:6px 0}
 </style>
 <div id="menu" class="over"><div class="panel card">
-  <h1 class="disp">Chest City Showdown</h1>
+  <h1 class="disp">City Gun Battle</h1>
   <p>See the city through your own eyes. Climb the towers, drive the cars, and battle the AI crew. Your first chest unlocks every weapon; after that, chests refill your ammo and health.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · 1–9 or wheel switch weapons · Esc pause · M mute</div>
@@ -209,7 +209,7 @@ function winZ(x,z1,z2,y,m,tm){const a=x-TH/2,b=x+TH/2,c=(z1+z2)/2;slab(a,z1,b,z2
 function winX(z,x1,x2,y,m,tm){const a=z-TH/2,b=z+TH/2,c=(x1+x2)/2;slab(x1,a,x2,b,y,y+1.1,tm);slab(x1,a,x2,b,y+3.1,y+FH,m);
  for(const[p,q]of[[x1,x1+1],[c-.5,c+.5],[x2-1,x2]])slab(p,a,q,b,y+1.1,y+3.1,m)}
 function building(cx,cz,w,d,dx,dz){const x1=cx-w/2,x2=cx+w/2,z1=cz-d/2,z2=cz+d/2,col=pick(COLS),m=mat(col),tm=mat('#3d4466'),
- fm=mat(pick(['#d9b382','#c7a27a','#b5c7d9','#e0c9a6','#f2b5c4'])),nf=RNG()<.42?1:2+(RNG()*3|0);BUCK=new Map();
+ fm=mat(pick(['#d9b382','#c7a27a','#b5c7d9','#e0c9a6','#f2b5c4'])),nf=RNG()<.42?1:2+(RNG()*3|0);
  wallZ(x1,z1,z2,dx<0,m);wallZ(x2,z1,z2,dx>0,m);wallX(z1,x1,x2,dz<0,m);wallX(z2,x1,x2,dz>0,m);
  const X1=x1+TH/2,X2=x2-TH/2,Z1=z1+TH/2,Z2=z2-TH/2,sz=dz<0?1:-1,zs1=sz>0?Z2-2.1:Z1,zs2=zs1+2.1,xa=X1+.5,L=Math.min(7.2,X2-X1-1.2),xb=xa+L;
  slab(X1,Z1,X2,Z2,0,.04,fm,false);
@@ -222,10 +222,27 @@ function building(cx,cz,w,d,dx,dz){const x1=cx-w/2,x2=cx+w/2,z1=cz-d/2,z2=cz+d/2
   addSurf({r:1,x1:xa,x2:xb,z1:zs1,z2:zs2,y0:y,y1:y+FH});
   for(let i=0;i<6;i++){const h=y+FH*i/6;addBox(xa+L*i/6,zs1,xa+L*(i+1)/6,zs2,h,h-1.2);boxes[boxes.length-1].rp=1}}
  slab(x1-.3,z1-.3,x2+.3,z2+.3,nf*FH,nf*FH+.6,tm);
- for(let k=0,n=RNG()*3|0;k<n;k++){const c=rnd(.9,1.3),px=cx+pick([-1,1])*rnd(1.9,w/2-1.2),pz=cz-sz*rnd(1.9,d/2-1.2);slab(px-c/2,pz-c/2,px+c/2,pz+c/2,0,c,mat('#c98a4b'))}
- flush();interiors.push({cx,cz,w,d,nf,sz})}
+ for(let k=0;k<nf;k++)furnish(k?k*FH:.04,X1,X2,Z1,Z2,cx,cz,sz,dx);
+ interiors.push({cx,cz,w,d,nf,sz})}
+const fb=(c,x,y,z,w,h,d)=>BK(typeof c==='string'?mat(c):c,new THREE.BoxGeometry(w,h,d).translate(x,y+h/2,z));
+const FAB=['#e76f51','#2a9d8f','#e9c46a','#8ecae6','#b5838d'],WOOD='#8b5a2b',BOOKS=['#e63946','#457b9d','#f4a261','#2a9d8f','#ffd166'],RUGS=['#ef476f','#118ab2','#06d6a0','#ffd166','#9b5de5'];
+function sofa(x,z,y,f){const c=pick(FAB);fb(c,x,y,z,2,.5,1);fb(c,x,y,z-f*.38,2,1.05,.26);fb(c,x-1,y,z,.22,.75,1);fb(c,x+1,y,z,.22,.75,1);
+ fb('#fffdf6',x-.45,y+.5,z+f*.06,.82,.14,.7);fb('#fffdf6',x+.45,y+.5,z+f*.06,.82,.14,.7);addBox(x-1.1,z-.5,x+1.1,z+.5,y+1,y)}
+function table(x,z,y){fb(WOOD,x,y+.75,z,1.7,.1,1.1);for(const a of[-.75,.75])for(const b of[-.45,.45])fb(WOOD,x+a,y,z+b,.1,.75,.1);
+ for(const b of[-1,1]){const c=pick(FAB);fb(c,x,y+.45,z+b*.85,.5,.08,.5);fb(c,x,y+.45,z+b*1.08,.5,.65,.07);fb(WOOD,x,y,z+b*.85,.08,.45,.08)}
+ fb('#fffdf6',x,y+.85,z,.5,.02,.5);addBox(x-.85,z-.55,x+.85,z+.55,y+.85,y)}
+function bed(x,z,y){fb(WOOD,x,y,z,2,.4,1.4);fb('#fffdf6',x,y+.4,z,1.9,.2,1.3);fb(pick(FAB),x+.25,y+.6,z,1.4,.07,1.34);fb('#fffdf6',x-.65,y+.6,z,.4,.14,1);
+ fb(WOOD,x-1,y,z,.12,1,1.4);addBox(x-1.05,z-.7,x+1.05,z+.7,y+.65,y)}
+function shelf(x,z,y,sd){fb(WOOD,x,y,z,.45,2.1,1.6);for(let r=0;r<3;r++)for(let i=0;i<4;i++)fb(pick(BOOKS),x+sd*.12,y+.25+r*.65,z-.6+i*.4,.36,.42,.3);addBox(x-.25,z-.8,x+.25,z+.8,y+2.1,y)}
+function tvset(x,z,y,sd){fb(WOOD,x,y,z,.55,.55,1.8);fb('#1b1b2f',x,y+.6,z,.1,.95,1.6);fb(bmat('#4cc9f0'),x+sd*.06,y+.65,z,.02,.85,1.5);addBox(x-.3,z-.9,x+.3,z+.9,y+1.6,y)}
+function lamp(x,z,y){fb('#3d4466',x,y,z,.35,.06,.35);fb('#3d4466',x,y,z,.07,1.5,.07);fb(bmat('#ffe8a3'),x,y+1.5,z,.5,.35,.5)}
+function plant(x,z,y){fb('#c2703d',x,y,z,.5,.5,.5);BK(mat('#4caf50'),new THREE.SphereGeometry(.5,8,6).translate(x,y+.95,z))}
+function furnish(y,X1,X2,Z1,Z2,cx,cz,sz,dx){const zD=sz>0?Z1+1.15:Z2-1.15,f=sz>0?1:-1,xo=dx<0?X2-.32:X1+.32,sd=dx<0?-1:1,L=X1+1.25,R=X2-1.25,k=RNG()*3|0;
+ if(k===0){sofa(L,zD,y,f);plant(R,zD,y);tvset(xo,cz,y,sd)}else if(k===1){table(L+.1,zD,y);lamp(R,zD,y);shelf(xo,cz,y,sd)}else{bed(L+.15,zD,y);lamp(R,zD,y);shelf(xo,cz,y,sd)}
+ fb(pick(RUGS),cx,y,cz,2.6,.02,1.9)}
 const TRUNK=new THREE.CylinderGeometry(.25,.35,1.6,8),LEAF=new THREE.SphereGeometry(1.4,12,10);
 function tree(x,z){S.add(mesh(TRUNK,'#8b5a2b',x,.8,z));S.add(mesh(LEAF,pick(['#5cc25c','#4caf50','#7bd36b']),x,2.7,z,1.06));addBox(x-.4,z-.4,x+.4,z+.4,3)}
+BUCK=new Map();
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x0=-H+ST+i*CELL,z0=-H+ST+j*CELL;
  gx.fillStyle='#e6dccb';gx.fillRect((x0+H)*K,(z0+H)*K,B*K,B*K);
  const park=RNG()<.14;
@@ -233,6 +250,7 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x0=-H+ST+i*CELL,z0=-H+ST+j*CELL;
   if(park||RNG()<.16){gx.fillStyle='#86d26f';gx.fillRect((lx+1+H)*K,(lz+1+H)*K,9*K,9*K);
    tree(cx+rnd(-2.8,-1.2),cz+rnd(-2.5,2.5));if(RNG()<.7)tree(cx+rnd(1.2,2.8),cz+rnd(-2.5,2.5))}
   else building(cx,cz,rnd(8,9.6),rnd(8,9.6),a?1:-1,b?1:-1)}}
+flush();
 const WH=new THREE.CylinderGeometry(.45,.45,.4,12).rotateZ(Math.PI/2),CARB=new THREE.BoxGeometry(2.1,1,4.2),CARC=new THREE.BoxGeometry(1.8,.8,2.2);
 const cars=[],LITE=new THREE.BoxGeometry(.4,.25,.1);
 function car(x,z,alongX){const g=new THREE.Group(),wheels=[];
@@ -277,6 +295,45 @@ const onPath=(x,z)=>(Math.abs(x)>H&&LANES.some(l=>Math.abs(z-l)<3.6))||(Math.abs
  inst(new THREE.SphereGeometry(1,10,8),white(),bu,([x,z,s])=>{dm.position.set(x,s*.35,z);dm.scale.set(s,s*.7,s)},['#3fa34d','#56b85f','#2f8f3c','#69c46b']);
  inst(new THREE.DodecahedronGeometry(1),mat('#9aa0a8'),ro,([x,z,s])=>{dm.position.set(x,s*.5,z);dm.scale.set(s,s*.9,s);dm.rotation.set(rnd(0,3),rnd(0,3),0)})}
 RNG=Math.random;
+// ---------- jungle animals
+const ANIM=[],ASPH=new THREE.SphereGeometry(1,14,10),ABOX=new THREE.BoxGeometry(1,1,1),ACYL=new THREE.CylinderGeometry(1,1,1,10),ACONE=new THREE.ConeGeometry(1,1,8);
+function ap(g,geo,c,x,y,z,sx,sy,sz,ol=1.06){const m=mesh(geo,c,x,y,z,ol);m.scale.set(sx,sy,sz);g.add(m);return m}
+function legsOf(g,pts,c,y,w,len,geo=ABOX){return pts.map(([x,z])=>{const p=new THREE.Group();p.position.set(x,y,z);ap(p,geo,c,0,-len/2,0,w,len,w);g.add(p);return p})}
+const eyes=(g,x,y,z)=>{for(const s of[-1,1])ap(g,ASPH,'#111',s*x,y,z,.09,.09,.09,0)};
+const BUILD={
+ elephant(){const g=new THREE.Group(),c='#9aa3ad';ap(g,ASPH,c,0,2.4,0,1.5,1.25,2.1);ap(g,ASPH,c,0,3,2,1,1,1);
+  for(const s of[-1,1]){const e=ap(g,ACYL,'#b8c0c9',s*.95,3.1,1.7,.85,.1,.85);e.rotation.z=Math.PI/2;e.rotation.y=s*.4;
+   const t=ap(g,ACONE,'#fffdf6',s*.38,2.35,2.75,.1,.6,.1,0);t.rotation.x=1.9}
+  const tr=ap(g,ACYL,c,0,1.95,2.85,.22,1.5,.22);tr.rotation.x=.25;eyes(g,.42,3.25,2.85);ap(g,ACYL,c,0,2.3,-2.2,.06,1,.06,0).rotation.x=-.4;
+  return{g,legs:legsOf(g,[[-.8,1.1],[.8,1.1],[-.8,-1.1],[.8,-1.1]],c,1.8,.5,1.8,ACYL),r:1.9,spd:1.7,calm:1}},
+ tiger(){const g=new THREE.Group(),c='#ff9f1c';ap(g,ABOX,c,0,1.15,0,1.1,.9,2.1);for(const z of[-.7,-.25,.2,.65])ap(g,ABOX,'#1b1b2f',0,1.15,z,1.14,.94,.14,0);
+  ap(g,ABOX,c,0,1.55,1.35,.85,.75,.75);ap(g,ABOX,'#fffdf6',0,1.35,1.75,.5,.3,.12,0);ap(g,ABOX,'#1b1b2f',0,1.5,1.82,.16,.1,.06,0);
+  for(const s of[-1,1])ap(g,ABOX,c,s*.3,2,1.3,.2,.2,.12);eyes(g,.2,1.7,1.74);const t=ap(g,ABOX,c,0,1.6,-1.35,.14,.14,1);t.rotation.x=-.6;
+  return{g,legs:legsOf(g,[[-.4,.75],[.4,.75],[-.4,-.75],[.4,-.75]],c,.8,.28,.8),r:1.1,spd:2.6}},
+ monkey(){const g=new THREE.Group(),c='#8d5a3b';ap(g,ASPH,c,0,.95,0,.42,.55,.38);ap(g,ASPH,c,0,1.65,.08,.38,.36,.36);ap(g,ASPH,'#e9c9a2',0,1.6,.33,.26,.22,.1,0);
+  for(const s of[-1,1]){ap(g,ASPH,'#e9c9a2',s*.38,1.7,.05,.12,.14,.06);const a=ap(g,ACYL,c,s*.45,1,.1,.09,.9,.09);a.rotation.z=s*.25}
+  eyes(g,.11,1.72,.4);const t=new THREE.Mesh(new THREE.TorusGeometry(.35,.06,6,14,Math.PI*1.5),mat(c));t.position.set(0,.9,-.55);t.rotation.y=Math.PI/2;g.add(t);
+  return{g,legs:legsOf(g,[[-.18,0],[.18,0]],c,.55,.16,.55),r:.6,spd:3,hop:1}},
+ parrot(){const g=new THREE.Group(),c=pick(['#e63946','#06d6a0','#ffd166']);ap(g,ASPH,c,0,0,0,.28,.28,.55);ap(g,ASPH,c,0,.2,.45,.22,.22,.22);
+  const bk=ap(g,ACONE,'#ffbe0b',0,.15,.7,.08,.22,.08,0);bk.rotation.x=1.9;eyes(g,.12,.28,.6);ap(g,ABOX,'#118ab2',0,0,-.75,.25,.05,.6);
+  const wings=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.22,.05,0);ap(p,ABOX,'#118ab2',s*.45,0,0,.9,.06,.4);g.add(p);return p});
+  return{g,wings,fly:1}}};
+function jSpot(r){for(let k=0;k<80;k++){const a=rnd(-WB+6,WB-6),b=rnd(H+8,WB-6),sd=Math.random()*4|0,p=sd===0?V(b,a):sd===1?V(-b,a):sd===2?V(a,b):V(a,-b);if(free(p,r))return p}return V(H+20,0)}
+for(const[kind,n]of[['elephant',4],['tiger',5],['monkey',8],['parrot',9]])for(let i=0;i<n;i++){const a=BUILD[kind]();a.kind=kind;a.t=rnd(0,9);a.yaw=rnd(0,6.28);a.wt=0;
+ if(a.fly){const c=jSpot(1);a.cx=c.x;a.cz=c.z;a.rad=rnd(6,14);a.h=rnd(9,15);a.ang=rnd(0,6.28);a.spd=rnd(5,8)}else{a.p=jSpot(a.r);a.g.position.copy(a.p)}
+ S.add(a.g);ANIM.push(a)}
+function updAnimals(dt){for(const a of ANIM){a.t+=dt;
+ if(a.fly){a.ang+=dt*a.spd/a.rad;a.g.position.set(a.cx+Math.cos(a.ang)*a.rad,a.h+Math.sin(a.t*.8),a.cz+Math.sin(a.ang)*a.rad);
+  a.g.rotation.y=Math.atan2(-Math.sin(a.ang),Math.cos(a.ang));a.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(a.t*14)*.7);continue}
+ const d=P&&state!=='menu'?flat(a.p,P.p):99;let sp=a.spd;a.wt-=dt;
+ if(d<9&&!a.calm){a.yaw=Math.atan2(a.p.x-P.p.x,a.p.z-P.p.z);sp*=2.2;a.idle=false}
+ else if(a.wt<=0){a.wt=rnd(2,5);a.yaw+=rnd(-1.5,1.5);a.idle=Math.random()<.3}
+ if(a.idle)sp=0;
+ if(sp){const nx=a.p.x+Math.sin(a.yaw)*sp*dt,nz=a.p.z+Math.cos(a.yaw)*sp*dt;
+  if(Math.max(Math.abs(nx),Math.abs(nz))<H+5)a.yaw+=Math.PI;else{const ox=a.p.x,oz=a.p.z;a.p.x=nx;a.p.z=nz;solve(a.p,a.r*.7,0);
+   if(Math.hypot(a.p.x-ox,a.p.z-oz)<sp*dt*.3)a.yaw+=rnd(1,2.5)}}
+ const sw=sp?Math.sin(a.t*sp*2.2)*.6:0;a.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?sw:-sw));
+ a.g.position.set(a.p.x,a.hop&&sp?Math.abs(Math.sin(a.t*8))*.45:0,a.p.z);a.g.rotation.y=a.yaw}}
 
 // minimap base
 const MS=300,MK=MS/(2*WB),MX=x=>(x+WB)*MK,mmBase=document.createElement('canvas');mmBase.width=mmBase.height=MS;
@@ -528,6 +585,7 @@ function walk(dt){
  if(SL.id!==null){fw=-SL.y;st=SL.x}
  const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let mx=sy*fw-cy*st,mz=cy*fw+sy*st;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
  const spd=keys.ShiftLeft||keys.ShiftRight?11.5:8;P.p.x+=mx*spd*dt;P.p.z+=mz*spd*dt;solve(P.p,.45,P.p.y);
+ if(P.p.y<1)for(const a of ANIM)if(!a.fly){const dx=P.p.x-a.p.x,dz=P.p.z-a.p.z,dd=Math.hypot(dx,dz),m=a.r*.8+.45;if(dd>0&&dd<m){P.p.x=a.p.x+dx/dd*m;P.p.z=a.p.z+dz/dd*m}}
  const g=groundAt(P.p.x,P.p.z,P.p.y);P.vy-=20*dt;let ny=P.p.y+P.vy*dt;if(ny<=g||(P.vy<=0&&ny-g<.45)){ny=g;P.vy=0}P.p.y=ny;P.gr=ny===g;
  if(ml>.1&&P.gr)P.bob+=dt*spd*1.4;
  const by=Math.sin(P.bob)*.06;cam.position.set(P.p.x,P.p.y+1.7+by,P.p.z);
@@ -591,7 +649,7 @@ function updParts(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life
 // ---------- loop
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());T+=dt;
- if(state==='play')update(dt);updParts(dt);
+ if(state==='play')update(dt);updParts(dt);if(state!=='paused'&&state!=='over')updAnimals(dt);
  S.fog.near=state==='menu'?70:30;S.fog.far=state==='menu'?240:125;
  if(state==='menu'){const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
  R.render(S,cam)}
