@@ -10,6 +10,8 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Jungle animals:** elephants, tigers, monkeys and parrots roam the jungle. Leave them alone and they're harmless — but hurt one and it gets angry and attacks you (parrots dive-bomb). Each one you beat is worth 50 points, and new animals wander in later.
 
+**AI people:** fighters (red headbands) attack you, and each wave is made of them. Townspeople (no gun) just stroll around and run away if attacked. Poachers (brown hat, rifle) hunt jungle animals and only fight you if you attack them first.
+
 **Police and jail:** officers patrol the city, and there's a police station with a jail north of the city (follow the middle street's trail).
 - Whoever shoots first is the troublemaker. If an AI enemy shoots you first, fighting back is fine and the police arrest that enemy and lock them in jail. If you shoot an enemy before it has shot at you, you become WANTED.
 - Hurting an animal or an officer also makes you WANTED. Wanted, the police chase you with stun shots; if they catch you (or the stun shots wear you down) you're BUSTED and spend a short time in the jail cell.
