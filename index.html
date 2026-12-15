@@ -104,7 +104,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <h1 class="disp">City Gun Battle</h1>
   <p>See the city through your own eyes. Climb the towers, drive the cars, and battle the AI crew. Your first chest unlocks every weapon; after that, chests refill your ammo and health.</p>
   <div class="ladder" id="ladder"></div>
-  <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) sit on chairs and watch TV · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
+  <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) to sit on chairs, sofas and beds, watch TV or read books · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
   <button id="menuRestart" class="rsb">Restart game (clears saved progress)</button>
 </div></div>
@@ -112,6 +112,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <h1 class="disp">Paused</h1><p>Your progress is saved. Restart begins a brand-new game from Wave 1.</p>
   <div class="btns"><button id="resume" class="disp">Continue</button><button id="restart" class="disp alt">Restart</button></div>
 </div></div>
+<div id="book" class="over" style="display:none"><div class="bk card" role="dialog" aria-label="Book">
+  <div id="bkShelf"><h2 class="disp">Pick a book</h2><div id="bkList"></div><button id="bkLeave" class="bkb">Put the books back</button></div>
+  <div id="bkRead" style="display:none"><div class="bkpage"><div id="bkTitle" class="disp"></div><h3 id="bkH"></h3><p id="bkP"></p></div>
+   <div class="bkn"><button id="bkPrev" class="bkb">Back</button><span id="bkPg"></span><button id="bkNext" class="bkb">Next page</button></div>
+   <div class="bkn"><button id="bkShelfB" class="bkb alt3">Choose another book</button><button id="bkClose" class="bkb alt3">Close book</button></div></div>
+</div></div>
+<style>
+.bk{width:min(560px,100%);padding:clamp(16px,3vw,26px);background:#fff8e6}
+.bk h2{margin:0 0 12px;font-size:clamp(26px,5vw,36px);text-align:center}
+#bkList{display:grid;gap:8px;margin-bottom:12px}
+.spine{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:3px solid var(--ink);border-radius:10px;font:900 16px Nunito,sans-serif;color:#fff;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--ink);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.spine small{margin-left:auto;font-weight:800;opacity:.9}
+.bkpage{min-height:220px;padding:18px 20px;background:#fffdf6;border:2px solid #e6d3a8;border-radius:8px;box-shadow:inset 6px 0 0 var(--bkc,#e76f51)}
+#bkTitle{font-size:14px;color:#8a6d3b;margin-bottom:6px}
+.bkpage h3{margin:0 0 8px;font:400 clamp(24px,4.5vw,32px)/1.1 'Lilita One',sans-serif;color:var(--ink)}
+.bkpage p{margin:0;font-size:17px;line-height:1.6;max-width:60ch}
+.bkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+#bkPg{font-weight:900;font-size:14px}
+.bkb{min-height:44px;padding:6px 16px;font:900 15px Nunito,sans-serif;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.bkb:disabled{opacity:.35;cursor:default}.bkb.alt3{background:#fff}
+.bkb:focus-visible,.spine:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
 <div id="over" class="over" style="display:none"><div class="panel card">
   <h1 class="disp">Knocked out!</h1>
   <div class="big disp" id="fs">0</div>
@@ -231,21 +253,21 @@ function building(cx,cz,w,d,dx,dz){const x1=cx-w/2,x2=cx+w/2,z1=cz-d/2,z2=cz+d/2
  for(let k=0;k<nf;k++)furnish(k?k*FH:.04,X1,X2,Z1,Z2,cx,cz,sz,dx);
  interiors.push({cx,cz,w,d,nf,sz})}
 const fb=(c,x,y,z,w,h,d)=>BK(typeof c==='string'?mat(c):c,new THREE.BoxGeometry(w,h,d).translate(x,y+h/2,z));
-const SEATS=[],TVS=[],FAB=['#e76f51','#2a9d8f','#e9c46a','#8ecae6','#b5838d'],WOOD='#8b5a2b',BOOKS=['#e63946','#457b9d','#f4a261','#2a9d8f','#ffd166'],RUGS=['#ef476f','#118ab2','#06d6a0','#ffd166','#9b5de5'];
+const SEATS=[],TVS=[],SHELVES=[],FAB=['#e76f51','#2a9d8f','#e9c46a','#8ecae6','#b5838d'],WOOD='#8b5a2b',BOOKS=['#e63946','#457b9d','#f4a261','#2a9d8f','#ffd166'],RUGS=['#ef476f','#118ab2','#06d6a0','#ffd166','#9b5de5'];
 function sofa(x,z,y,f){const c=pick(FAB);fb(c,x,y,z,2,.5,1);fb(c,x,y,z-f*.38,2,1.05,.26);fb(c,x-1,y,z,.22,.75,1);fb(c,x+1,y,z,.22,.75,1);
  fb('#fffdf6',x-.45,y+.5,z+f*.06,.82,.14,.7);fb('#fffdf6',x+.45,y+.5,z+f*.06,.82,.14,.7);addBox(x-1.1,z-.5,x+1.1,z+.5,y+1,y);
  for(const o of[-.45,.45])SEATS.push({x:x+o,z:z+f*.1,top:y+.64,fy:y,yaw:f>0?0:Math.PI})}
 function table(x,z,y){fb(WOOD,x,y+.75,z,1.7,.1,1.1);for(const a of[-.75,.75])for(const b of[-.45,.45])fb(WOOD,x+a,y,z+b,.1,.75,.1);
  for(const b of[-1,1]){const c=pick(FAB);SEATS.push({x,z:z+b*.85,top:y+.53,fy:y,yaw:b>0?Math.PI:0});fb(c,x,y+.45,z+b*.85,.5,.08,.5);fb(c,x,y+.45,z+b*1.08,.5,.65,.07);fb(WOOD,x,y,z+b*.85,.08,.45,.08)}
  fb('#fffdf6',x,y+.85,z,.5,.02,.5);addBox(x-.85,z-.55,x+.85,z+.55,y+.85,y)}
-function bed(x,z,y){fb(WOOD,x,y,z,2,.4,1.4);fb('#fffdf6',x,y+.4,z,1.9,.2,1.3);fb(pick(FAB),x+.25,y+.6,z,1.4,.07,1.34);fb('#fffdf6',x-.65,y+.6,z,.4,.14,1);
+function bed(x,z,y,f){SEATS.push({x:x+.2,z:z+f*.3,top:y+.62,fy:y,yaw:f>0?0:Math.PI,bed:1});fb(WOOD,x,y,z,2,.4,1.4);fb('#fffdf6',x,y+.4,z,1.9,.2,1.3);fb(pick(FAB),x+.25,y+.6,z,1.4,.07,1.34);fb('#fffdf6',x-.65,y+.6,z,.4,.14,1);
  fb(WOOD,x-1,y,z,.12,1,1.4);addBox(x-1.05,z-.7,x+1.05,z+.7,y+.65,y)}
-function shelf(x,z,y,sd){fb(WOOD,x,y,z,.45,2.1,1.6);for(let r=0;r<3;r++)for(let i=0;i<4;i++)fb(pick(BOOKS),x+sd*.12,y+.25+r*.65,z-.6+i*.4,.36,.42,.3);addBox(x-.25,z-.8,x+.25,z+.8,y+2.1,y)}
+function shelf(x,z,y,sd){SHELVES.push({x,z,y,sd,shelf:1});fb(WOOD,x,y,z,.45,2.1,1.6);for(let r=0;r<3;r++)for(let i=0;i<4;i++)fb(pick(BOOKS),x+sd*.12,y+.25+r*.65,z-.6+i*.4,.36,.42,.3);addBox(x-.25,z-.8,x+.25,z+.8,y+2.1,y)}
 function tvset(x,z,y,sd){TVS.push({x,z,y,sd,tv:1});fb(WOOD,x,y,z,.55,.55,1.8);fb('#1b1b2f',x,y+.6,z,.1,.95,1.6);fb(bmat('#4cc9f0'),x+sd*.06,y+.65,z,.02,.85,1.5);addBox(x-.3,z-.9,x+.3,z+.9,y+1.6,y)}
 function lamp(x,z,y){fb('#3d4466',x,y,z,.35,.06,.35);fb('#3d4466',x,y,z,.07,1.5,.07);fb(bmat('#ffe8a3'),x,y+1.5,z,.5,.35,.5)}
 function plant(x,z,y){fb('#c2703d',x,y,z,.5,.5,.5);BK(mat('#4caf50'),new THREE.SphereGeometry(.5,8,6).translate(x,y+.95,z))}
 function furnish(y,X1,X2,Z1,Z2,cx,cz,sz,dx){const zD=sz>0?Z1+1.15:Z2-1.15,f=sz>0?1:-1,xo=dx<0?X2-.32:X1+.32,sd=dx<0?-1:1,L=X1+1.25,R=X2-1.25,k=RNG()*3|0;
- if(k===0){sofa(L,zD,y,f);plant(R,zD,y);tvset(xo,cz,y,sd)}else if(k===1){table(L+.1,zD,y);lamp(R,zD,y);shelf(xo,cz,y,sd)}else{bed(L+.15,zD,y);lamp(R,zD,y);shelf(xo,cz,y,sd)}
+ if(k===0){sofa(L,zD,y,f);plant(R,zD,y);tvset(xo,cz,y,sd)}else if(k===1){table(L+.1,zD,y);lamp(R,zD,y);shelf(xo,cz,y,sd)}else{bed(L+.15,zD,y,f);lamp(R,zD,y);shelf(xo,cz,y,sd)}
  fb(pick(RUGS),cx,y,cz,2.6,.02,1.9)}
 const TRUNK=new THREE.CylinderGeometry(.25,.35,1.6,8),LEAF=new THREE.SphereGeometry(1.4,12,10);
 function tree(x,z){S.add(mesh(TRUNK,'#8b5a2b',x,.8,z));S.add(mesh(LEAF,pick(['#5cc25c','#4caf50','#7bd36b']),x,2.7,z,1.06));addBox(x-.4,z-.4,x+.4,z+.4,3)}
@@ -507,9 +529,9 @@ function hud(){$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'li
  $('hint').style.display=!touch&&!locked&&!noLock?'block':'none';drawMap()}
 
 // ---------- flow
-function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
+function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,x:P.p.x,z:P.p.z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
-function clearAll(){tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
+function clearAll(){$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
@@ -610,10 +632,11 @@ function drawTV(dt){const c=tx,W=256,Hh=144,t=tvT;tvStatic-=dt;
   c.save();c.translate(128,84);c.rotate(Math.sin(t*2)*.2);const z=1+Math.sin(t*5)*.06;c.scale(z,z);c.fillStyle='#a0612f';c.fillRect(-34,-8,68,34);c.fillStyle='#b8743a';c.fillRect(-34,-26,68,18);
   c.fillStyle='#ffc93c';c.fillRect(-36,-8,72,6);c.fillRect(-6,-2,12,12);c.lineWidth=3;c.strokeStyle='#1b1b2f';c.strokeRect(-34,-26,68,52);c.restore();
   c.textAlign='center';c.font='bold 24px sans-serif';c.lineWidth=5;c.strokeStyle='#1b1b2f';c.strokeText('WIN BIG!',128,32);c.fillStyle='#fff';c.fillText('WIN BIG!',128,32);c.textAlign='left'}}
-function lookTarget(){const f=dirOf(P.yaw,P.pitch),e=cam.position;let best=null,bd=.93;
- for(const o of SEATS.concat(TVS)){const oy=o.tv?o.y+1.07:o.top+.2;if(Math.abs((o.tv?o.y:o.fy)-P.p.y)>1.2)continue;
-  const ox=o.tv?o.x+o.sd*.075:o.x;tv.set(ox-e.x,oy-e.y,o.z-e.z);const d=tv.length();if(d>(o.tv?5:3.6)||d<.2)continue;const dot=tv.dot(f)/d;if(dot>bd){bd=dot;best=o}}return best}
+function lookTarget(){const f=dirOf(P.yaw,P.pitch),e=cam.position;let best=null,bd=.9;
+ for(const o of SEATS.concat(TVS,SHELVES)){const oy=o.tv?o.y+1.07:o.shelf?o.y+1.1:o.top+.15;if(Math.abs((o.tv||o.shelf?o.y:o.fy)-P.p.y)>1.2)continue;
+  const ox=o.tv?o.x+o.sd*.075:o.shelf?o.x+o.sd*.25:o.x;tv.set(ox-e.x,oy-e.y,o.z-e.z);const d=tv.length();if(d>(o.tv?5:3.8)||d<.2)continue;const dot=tv.dot(f)/d;if(dot>bd){bd=dot;best=o}}return best}
 function interact(){if(state!=='play'||!P||P.drive)return;if(P.sit||P.watch)return stopAct();const o=lookTarget();if(!o)return;
+ if(o.shelf)return openShelf();
  if(o.tv){P.watch=o;P.chLock=true;tvStatic=.3;tvScreen.position.set(o.x+o.sd*.075,o.y+1.075,o.z);tvScreen.rotation.set(0,o.sd>0?Math.PI/2:-Math.PI/2,0);tvScreen.visible=true;
   VM.visible=false;$('ret').style.display='none';toast('Channel: '+CHN[tvCh],'#fff')}
  else{P.sitFrom=P.p.clone();P.sit=o;P.p.set(o.x,o.fy,o.z);P.yaw=o.yaw;P.pitch=-.05;P.vy=0}}
@@ -622,6 +645,42 @@ function watchTV(dt){const o=P.watch;tvT+=dt;
  if(firing&&!P.chLock){tvCh=(tvCh+1)%4;tvStatic=.3;sfx('tick');toast('Channel: '+CHN[tvCh],'#fff')}P.chLock=firing;
  drawTV(dt);tvTex.needsUpdate=true;tv.set(o.x+o.sd*2.4,o.y+1.2,o.z);cam.position.lerp(tv,1-Math.exp(-dt*6));cam.lookAt(o.x,o.y+1.07,o.z);
  sun.position.set(P.p.x+25,50,P.p.z+15);sun.target.position.set(P.p.x,0,P.p.z)}
+// ---------- library
+const LIB=[
+ {t:'Jungle Animals Guide',c:'#2a9d8f',p:[['Welcome to the jungle','A thick jungle wraps all the way around the city. Four kinds of animals live there. Leave them alone and they will leave you alone. Hurt one, and it will come after you!'],
+  ['Elephants','The biggest animals in the jungle. They walk slowly and are not scared of you. But they are VERY tough, and an angry elephant stomps hard. Hint: run into the city, they will not follow you there.'],
+  ['Tigers','Orange and black stripes, fast legs and a loud roar. Tigers run away if you get close. Make one angry and it pounces with a big bite.'],
+  ['Monkeys','Small, quick and always hopping. They are weak, but they move fast and scratch. Watch out for a whole group of them!'],
+  ['Parrots','Bright birds that fly in circles above the trees. If you hit one, it dive-bombs your head and pecks. Look up!']]},
+ {t:'Secrets of the Chests',c:'#e9a23b',p:[['Golden glow','Every chest has a tall golden beam of light. Look for the beams in the sky to find chests from far away. The minimap shows them as yellow squares too.'],
+  ['Your first chest','The very first chest you open gives you EVERY weapon, from the Ninja Star all the way to the Rocket Launcher.'],
+  ['Hidden chests','Some chests hide inside buildings, even on the top floors of the tallest towers. Climb the ramps to find them!'],
+  ['More chests','After the first one, chests refill all your ammo and give you extra health. A new chest appears somewhere else a little while after you open one.']]},
+ {t:'The Brave Little Rocket',c:'#e63946',p:[['Chapter 1','Once upon a time, a little rocket lived in a big Rocket Launcher. All the other rockets were bigger and louder. "I will never be important," said the little rocket.'],
+  ['Chapter 2','One day, three monkeys stole the city\'s shiniest chest and ran into the jungle. The big rockets flew too fast and missed every tree.'],
+  ['Chapter 3','The little rocket took a deep breath. It zigged left, zagged right, and followed the monkeys between the trees, because little rockets can turn very quickly.'],
+  ['The end','BOOM! Confetti everywhere! The chest was saved. From that day on, everyone in the city knew that small things can be the bravest of all.']]},
+ {t:'The Big Joke Book',c:'#9b5de5',p:[['Joke 1','Why did the elephant never use a computer? Because it was scared of the mouse!'],
+  ['Joke 2','What do you call a parrot that flies away with your chest? A polly-thief!'],
+  ['Joke 3','Why did the tiger refuse to play cards in the jungle? There were too many cheetahs!'],
+  ['Joke 4','What did the sofa say to the TV? "I\'ll always be there for you, just sit back and relax!"']]},
+ {t:'Weapons Handbook',c:'#457b9d',p:[['Pistol and Ninja Star','The Pistol never runs out of ammo. The Ninja Star spins through the air and can go through two enemies in a row.'],
+  ['Shotgun and Rifle','The Shotgun sprays lots of pellets, great up close. The Rifle shoots fast and straight, great from far away.'],
+  ['Swords','The Sword slashes everyone in front of you. The Ultra Magic Sword hits even harder and sends a glowing purple wave flying forward.'],
+  ['Big boom','The Minigun fires super fast. The Bazooka blasts a big explosion. The Rocket Launcher fires three rockets that chase enemies on their own.']]}];
+let book=null,bkPage=0;
+function openShelf(){if(state!=='play')return;state='reading';firing=false;try{document.exitPointerLock()}catch(e){}
+ $('bkList').innerHTML='';LIB.forEach((b,i)=>{const btn=document.createElement('button');btn.className='spine';btn.style.background=b.c;btn.textContent=b.t;
+  const sm=document.createElement('small');sm.textContent=b.p.length+' pages';btn.appendChild(sm);btn.onclick=()=>readBook(i);$('bkList').appendChild(btn)});
+ $('bkShelf').style.display='block';$('bkRead').style.display='none';$('book').style.display='grid';sfx('swoosh',.5)}
+function readBook(i){book=LIB[i];bkPage=0;$('bkShelf').style.display='none';$('bkRead').style.display='block';showPage()}
+function showPage(){const[h,p]=book.p[bkPage];$('bkTitle').textContent=book.t;$('bkH').textContent=h;$('bkP').textContent=p;document.querySelector('.bkpage').style.setProperty('--bkc',book.c);
+ $('bkPg').textContent='Page '+(bkPage+1)+' of '+book.p.length;$('bkPrev').disabled=bkPage===0;$('bkNext').disabled=bkPage===book.p.length-1}
+function turn(d){if(!book)return;const n=bkPage+d;if(n<0||n>=book.p.length)return;bkPage=n;showPage();sfx('tick')}
+function closeBook(){$('book').style.display='none';book=null;if(state==='reading'){state='play';lockReq()}}
+$('bkPrev').onclick=()=>turn(-1);$('bkNext').onclick=()=>turn(1);$('bkClose').onclick=closeBook;$('bkLeave').onclick=closeBook;
+$('bkShelfB').onclick=()=>{book=null;$('bkShelf').style.display='block';$('bkRead').style.display='none'};
+addEventListener('keydown',e=>{if(state!=='reading')return;if(e.code==='Escape')closeBook();if(book&&(e.code==='ArrowRight'||e.code==='KeyD'))turn(1);if(book&&(e.code==='ArrowLeft'||e.code==='KeyA'))turn(-1)});
 // ---------- driving
 let eng=null;
 function nearCar(){let best=null,bd=3.4;if(P.p.y>1)return null;for(const c of cars){const d=flat(c.p,P.p);if(d<bd){bd=d;best=c}}return best}
@@ -658,9 +717,9 @@ function update(dt){
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
-  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.tv?'Right-click to watch TV':'Right-click to sit'):nc&&!touch?'Press F to drive':'';
+  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):nc&&!touch?'Press F to drive':'';
  ch.style.display=msg?'block':'none';ch.textContent=msg;db.classList.toggle('on',!!nc);db.textContent=P.drive?'EXIT':'DRIVE';
- ab.classList.toggle('on',!!(busy||it));ab.textContent=P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':'SIT';
+ ab.classList.toggle('on',!!(busy||it));ab.textContent=P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':it&&it.shelf?'READ':'SIT';
  common(dt)}
 function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||(SL.id!==null&&Math.hypot(SL.x,SL.y)>.4)))stopAct();
  let fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),st=(keys.KeyD?1:0)-(keys.KeyA?1:0);
@@ -740,7 +799,7 @@ function adapt(ms){if(document.hidden)return;fAvg+=(ms-fAvg)*.1;fN++;
  else if(fAvg<20&&T-lastQ>4){lastQ=T;if(!shadowsOn&&PR>=1){shadowsOn=true;sun.castShadow=true}else if(PR<Math.min(devicePixelRatio,1.25)){PR=Math.min(Math.min(devicePixelRatio,1.25),PR/.8);R.setPixelRatio(PR);size()}fN=0}}
 let camFar=125,lastFT=performance.now();
 function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adapt(nowFT-lastFT);lastFT=nowFT;const dt=Math.min(.05,clock.getDelta());T+=dt;
- if(state==='play')update(dt);updParts(dt);if(state!=='paused'&&state!=='over')updAnimals(dt);
+ if(state==='play')update(dt);updParts(dt);if(state==='play'||state==='menu')updAnimals(dt);
  S.fog.near=state==='menu'?70:Math.min(30,camFar*.25);S.fog.far=state==='menu'?200:camFar;cam.far=state==='menu'?300:camFar+10;cam.updateProjectionMatrix();
  if(state==='menu'){const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
  R.render(S,cam)}
