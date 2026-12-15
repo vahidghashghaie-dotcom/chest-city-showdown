@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div id="stats" class="card"><div class="hpbar"><div id="hp"></div><div id="hpn">100</div></div>
     <div class="row"><span id="sc">Score 0</span><span id="wv">Wave 1</span></div>
     <div class="row"><span id="fo">Enemies 0</span><span id="kl">KOs 0</span></div>
-    <div class="svr"><button id="save" class="sv">Save game</button><button id="pauseB" class="sv alt2">Pause</button></div></div>
+    <div class="svr"><button id="save" class="sv">Save game</button><button id="pauseB" class="sv alt2">Pause</button></div><button id="hudRestart" class="sv alt2">Restart game</button></div>
   <div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
@@ -97,6 +97,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 .panel button.alt{background:#fff;font-size:22px}
 .panel button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .panel button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.rsb{margin-top:14px;font:900 14px Nunito,sans-serif!important;padding:8px 16px!important;min-height:40px!important;background:#fff!important;box-shadow:0 3px 0 var(--ink)!important}
 .big{font-size:clamp(40px,8vw,64px);line-height:1;margin:6px 0}
 </style>
 <div id="menu" class="over"><div class="panel card">
@@ -105,6 +106,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) sit on chairs and watch TV · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
+  <button id="menuRestart" class="rsb">Restart game (clears saved progress)</button>
 </div></div>
 <div id="pause" class="over" style="display:none"><div class="panel card">
   <h1 class="disp">Paused</h1><p>Your progress is saved. Restart begins a brand-new game from Wave 1.</p>
@@ -507,7 +509,7 @@ function hud(){$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'li
  $('hint').style.display=!touch&&!locked&&!noLock?'block':'none';drawMap()}
 
 // ---------- flow
-function save(note){if(!P||(state!=='play'&&state!=='paused'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
+function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,x:P.p.x,z:P.p.z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
 function clearAll(){tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
@@ -527,8 +529,14 @@ function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();
 function nextWave(){wave++;toSpawn=Math.min(16,3+wave*2);spT=1.5;banner('Wave '+wave);save(wave>1)}
 function pause(){if(state!=='play')return;state='paused';firing=false;save(false);$('pause').style.display='grid'}
 function resume(){$('pause').style.display='none';state='play';lockReq()}
+let noSave=false;
+function fullRestart(){noSave=true;clearSave();try{document.exitPointerLock()}catch(e){}state='menu';
+ try{location.reload()}catch(e){noSave=false;start(false)}setTimeout(()=>{if(document.visibilityState==='visible'&&state==='menu'){noSave=false;start(false)}},2500)}
+function confirmBtn(b,label,fn){let t=0;b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Click again to restart';clearTimeout(t);
+ t=setTimeout(()=>{delete b.dataset.ok;b.textContent=label},3000);return}delete b.dataset.ok;b.textContent=label;fn()}}
+confirmBtn($('menuRestart'),'Restart game (clears saved progress)',fullRestart);confirmBtn($('hudRestart'),'Restart game',fullRestart);
 let rsT=0;$('restart').onclick=()=>{const b=$('restart');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to restart';clearTimeout(rsT);
- rsT=setTimeout(()=>{delete b.dataset.ok;b.textContent='Restart'},3000);return}delete b.dataset.ok;b.textContent='Restart';start(false)};
+ rsT=setTimeout(()=>{delete b.dataset.ok;b.textContent='Restart'},3000);return}delete b.dataset.ok;b.textContent='Restart';fullRestart()};
 $('pauseB').onclick=()=>{try{document.exitPointerLock()}catch(e){}pause()};
 function gameOver(){state='over';firing=false;if(eng){try{eng.o.stop()}catch(e){}eng=null}clearSave();try{document.exitPointerLock()}catch(e){}let best=0;
  try{best=+localStorage.getItem('ccs-best')||0;if(score>best){best=score;localStorage.setItem('ccs-best',score)}}catch(e){}
