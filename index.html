@@ -632,14 +632,17 @@ function drawTV(dt){const c=tx,W=256,Hh=144,t=tvT;tvStatic-=dt;
   c.save();c.translate(128,84);c.rotate(Math.sin(t*2)*.2);const z=1+Math.sin(t*5)*.06;c.scale(z,z);c.fillStyle='#a0612f';c.fillRect(-34,-8,68,34);c.fillStyle='#b8743a';c.fillRect(-34,-26,68,18);
   c.fillStyle='#ffc93c';c.fillRect(-36,-8,72,6);c.fillRect(-6,-2,12,12);c.lineWidth=3;c.strokeStyle='#1b1b2f';c.strokeRect(-34,-26,68,52);c.restore();
   c.textAlign='center';c.font='bold 24px sans-serif';c.lineWidth=5;c.strokeStyle='#1b1b2f';c.strokeText('WIN BIG!',128,32);c.fillStyle='#fff';c.fillText('WIN BIG!',128,32);c.textAlign='left'}}
-function lookTarget(){const f=dirOf(P.yaw,P.pitch),e=cam.position;let best=null,bd=.9;
+function seeIt(e,x,y,z,d){const n=Math.ceil(d/.2);for(let k=1;k<n;k++){const t=k/n,px=e.x+(x-e.x)*t,pz=e.z+(z-e.z)*t,py=e.y+(y-e.y)*t,a=grid.get(gk(Math.floor(px/GS),Math.floor(pz/GS)));
+ if(a)for(const b of a)if(px>b.x1&&px<b.x2&&pz>b.z1&&pz<b.z2&&py>=b.y0&&py<b.h){if(x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2)continue;if(b.h<y+.45&&b.h-b.y0<1.5)continue;return false}}return true}
+function lookTarget(){const f=dirOf(P.yaw,P.pitch),e=cam.position;let best=null,bs=-1;
  for(const o of SEATS.concat(TVS,SHELVES)){const oy=o.tv?o.y+1.07:o.shelf?o.y+1.1:o.top+.15;if(Math.abs((o.tv||o.shelf?o.y:o.fy)-P.p.y)>1.2)continue;
-  const ox=o.tv?o.x+o.sd*.075:o.shelf?o.x+o.sd*.25:o.x;tv.set(ox-e.x,oy-e.y,o.z-e.z);const d=tv.length();if(d>(o.tv?5:3.8)||d<.2)continue;const dot=tv.dot(f)/d;if(dot>bd){bd=dot;best=o}}return best}
+  const ox=o.tv?o.x+o.sd*.075:o.shelf?o.x+o.sd*.25:o.x;tv.set(ox-e.x,oy-e.y,o.z-e.z);const d=tv.length();if(d>(o.tv?5:3.8)||d<.2)continue;const dot=tv.dot(f)/d;if(dot<.9)continue;
+  const sc=dot-d*.03;if(sc>bs&&seeIt(e,ox,oy,o.z,d)){bs=sc;best=o}}return best}
 function interact(){if(state!=='play'||!P||P.drive)return;if(P.sit||P.watch)return stopAct();const o=lookTarget();if(!o)return;
  if(o.shelf)return openShelf();
  if(o.tv){P.watch=o;P.chLock=true;tvStatic=.3;tvScreen.position.set(o.x+o.sd*.075,o.y+1.075,o.z);tvScreen.rotation.set(0,o.sd>0?Math.PI/2:-Math.PI/2,0);tvScreen.visible=true;
   VM.visible=false;$('ret').style.display='none';toast('Channel: '+CHN[tvCh],'#fff')}
- else{P.sitFrom=P.p.clone();P.sit=o;P.p.set(o.x,o.fy,o.z);P.yaw=o.yaw;P.pitch=-.05;P.vy=0}}
+ else{P.sitFrom=P.p.clone();P.sitA=cam.position.clone();P.sitY0=P.yaw;P.sitP0=P.pitch;P.sitT=0;P.sit=o;P.p.set(o.x,o.fy,o.z);P.vy=0;sfx('tick');toast(o.bed?'Sitting on the bed':o.top-o.fy>.6?'Sitting on the sofa':'Sitting on the chair','#fff')}}
 function stopAct(){if(P.sit){P.p.copy(P.sitFrom);P.sit=null}if(P.watch){P.watch=null;tvScreen.visible=false;VM.visible=true;$('ret').style.display='block';P.pitch=0}}
 function watchTV(dt){const o=P.watch;tvT+=dt;
  if(firing&&!P.chLock){tvCh=(tvCh+1)%4;tvStatic=.3;sfx('tick');toast('Channel: '+CHN[tvCh],'#fff')}P.chLock=firing;
@@ -731,6 +734,8 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  const g=groundAt(P.p.x,P.p.z,P.p.y);P.vy-=20*dt;let ny=P.p.y+P.vy*dt;if(ny<=g||(P.vy<=0&&ny-g<.45)){ny=g;P.vy=0}P.p.y=ny;P.gr=ny===g;
  if(ml>.1&&P.gr)P.bob+=dt*spd*1.4;
  const by=Math.sin(P.bob)*.06;cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:1.7)+by,P.p.z);
+ if(P.sit&&P.sitT<1){P.sitT=Math.min(1,P.sitT+dt*2.2);const k=1-Math.pow(1-P.sitT,3);cam.position.lerpVectors(P.sitA,cam.position,k);
+  let dy=P.sit.yaw-P.sitY0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw=P.sitY0+dy*k;P.pitch=P.sitP0+(-.05-P.sitP0)*k}
  if(shake>0){cam.position.x+=rnd(-1,1)*shake*.3;cam.position.y+=rnd(-1,1)*shake*.3;shake=Math.max(0,shake-dt*2)}
  cam.rotation.set(P.pitch,P.yaw+Math.PI,0);
  P.kick=Math.max(0,P.kick-dt*1.2);P.fl-=dt;flash.visible=P.fl>0;
