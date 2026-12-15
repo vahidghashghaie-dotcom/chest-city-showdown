@@ -10,6 +10,11 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Jungle animals:** elephants, tigers, monkeys and parrots roam the jungle. Leave them alone and they're harmless — but hurt one and it gets angry and attacks you (parrots dive-bomb). Each one you beat is worth 50 points, and new animals wander in later.
 
+**Biomes:** the city sits in the middle of four areas.
+- **Desert (east):** sand, dunes, cacti, an oasis with palm trees, and one Egyptian pyramid at the end of the east road. Walk in through the entrance tunnel to a painted tomb with torches, statues and a golden coffin, where four Egyptian people live. Desert bandits roam outside.
+- **Suburbs (west):** streets of houses with gardens, full of innocent townspeople; a bandit only shows up now and then.
+- **Jungle (north and south):** animals, poachers, a couple of bandits, the police station and the theme park — where townspeople ride the rides.
+
 **AI people:** fighters (red headbands) attack you, and each wave is made of them. Townspeople (no gun) just stroll around and run away if attacked. Poachers (brown hat, rifle) hunt jungle animals and only fight you if you attack them first.
 
 **Police and jail:** officers patrol the city, and there's a police station with a jail north of the city (follow the middle street's trail).
