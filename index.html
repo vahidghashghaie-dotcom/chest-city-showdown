@@ -48,6 +48,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 #driveB{right:18px;bottom:236px;width:76px;height:76px;background:var(--gold);font-size:15px}
 #actB{right:104px;bottom:236px;width:76px;height:76px;background:#8ecae6;font-size:15px}
 .touch #driveB,.touch #actB{display:none}.touch #driveB.on,.touch #actB.on{display:block}
+#wanted{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 16px;background:#1d3557;color:#fff;font-size:clamp(16px,2.6vw,22px);display:none;white-space:nowrap;animation:wflash 1s steps(2) infinite}
+#wanted b{color:#ffd166;font-weight:400;letter-spacing:2px}
+@keyframes wflash{50%{background:#e63946}}
 #ret{position:fixed;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;display:none}
 #ret::before,#ret::after{content:'';position:absolute;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:2px}
 #ret::before{left:13px;top:0;width:4px;height:30px}#ret::after{top:13px;left:0;width:30px;height:4px}
@@ -75,6 +78,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div id="belt"></div>
   <div id="toast" class="card disp"></div>
   <div id="banner" class="disp"></div>
+  <div id="wanted" class="card disp" role="status"></div>
   <div id="hint" class="card">Click to look around</div><div id="carHint" class="card"></div>
   <button id="driveB" class="tb">DRIVE</button><button id="actB" class="tb">SIT</button>
   <button id="fireB" class="tb">FIRE</button><button id="jumpB" class="tb">JUMP</button>
@@ -102,7 +106,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 </style>
 <div id="menu" class="over"><div class="panel card">
   <h1 class="disp">City Gun Battle</h1>
-  <p>See the city through your own eyes. Climb the towers, drive the cars, ride the theme park south of the city, and battle the AI crew. Your first chest unlocks every weapon; after that, chests refill your ammo and health.</p>
+  <p>See the city through your own eyes. Climb the towers, drive the cars, ride the theme park south of the city, and battle the AI crew. Police officers keep the peace: they're friendly, unless you hurt animals or attack them. Your first chest unlocks every weapon; after that, chests refill your ammo and health.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) to sit on chairs, sofas and beds, watch TV or read books · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
@@ -427,7 +431,7 @@ function spawnAnimal(kind){const a=BUILD[kind]();Object.assign(a,ASTAT[kind]);a.
 function refillAnimals(){for(const a of ANIM)a.angry=0;for(const k in ACOUNT)for(let n=ANIM.filter(a=>a.kind===k).length;n<ACOUNT[k];n++)spawnAnimal(k)}
 refillAnimals();
 function animalAt(p){for(const a of ANIM)if(a.fly?p.distanceTo(a.p)<.9:(flat(p,a.p)<a.r*.75&&p.y<a.ht))return a;return null}
-function hurtA(a,d){if(!ANIM.includes(a))return;a.hp-=d;a.angry=20;a.hitT=.12;if(!a.bar)a.bar=hpBar();sfx('tick');
+function hurtA(a,d){if(!ANIM.includes(a))return;crime(1);a.hp-=d;a.angry=20;a.hitT=.12;if(!a.bar)a.bar=hpBar();sfx('tick');
  if(a.hp<=0){ANIM.splice(ANIM.indexOf(a),1);S.remove(a.g);S.remove(a.bar.g);sfx('pop');score+=50;const c=a.p.clone();if(!a.fly)c.y=1.5;
   for(let k=0;k<22;k++)part(CG,pick(['#ffe066','#ffffff','#7bd36b','#ff9f1c','#4ee6ff']),c,rv(6,4),1.1,1,1,18);
   for(let k=0;k<6;k++)part(PG,0xffffff,c,rv(2,1),.5,.5,1.8,0,.8);const k=a.kind;if(state==='play')later.push({t:30,f:()=>spawnAnimal(k)})}}
@@ -536,7 +540,7 @@ function sfx(k,v=1){if(!AC||muted||v<=0)return;try{
  if(k==='shot')noise(.09,2200,.18*v);else if(k==='heavy')noise(.2,900,.3*v);else if(k==='launch')noise(.35,600,.25*v);
  else if(k==='boom'){noise(.7,350,.6*v);tone(60,0,.4,.3*v,'sine')}else if(k==='pop'){tone(520,0,.08,.12);tone(780,.06,.12,.12)}
  else if(k==='chest')[523,659,784,1046].forEach((f,i)=>tone(f,i*.08,.18,.1));else if(k==='heal')[440,660].forEach((f,i)=>tone(f,i*.07,.15,.08,'triangle'));
- else if(k==='roar'){noise(.45,420,.25);tone(95,0,.4,.12,'sawtooth')}else if(k==='peck')tone(1500,0,.05,.06);else if(k==='swoosh')noise(.16,3200,.14*v);else if(k==='magic'){noise(.2,2500,.1);tone(880,0,.3,.07,'sine');tone(1320,.06,.3,.06,'sine')}
+ else if(k==='siren'){for(let i=0;i<4;i++)tone(i%2?660:880,i*.25,.24,.07,'square')}else if(k==='roar'){noise(.45,420,.25);tone(95,0,.4,.12,'sawtooth')}else if(k==='peck')tone(1500,0,.05,.06);else if(k==='swoosh')noise(.16,3200,.14*v);else if(k==='magic'){noise(.2,2500,.1);tone(880,0,.3,.07,'sine');tone(1320,.06,.3,.06,'sine')}
  else if(k==='ouch')tone(140,0,.15,.15,'sawtooth');else if(k==='tick')tone(1200,0,.04,.05)}catch(e){}}
 
 // ---------- effects
@@ -550,6 +554,7 @@ function boom(p,rad,dmg,byFoe){shake=Math.max(shake,byFoe?.25:.35);sfx('boom',by
  for(let k=0;k<10;k++)part(PG,0x6b6b7a,p,rv(3,2),1,.5,1.8,-1,.6);
  if(byFoe){const d=Math.hypot(flat(p,P.p),p.y-P.p.y-1);if(d<rad)hurt(P,dmg*(1-d/rad*.6),true)}
  else{for(const e of foes.slice()){const d=Math.hypot(flat(p,e.p),p.y-1.5);if(d<rad)hurt(e,dmg*(1-d/rad*.6),false)}
+  for(const c of COPS.slice()){const d=Math.hypot(flat(p,c.p),p.y-1.5);if(d<rad)hurtCop(c,dmg*(1-d/rad*.6))}
   for(const a of ANIM.slice()){const d=Math.hypot(flat(p,a.p),p.y-(a.fly?a.p.y:1));if(d<rad+a.r*.4)hurtA(a,dmg*(1-Math.min(1,d/rad)*.6))}}}
 let hmT=0;
 function hurt(t,d,byFoe,head){if(t===P){if(state!=='play'||P.ride)return;P.hp-=d;$('hurt').style.opacity=.9;setTimeout(()=>$('hurt').style.opacity=0,120);sfx('ouch');
@@ -568,15 +573,17 @@ function banner(msg){const el=$('banner');el.textContent=msg;el.classList.add('s
 // ---------- shooting
 const BG=new THREE.SphereGeometry(1,8,6),RG=new THREE.CylinderGeometry(.16,.24,1.1,8).rotateX(Math.PI/2),tv=new THREE.Vector3();
 const dirOf=(y,p)=>new THREE.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));
-function fire(o,yaw,pitch,tier,foe){const G=GUNS[tier],sp=G.spread+(foe?.045:0);
+function fire(o,yaw,pitch,tier,foe,col,mult=1){const G=GUNS[tier],sp=G.spread+(foe?.045:0);
  for(let k=0;k<G.pellets;k++){const a=yaw+(Math.random()-.5)*2*sp+(G.rocket&&G.pellets>1?(k-1)*.09:0),b=pitch+(Math.random()-.5)*2*sp*.6;
-  const d=dirOf(a,b),q=o.clone(),m=G.rocket?new THREE.Mesh(RG,mat(G.c)):G.star?mesh(STARG,G.c,0,0,0,1.12,false):new THREE.Mesh(BG,bmat(foe?'#ff3355':G.c));
+  const d=dirOf(a,b),q=o.clone(),m=G.rocket?new THREE.Mesh(RG,mat(G.c)):G.star?mesh(STARG,G.c,0,0,0,1.12,false):new THREE.Mesh(BG,bmat(col||(foe?'#ff3355':G.c)));
   if(!G.star)m.scale.setScalar(G.rocket?.7:foe?.16:G.size);m.position.copy(q);if(G.rocket)m.lookAt(tv.copy(q).add(d));S.add(m);
-  shots.push({m,p:q,v:d.multiplyScalar(G.spd*(foe?.6:1)),dmg:G.dmg*(foe?.26:1),foe,life:G.rocket?3:1.2,rk:G.rocket,rad:(G.rad||0)*(foe?.7:1),home:G.home&&!foe,sm:0,spin:G.star,pierce:foe?0:G.pierce||0})}}
+  shots.push({m,p:q,v:d.multiplyScalar(G.spd*(foe?.6:1)),dmg:G.dmg*(foe?.26*mult:1),foe,life:G.rocket?3:1.2,rk:G.rocket,rad:(G.rad||0)*(foe?.7:1),home:G.home&&!foe,sm:0,spin:G.star,pierce:foe?0:G.pierce||0})}}
 function swing(){const G=GUNS[P.cur];P.swing=.28;sfx(G.magic?'magic':'swoosh');
  for(const e of foes.slice()){const dx=e.p.x-P.p.x,dz=e.p.z-P.p.z,d=Math.hypot(dx,dz);if(d>G.reach||P.p.y>2.2)continue;
   let da=Math.atan2(dx,dz)-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));
   if((Math.abs(da)<G.arc||d<1.3)&&los(P.p,P.p.y+1.4,e.p,1.5)){const c=e.p.clone();c.y=1.6;spark(c,G.magic?0xc77dff:0xffffff);hurt(e,G.dmg,false,false)}}
+ for(const c of COPS.slice()){const dx=c.p.x-P.p.x,dz=c.p.z-P.p.z,d=Math.hypot(dx,dz);if(d>G.reach||P.p.y>2.2)continue;let da=Math.atan2(dx,dz)-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));
+  if((Math.abs(da)<G.arc||d<1.3)&&los(P.p,P.p.y+1.4,c.p,1.5))hurtCop(c,G.dmg)}
  for(const a of ANIM.slice()){const dx=a.p.x-P.p.x,dz=a.p.z-P.p.z,d=Math.hypot(dx,dz)-a.r*.5;if(d>G.reach||Math.abs((a.fly?a.p.y:1)-(P.p.y+1.2))>3)continue;
   let da=Math.atan2(dx,dz)-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<G.arc||d<1.3){spark(a.p.clone().setY(a.fly?a.p.y:1.5),G.magic?0xc77dff:0xffffff);hurtA(a,G.dmg)}}
  if(G.magic){const f=dirOf(P.yaw,P.pitch),q=cam.position.clone().addScaledVector(f,.8);q.y-=.15;const m=new THREE.Mesh(WAVEG,bmat('#d9a6ff'));
@@ -594,11 +601,12 @@ const mm=$('mm').getContext('2d');
 function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidth=2;
  for(const c of chests)if(!c.open){mm.fillStyle='#ffc93c';mm.fillRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10);mm.strokeRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10)}
  mm.fillStyle='#ff4d6d';for(const e of foes){mm.beginPath();mm.arc(MX(e.p.x),MX(e.p.z),4.5,0,7);mm.fill()}
+ mm.fillStyle='#4cc9f0';for(const c of COPS){mm.beginPath();mm.arc(MX(c.p.x),MX(c.p.z),4.5,0,7);mm.fill()}
  mm.fillStyle='#dfe7ef';for(const c of cars)mm.fillRect(MX(c.p.x)-3,MX(c.p.z)-3,6,6);
  mm.fillStyle='#fff';for(const kt of kits)mm.fillRect(MX(kt.p.x)-4,MX(kt.p.z)-4,8,8);
  mm.save();mm.translate(MX(P.p.x),MX(P.p.z));mm.rotate(-P.yaw);mm.fillStyle='#2f80ff';mm.strokeStyle='#fff';
  mm.beginPath();mm.moveTo(0,11);mm.lineTo(8,-7);mm.lineTo(-8,-7);mm.closePath();mm.fill();mm.stroke();mm.restore()}
-function hud(){$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'linear-gradient(#ff8a9b,#ff4d6d)':'';$('hpn').textContent=Math.ceil(P.hp);
+function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.innerHTML='WANTED <b>'+'★'.repeat(wanted)+'☆'.repeat(3-wanted)+'</b>'}else wv.style.display='none';$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'linear-gradient(#ff8a9b,#ff4d6d)':'';$('hpn').textContent=Math.ceil(P.hp);
  $('sc').textContent='Score '+score;$('wv').textContent='Wave '+wave;$('fo').textContent='Enemies '+(foes.length+toSpawn);$('kl').textContent='KOs '+kills;
  const a=P.ammo[P.cur];$('ammo').textContent=GUNS[P.cur].n+'  '+(a===Infinity?'∞':a);
  $('hint').style.display=!touch&&!locked&&!noLock?'block':'none';drawMap()}
@@ -606,7 +614,7 @@ function hud(){$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'li
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,x:P.p.x,z:P.p.z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
-function clearAll(){if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
+function clearAll(){for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
@@ -618,7 +626,7 @@ function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();
   if(sv.v===3){GUNS.forEach((g,i)=>{P.own[i]=sv.own[i]?1:i?0:1;P.ammo[i]=isFinite(am[i])||am[i]===Infinity?am[i]:g.ammo});P.cur=P.own[sv.cur]?sv.cur:0;
    if(isFinite(sv.x)&&isFinite(sv.z)){P.p.set(sv.x,isFinite(sv.y)?sv.y:0,sv.z);solve(P.p,.45,P.p.y)}P.yaw=isFinite(sv.yaw)?sv.yaw:0}
   else{const OLD=[0,2,3,5,7,8];sv.own.forEach((o,i)=>{if(o){P.own[OLD[i]]=1;P.ammo[OLD[i]]=am[i]}});P.cur=OLD[sv.cur]||0}}else clearSave();
- setVM(P.cur);refillAnimals();for(let k=0;k<7;k++)spawnChest();nextWave();renderBelt();
+ setVM(P.cur);refillAnimals();for(let k=0;k<5;k++)spawnCop();for(let k=0;k<7;k++)spawnChest();nextWave();renderBelt();
  for(const id of['menu','over','pause'])$(id).style.display='none';$('hud').style.display='block';$('ret').style.display='block';VM.visible=true;
  state='play';saveT=10;save(false);lockReq()}
 function nextWave(){wave++;toSpawn=Math.min(16,3+wave*2);spT=1.5;banner('Wave '+wave);save(wave>1)}
@@ -766,6 +774,34 @@ function startRide(r){if(state!=='play')return;P.ride=r;P.rYaw=0;P.rPitch=0;firi
 function endRide(){const r=P.ride;if(!r)return;r.stop&&r.stop();P.ride=null;P.p.set(r.x,0,r.z);P.vy=0;P.yaw=Math.PI;P.pitch=0;VM.visible=true;$('ret').style.display='block';toast('Thanks for riding!','#fff')}
 function rideUpdate(dt){const o=P.ride.step(dt);cam.position.set(o.x,o.y,o.z);cam.rotation.set(Math.max(-1.4,Math.min(1.4,o.pitch+P.rPitch)),o.yaw+P.rYaw+Math.PI,0);
  P.p.set(o.x,0,o.z);P.yaw=o.yaw+P.rYaw;sun.position.set(o.x+25,60,o.z+15);sun.target.position.set(o.x,0,o.z);if(o.done)endRide()}
+// ---------- police
+const COPS=[];let wanted=0,wantT=0,crimeCool=0;
+function crime(n){if(state!=='play')return;if(crimeCool>0&&n<2)return;crimeCool=1.5;const was=wanted;wanted=Math.min(3,wanted+n);wantT=25;
+ if(!was){toast('POLICE: Stop right there!','#4cc9f0');sfx('siren')}}
+function copSpot(){for(let k=0;k<40;k++){const p=V(pick(LANES)+rnd(-3,3),rnd(-H+8,H-8));if(Math.random()<.5){const t=p.x;p.x=p.z;p.z=t}if(free(p,1)&&(!P||flat(p,P.p)>20))return p}return V(lane(1),lane(1))}
+function spawnCop(){const v=person('#1d3557','#e0ac69','#1d3557');v.g.add(mesh(new THREE.BoxGeometry(.22,.24,.05),'#ffd166',-.2,1.78,.54,0,false),mesh(new THREE.BoxGeometry(.3,.14,.05),'#ffd166',0,2.78,.54,0,false));
+ Object.assign(v,{p:copSpot(),hp:120,max:120,cool:1,tier:0,dest:null,bar:hpBar(),cop:1,stuck:0,det:0,wd:0});setGun(v,0);v.g.position.copy(v.p);S.add(v.g);COPS.push(v)}
+function copAt(p){for(const c of COPS)if(flat(p,c.p)<.75&&p.y<3.05)return c;return null}
+function npcAt(p){return copAt(p)||animalAt(p)}
+function hurtCop(c,d){if(!COPS.includes(c))return;crime(2);c.hp-=d;c.hitT=.12;sfx('tick');
+ if(c.hp<=0){COPS.splice(COPS.indexOf(c),1);S.remove(c.g);S.remove(c.bar.g);sfx('pop');const q=c.p.clone();q.y=1.6;
+  for(let k=0;k<22;k++)part(CG,pick(['#1d3557','#ffd166','#ffffff','#4cc9f0']),q,rv(6,4),1.1,1,1,18);later.push({t:40,f:spawnCop})}}
+const hurtN=(x,d)=>x.cop?hurtCop(x,d):hurtA(x,d);
+function copDest(c){const lx=LANES.reduce((a,b)=>Math.abs(b-c.p.x)<Math.abs(a-c.p.x)?b:a),lz=LANES.reduce((a,b)=>Math.abs(b-c.p.z)<Math.abs(a-c.p.z)?b:a),cl=v=>Math.max(-H+6,Math.min(H-6,v));
+ c.dest=Math.abs(c.p.x-lx)<Math.abs(c.p.z-lz)?V(lx+rnd(-3,3),cl(c.p.z+pick([-1,1])*rnd(15,34))):V(cl(c.p.x+pick([-1,1])*rnd(15,34)),lz+rnd(-3,3))}
+function updCops(dt){crimeCool-=dt;for(const c of COPS)c.rh=(c.rh||0)-dt;if(wanted){wantT-=dt;if(wantT<=0){wanted=0;toast('POLICE: OK, you can go. Be kind to animals!','#4cc9f0')}}
+ for(const c of COPS){const dx=P.p.x-c.p.x,dz=P.p.z-c.p.z,d=Math.hypot(dx,dz)||1;let vx=0,vz=0,sp=3;
+  if(wanted&&d<75&&!P.ride){c.yaw=Math.atan2(dx,dz);if(d>9){vx=dx/d;vz=dz/d;sp=6.2}
+   c.cool-=dt;if(c.cool<=0){c.cool=1.4-wanted*.25+rnd(0,.4);if(d<30&&los(c.p,1.6,P.p,P.p.y+1.4)){const o=V(c.p.x+Math.sin(c.yaw)*.9,c.p.z+Math.cos(c.yaw)*.9);o.y=1.6;
+    fire(o,c.yaw,Math.atan2(P.p.y+1.3-1.6,d),0,true,'#4cc9f0',.5+wanted*.35);sfx('shot',Math.max(0,1-d/45)*.4)}}}
+  else if(d<3.5&&!wanted){c.yaw=Math.atan2(dx,dz)}
+  else{if(!c.dest||flat(c.p,c.dest)<1.5)copDest(c);const ex=c.dest.x-c.p.x,ez=c.dest.z-c.p.z,el=Math.hypot(ex,ez)||1;vx=ex/el;vz=ez/el;c.yaw=Math.atan2(vx,vz)}
+  if(c.det>0){c.det-=dt;vx=Math.sin(c.wd);vz=Math.cos(c.wd)}
+  const ox=c.p.x,oz=c.p.z;c.p.x+=vx*sp*dt;c.p.z+=vz*sp*dt;solve(c.p,.6,0);
+  if((vx||vz)&&Math.hypot(c.p.x-ox,c.p.z-oz)<sp*dt*.3){c.stuck+=dt;if(c.stuck>.4){c.stuck=0;c.det=rnd(.6,1.2);c.wd=Math.atan2(vx,vz)+pick([-1,1])*rnd(1.2,2);c.dest=null}}else c.stuck=0;
+  const mv=vx||vz;c.walk+=dt*(mv?12*sp/5:0);const s=mv?Math.sin(c.walk)*.7:0;c.lL.rotation.x=s;c.lR.rotation.x=-s;
+  c.g.position.copy(c.p);c.g.rotation.y=c.yaw;c.hitT=(c.hitT||0)-dt;c.g.scale.setScalar(c.hitT>0?1.12:1);
+  c.bar.g.visible=c.hp<c.max;c.bar.g.position.set(c.p.x,3.5,c.p.z);c.bar.g.quaternion.copy(cam.quaternion);c.bar.f.scale.x=Math.max(.001,c.hp/c.max)}}
 // ---------- driving
 let eng=null;
 function nearCar(){let best=null,bd=3.4;if(P.p.y>1)return null;for(const c of cars){const d=flat(c.p,P.p);if(d<bd){bd=d;best=c}}return best}
@@ -789,6 +825,7 @@ function drive(dt){const c=P.drive;let th=(keys.KeyW||keys.ArrowUp?1:0)-(keys.Ke
  c.g.rotation.y=c.yaw;c.st+=(sv*.5-c.st)*Math.min(1,dt*8);c.wheels.forEach((w,i)=>{w.rotation.x+=c.spd*dt/.45;if(i<2)w.rotation.y=c.st});
  if(Math.abs(c.spd)>5)for(const e of foes.slice())if(!(e.rh>0)&&inCar(e.p.x,e.p.z,c,.6)){e.rh=.6;const f=V(Math.sin(c.yaw),Math.cos(c.yaw));
   e.p.addScaledVector(f,2*Math.sign(c.spd));hurt(e,Math.abs(c.spd)*7+20,false,false);shake=Math.max(shake,.25)}
+ if(Math.abs(c.spd)>5)for(const c2 of COPS.slice())if(!(c2.rh>0)&&inCar(c2.p.x,c2.p.z,c,.6)){c2.rh=.6;hurtCop(c2,Math.abs(c.spd)*7+20)}
  if(Math.abs(c.spd)>5)for(const a of ANIM.slice())if(!a.fly&&!(a.rh>0)&&inCar(a.p.x,a.p.z,c,.4+a.r*.4)){a.rh=.6;hurtA(a,Math.abs(c.spd)*7+20);shake=Math.max(shake,.3)}
  P.p.set(c.p.x,0,c.p.z);P.yaw=c.yaw;
  const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw);tv.set(c.p.x-fx*9.5,4.6,c.p.z-fz*9.5);cam.position.lerp(tv,1-Math.exp(-dt*5));
@@ -802,7 +839,7 @@ function update(dt){
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch||P.ride,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
-  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):nc&&!touch?'Press F to drive':'';
+  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
  ch.style.display=msg?'block':'none';ch.textContent=msg;db.classList.toggle('on',!!nc);db.textContent=P.drive?'EXIT':'DRIVE';
  ab.classList.toggle('on',!!(busy||it));ab.textContent=P.ride?'GET OFF':it&&it.ride?'RIDE':P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':it&&it.shelf?'READ':'SIT';
  common(dt)}
@@ -826,7 +863,7 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  sun.position.set(P.p.x+25,50,P.p.z+15);sun.target.position.set(P.p.x,0,P.p.z);
  P.cool-=dt;if(firing&&P.cool<=0&&P.ammo[P.cur]>0){playerShoot();P.cool=GUNS[P.cur].rate;
   if(P.ammo[P.cur]!==Infinity&&--P.ammo[P.cur]<=0){toast(GUNS[P.cur].n+' is empty!','#fff');cycle(-1)}}}
-function common(dt){
+function common(dt){updCops(dt);
  if(toSpawn>0){spT-=dt;if(spT<=0){spawnEnemy();toSpawn--;spT=.45}}
  else if(!foes.length&&!between){between=3;const bonus=150*wave;score+=bonus;banner('Wave cleared! +'+bonus)}
  if(between){between-=dt;if(between<=0){between=0;nextWave()}}
@@ -857,11 +894,11 @@ function common(dt){
    else{let te=null;for(const e of foes)if(!(s.hs&&s.hs.has(e))&&flat(s.p,e.p)<(s.wv?1.4:.75)&&s.p.y<3.05){te=e;break}
     if(te){const hd=s.p.y>2.05;if(s.pierce>0){s.pierce--;(s.hs||(s.hs=new Set())).add(te);spark(s.p,s.wv?0xc77dff:0xffffff);hurt(te,s.dmg*(hd?2:1),false,hd)}
      else{hit=true;tgt=te;head=hd}}
-    else{const ta=animalAt(s.p);if(ta&&!(s.hs&&s.hs.has(ta))){if(s.pierce>0){s.pierce--;(s.hs||(s.hs=new Set())).add(ta);spark(s.p,0xffffff);hurtA(ta,s.dmg)}else{hit=true;tgtA=ta}}}}}
+    else{const ta=npcAt(s.p);if(ta&&!(s.hs&&s.hs.has(ta))){if(s.pierce>0){s.pierce--;(s.hs||(s.hs=new Set())).add(ta);spark(s.p,0xffffff);hurtN(ta,s.dmg)}else{hit=true;tgtA=ta}}}}}
   s.m.position.copy(s.p);if(s.spin)s.m.rotation.y+=dt*28;
   if(s.wv){s.sm-=dt;if(s.sm<=0){s.sm=.03;part(PG,pick([0xc77dff,0x4ee6ff,0xffffff]),s.p,rv(1,.5),.4,.18,.02,0)}}
   if(s.rk){if(s.home)s.m.lookAt(tv.copy(s.p).add(s.v));s.sm-=dt;if(s.sm<=0){s.sm=.03;part(PG,0xeeeeee,s.p,rv(.5,.5),.6,.25,.8,0,.7)}}
-  if(hit){if(s.rk){s.p.addScaledVector(s.v,-.02);boom(s.p,s.rad,s.dmg,s.foe)}else{if(tgt)hurt(tgt,s.dmg*(head?2:1),s.foe,head);if(tgtA)hurtA(tgtA,s.dmg);if(tgt||tgtA||s.life>0)spark(s.p,s.foe?0xff3355:0xffffff)}
+  if(hit){if(s.rk){s.p.addScaledVector(s.v,-.02);boom(s.p,s.rad,s.dmg,s.foe)}else{if(tgt)hurt(tgt,s.dmg*(head?2:1),s.foe,head);if(tgtA)hurtN(tgtA,s.dmg);if(tgt||tgtA||s.life>0)spark(s.p,s.foe?0xff3355:0xffffff)}
    S.remove(s.m);shots.splice(i,1);if(state!=='play')return}}
  for(let i=chests.length-1;i>=0;i--){const c=chests[i];c.star.rotation.y+=dt*2.5;c.star.position.y=(c.inside?2.4:3)+Math.sin(T*3+i)*.25;
   if(!c.open&&flat(P.p,c.p)<1.9&&Math.abs(P.p.y-c.p.y)<1.4)openChest(c);
