@@ -53,6 +53,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 #ret::before{left:13px;top:0;width:4px;height:30px}#ret::after{top:13px;left:0;width:30px;height:4px}
 #ret.hit::before,#ret.hit::after{background:var(--red)}
 #hm{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);font-size:20px;color:var(--gold);-webkit-text-stroke:1.5px var(--ink);opacity:0;transition:opacity .2s;pointer-events:none}
+#err{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:50;max-width:min(560px,94vw);padding:12px 14px;background:#fff;border:3px solid var(--red);border-radius:12px;font-weight:800;font-size:14px;display:none}
+#err button{margin-top:8px;min-height:36px;padding:4px 12px;font:900 14px Nunito,sans-serif;border:2px solid var(--ink);border-radius:9px;background:var(--gold);cursor:pointer}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 40px rgba(255,40,70,.85);opacity:0;transition:opacity .3s}
 .stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(27,27,47,.6);background:rgba(255,255,255,.25);display:none;pointer-events:none}
 .stick span{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
@@ -77,6 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <button id="driveB" class="tb">DRIVE</button><button id="actB" class="tb">SIT</button>
   <button id="fireB" class="tb">FIRE</button><button id="jumpB" class="tb">JUMP</button>
 </div>
+<div id="err" role="alert"><b>Oops, something went wrong.</b> <span id="errm"></span><br>Tell Claude this message. <button id="errNew">Start a new game</button> <button id="errX">Close</button></div>
 <div id="ret"></div><div id="hm" class="disp">Headshot!</div><div id="hurt"></div>
 <div class="stick" id="sL"><span></span></div>
 
@@ -508,10 +511,15 @@ function save(note){if(!P||(state!=='play'&&state!=='paused'))return;try{localSt
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,x:P.p.x,z:P.p.z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
 function clearAll(){tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
-function start(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();P=newPlayer();
- const sv=cont?loadSave():null;wave=0;score=0;kills=0;toSpawn=0;between=0;
- if(sv){wave=sv.wave-1;score=sv.score;kills=sv.kills;P.hp=sv.hp;const am=sv.ammo.map(a=>a<0?Infinity:a);
-  if(sv.v===3){P.own=sv.own;P.ammo=am;P.cur=sv.cur;P.p.set(sv.x,sv.y||0,sv.z);P.yaw=sv.yaw||0}
+function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
+addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
+function start(cont){try{startInner(cont)}catch(e){if(cont){clearSave();try{startInner(false);toast('Your old save could not load, so here is a new game','#fff');return}catch(e2){showErr(e2.message);return}}showErr(e.message)}}
+function validSave(sv){return sv&&typeof sv==='object'&&Array.isArray(sv.own)&&Array.isArray(sv.ammo)&&isFinite(sv.wave)&&sv.wave>=1}
+function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();P=newPlayer();
+ let sv=cont?loadSave():null;if(sv&&!validSave(sv))sv=null;wave=0;score=0;kills=0;toSpawn=0;between=0;
+ if(sv){wave=Math.floor(sv.wave)-1;score=+sv.score||0;kills=+sv.kills||0;P.hp=isFinite(sv.hp)&&sv.hp>0?Math.min(100,sv.hp):100;const am=sv.ammo.map(a=>a<0?Infinity:a);
+  if(sv.v===3){GUNS.forEach((g,i)=>{P.own[i]=sv.own[i]?1:i?0:1;P.ammo[i]=isFinite(am[i])||am[i]===Infinity?am[i]:g.ammo});P.cur=P.own[sv.cur]?sv.cur:0;
+   if(isFinite(sv.x)&&isFinite(sv.z)){P.p.set(sv.x,isFinite(sv.y)?sv.y:0,sv.z);solve(P.p,.45,P.p.y)}P.yaw=isFinite(sv.yaw)?sv.yaw:0}
   else{const OLD=[0,2,3,5,7,8];sv.own.forEach((o,i)=>{if(o){P.own[OLD[i]]=1;P.ammo[OLD[i]]=am[i]}});P.cur=OLD[sv.cur]||0}}else clearSave();
  setVM(P.cur);refillAnimals();for(let k=0;k<7;k++)spawnChest();nextWave();renderBelt();
  for(const id of['menu','over','pause'])$(id).style.display='none';$('hud').style.display='block';$('ret').style.display='block';VM.visible=true;
@@ -526,8 +534,9 @@ function gameOver(){state='over';firing=false;if(eng){try{eng.o.stop()}catch(e){
  try{best=+localStorage.getItem('ccs-best')||0;if(score>best){best=score;localStorage.setItem('ccs-best',score)}}catch(e){}
  setTimeout(()=>{$('fs').textContent=score;$('fd').textContent=`You reached wave ${wave} with ${kills} KOs and the ${GUNS[P.own.lastIndexOf(1)].n}. Best score: ${best}.`;
   $('over').style.display='grid';$('hud').style.display='none';$('ret').style.display='none';VM.visible=false;SL.el.style.display='none'},900)}
+$('errX').onclick=()=>$('err').style.display='none';$('errNew').onclick=()=>{$('err').style.display='none';clearSave();start(false)};
 $('play').onclick=()=>start(false);$('again').onclick=()=>start(false);$('cont').onclick=()=>start(true);$('resume').onclick=resume;$('save').onclick=()=>save(true);
-if(SAVE0&&SAVE0.wave){$('cont').style.display='';$('cont').textContent='Continue · Wave '+SAVE0.wave;$('play').textContent='New game';$('play').classList.add('alt')}
+if(validSave(SAVE0)){$('cont').style.display='';$('cont').textContent='Continue · Wave '+SAVE0.wave;$('play').textContent='New game';$('play').classList.add('alt')}
 addEventListener('pagehide',()=>save(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(false)});
 function openChest(c){c.open=.001;sfx('chest');score+=50;const best=P.own.lastIndexOf(1);
  if(best<GUNS.length-1){P.own=GUNS.map(()=>1);P.ammo=GUNS.map(G=>G.ammo);equip(GUNS.length-1);toast('All weapons unlocked!')}
@@ -542,7 +551,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(state!=='play')return;const 
  if(e.code==='KeyF'&&!P.sit&&!P.watch)toggleCar();if(e.code==='KeyR')interact();if(e.code==='Space'){if(!P.drive)jump();e.preventDefault()}if(e.code==='Escape'&&noLock)pause()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===host;if(!locked&&state==='play'&&!noLock)pause()});
+let lockAt=0;document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===host;if(locked){lockAt=performance.now();return}
+ if(state==='play'&&!noLock){if(performance.now()-lockAt<1500)noLock=true;else pause()}});
 document.addEventListener('pointerlockerror',()=>{noLock=true});
 addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive||P.watch)return;P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
 host.addEventListener('contextmenu',e=>e.preventDefault());
