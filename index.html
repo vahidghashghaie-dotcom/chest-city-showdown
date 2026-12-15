@@ -733,7 +733,9 @@ function updParts(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life
 // ---------- loop
 const clock=new THREE.Clock();
 let fAvg=16,fN=0,lastQ=0;
-function adapt(ms){fAvg+=(ms-fAvg)*.1;fN++;if(fN<20||T-lastQ<1.5)return;
+function adapt(ms){if(document.hidden)return;fAvg+=(ms-fAvg)*.1;fN++;
+ if(ms>220&&T-lastQ>.4){fAvg=Math.max(fAvg,60);fN=99;lastQ=-9}
+ if(fN<20||T-lastQ<1.5)return;
  if(fAvg>45){lastQ=T;if(PR>.55){PR=Math.max(.5,PR*.75);R.setPixelRatio(PR);size()}else if(shadowsOn){shadowsOn=false;sun.castShadow=false}else if(S.fog.far>90){camFar=Math.max(80,camFar-20)}fN=0}
  else if(fAvg<20&&T-lastQ>4){lastQ=T;if(!shadowsOn&&PR>=1){shadowsOn=true;sun.castShadow=true}else if(PR<Math.min(devicePixelRatio,1.25)){PR=Math.min(Math.min(devicePixelRatio,1.25),PR/.8);R.setPixelRatio(PR);size()}fN=0}}
 let camFar=125,lastFT=performance.now();
