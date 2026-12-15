@@ -10,6 +10,8 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Jungle animals:** elephants, tigers, monkeys and parrots roam the jungle. Leave them alone and they're harmless — but hurt one and it gets angry and attacks you (parrots dive-bomb). Each one you beat is worth 50 points, and new animals wander in later.
 
+**Relax indoors:** look at a chair or sofa and right-click (or press R) to sit down; right-click a TV to switch it on and watch — click to flip between Cartoons, City News, Jungle Life and Chest TV. Move or right-click again to get up.
+
 **Cars:** walk up to any car and press F (or tap DRIVE) to get in. W/S to drive, A/D to steer, Space to brake, F to get out. Run enemies over for big damage.
 
 **Buildings:** one-storey shops have a single room; towers have every floor open, connected by ramps, with windows you can shoot from.
