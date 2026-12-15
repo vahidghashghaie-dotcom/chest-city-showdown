@@ -10,7 +10,12 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Jungle animals:** elephants, tigers, monkeys and parrots roam the jungle. Leave them alone and they're harmless — but hurt one and it gets angry and attacks you (parrots dive-bomb). Each one you beat is worth 50 points, and new animals wander in later.
 
-**Police:** officers patrol the city streets. They're friendly and say hello — but hurt an animal or attack an officer and you become WANTED (up to 3 stars). Wanted, the police chase you and fire stun shots; stay out of trouble for about 25 seconds and they let you go.
+**Police and jail:** officers patrol the city, and there's a police station with a jail north of the city (follow the middle street's trail).
+- Whoever shoots first is the troublemaker. If an AI enemy shoots you first, fighting back is fine and the police arrest that enemy and lock them in jail. If you shoot an enemy before it has shot at you, you become WANTED.
+- Hurting an animal or an officer also makes you WANTED. Wanted, the police chase you with stun shots; if they catch you (or the stun shots wear you down) you're BUSTED and spend a short time in the jail cell.
+- Killing an animal is worse: the police come with real guns that can knock you out.
+- Some AI enemies are poachers who shoot the jungle animals — the police arrest them too.
+- Stay out of trouble for about 25–30 seconds and the police let you go.
 
 **Theme park:** follow the trail south from the middle of the city to the THEME PARK arch. Walk up to a ride's gate and right-click (or press R, or tap RIDE) to ride the Roller Coaster, Ferris Wheel, Merry-Go-Round or Drop Tower. Move the mouse to look around; right-click to get off early.
 
