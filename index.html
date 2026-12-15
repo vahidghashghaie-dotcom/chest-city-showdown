@@ -139,12 +139,12 @@ if(touch)$('keys').textContent='Left thumb: move · Drag right side: look · FIR
 
 // ---------- renderer & scene
 const host=$('host');
-const R=new THREE.WebGLRenderer({antialias:!touch});
-R.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));R.shadowMap.enabled=true;host.appendChild(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:!touch&&devicePixelRatio<1.5,powerPreference:'high-performance'});
+let PR=Math.min(devicePixelRatio,1.25),shadowsOn=true;R.setPixelRatio(PR);R.shadowMap.enabled=true;host.appendChild(R.domElement);
 const SKY=0x8fd8ff,S=new THREE.Scene();S.background=new THREE.Color(SKY);S.fog=new THREE.Fog(SKY,30,125);
 const cam=new THREE.PerspectiveCamera(72,1,.08,300);cam.rotation.order='YXZ';S.add(cam);
 S.add(new THREE.HemisphereLight(0xffffff,0x8a9bb0,.95));
-const sun=new THREE.DirectionalLight(0xffffff,.6);sun.castShadow=true;sun.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);
+const sun=new THREE.DirectionalLight(0xffffff,.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:160});S.add(sun,sun.target);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
@@ -249,15 +249,13 @@ function furnish(y,X1,X2,Z1,Z2,cx,cz,sz,dx){const zD=sz>0?Z1+1.15:Z2-1.15,f=sz>0
  fb(pick(RUGS),cx,y,cz,2.6,.02,1.9)}
 const TRUNK=new THREE.CylinderGeometry(.25,.35,1.6,8),LEAF=new THREE.SphereGeometry(1.4,12,10);
 function tree(x,z){S.add(mesh(TRUNK,'#8b5a2b',x,.8,z));S.add(mesh(LEAF,pick(['#5cc25c','#4caf50','#7bd36b']),x,2.7,z,1.06));addBox(x-.4,z-.4,x+.4,z+.4,3)}
-BUCK=new Map();
-for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x0=-H+ST+i*CELL,z0=-H+ST+j*CELL;
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){BUCK=new Map();const x0=-H+ST+i*CELL,z0=-H+ST+j*CELL;
  gx.fillStyle='#e6dccb';gx.fillRect((x0+H)*K,(z0+H)*K,B*K,B*K);
  const park=RNG()<.14;
  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const lx=x0+a*11,lz=z0+b*11,cx=lx+5.5,cz=lz+5.5;
   if(park||RNG()<.16){gx.fillStyle='#86d26f';gx.fillRect((lx+1+H)*K,(lz+1+H)*K,9*K,9*K);
    tree(cx+rnd(-2.8,-1.2),cz+rnd(-2.5,2.5));if(RNG()<.7)tree(cx+rnd(1.2,2.8),cz+rnd(-2.5,2.5))}
-  else building(cx,cz,rnd(8,9.6),rnd(8,9.6),a?1:-1,b?1:-1)}}
-flush();
+  else building(cx,cz,rnd(8,9.6),rnd(8,9.6),a?1:-1,b?1:-1)}flush()}
 const WH=new THREE.CylinderGeometry(.45,.45,.4,12).rotateZ(Math.PI/2),CARB=new THREE.BoxGeometry(2.1,1,4.2),CARC=new THREE.BoxGeometry(1.8,.8,2.2);
 const cars=[],LITE=new THREE.BoxGeometry(.4,.25,.1);
 function car(x,z,alongX){const g=new THREE.Group(),wheels=[];
@@ -293,13 +291,13 @@ const onPath=(x,z)=>(Math.abs(x)>H&&LANES.some(l=>Math.abs(z-l)<3.6))||(Math.abs
    addBox(x-.5*s,z-.5*s,x+.5*s,z+.5*s,h);jtrees.push(x,z)}
   else if(r<.88)bu.push([x,z,rnd(.8,1.7)]);
   else{const s=rnd(.9,1.8);ro.push([x,z,s]);addBox(x-s*.8,z-s*.8,x+s*.8,z+s*.8,s*1.2)}}
- for(let t=-WB-6;t<=WB+6;t+=3.2)for(const e of[WB+2.5,WB+7]){for(const[x,z]of[[t,e],[t,-e],[e,t],[-e,t]]){const h=rnd(7,12);tr.push([x,z,h,1.3]);cn.push([x,h+.6,z,rnd(3.2,4.5)])}}
+ for(let t=-WB-6;t<=WB+6;t+=4.5)for(const e of[WB+3.5]){for(const[x,z]of[[t,e],[t,-e],[e,t],[-e,t]]){const h=rnd(7,12);tr.push([x,z,h,1.3]);cn.push([x,h+.6,z,rnd(3.2,4.5)])}}
  const inst=(geo,m,list,fn,colors)=>{const im=new THREE.InstancedMesh(geo,m,list.length);list.forEach((v,i)=>{fn(v);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);
   if(colors)im.setColorAt(i,new THREE.Color(pick(colors)))});im.castShadow=im.receiveShadow=true;S.add(im)};
  const white=()=>new THREE.MeshToonMaterial({color:0xffffff,gradientMap:grad});
  inst(new THREE.CylinderGeometry(.32,.5,1,7).translate(0,.5,0),mat('#7a4b25'),tr,([x,z,h,s])=>{dm.position.set(x,0,z);dm.scale.set(s,h+.6,s);dm.rotation.set(0,0,0)});
- inst(new THREE.IcosahedronGeometry(1,1),white(),cn,([x,y,z,s])=>{dm.position.set(x,y,z);dm.scale.set(s,s*.75,s);dm.rotation.set(0,rnd(0,6),0)},['#2f9e44','#37b24d','#2b8a3e','#51cf66','#40a35a']);
- inst(new THREE.SphereGeometry(1,10,8),white(),bu,([x,z,s])=>{dm.position.set(x,s*.35,z);dm.scale.set(s,s*.7,s)},['#3fa34d','#56b85f','#2f8f3c','#69c46b']);
+ inst(new THREE.IcosahedronGeometry(1,0),white(),cn,([x,y,z,s])=>{dm.position.set(x,y,z);dm.scale.set(s,s*.75,s);dm.rotation.set(0,rnd(0,6),0)},['#2f9e44','#37b24d','#2b8a3e','#51cf66','#40a35a']);
+ inst(new THREE.SphereGeometry(1,7,5),white(),bu,([x,z,s])=>{dm.position.set(x,s*.35,z);dm.scale.set(s,s*.7,s)},['#3fa34d','#56b85f','#2f8f3c','#69c46b']);
  inst(new THREE.DodecahedronGeometry(1),mat('#9aa0a8'),ro,([x,z,s])=>{dm.position.set(x,s*.5,z);dm.scale.set(s,s*.9,s);dm.rotation.set(rnd(0,3),rnd(0,3),0)})}
 RNG=Math.random;
 // ---------- jungle animals
@@ -734,9 +732,14 @@ function updParts(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life
 
 // ---------- loop
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());T+=dt;
+let fAvg=16,fN=0,lastQ=0;
+function adapt(ms){fAvg+=(ms-fAvg)*.1;fN++;if(fN<20||T-lastQ<1.5)return;
+ if(fAvg>45){lastQ=T;if(PR>.55){PR=Math.max(.5,PR*.75);R.setPixelRatio(PR);size()}else if(shadowsOn){shadowsOn=false;sun.castShadow=false}else if(S.fog.far>90){camFar=Math.max(80,camFar-20)}fN=0}
+ else if(fAvg<20&&T-lastQ>4){lastQ=T;if(!shadowsOn&&PR>=1){shadowsOn=true;sun.castShadow=true}else if(PR<Math.min(devicePixelRatio,1.25)){PR=Math.min(Math.min(devicePixelRatio,1.25),PR/.8);R.setPixelRatio(PR);size()}fN=0}}
+let camFar=125,lastFT=performance.now();
+function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adapt(nowFT-lastFT);lastFT=nowFT;const dt=Math.min(.05,clock.getDelta());T+=dt;
  if(state==='play')update(dt);updParts(dt);if(state!=='paused'&&state!=='over')updAnimals(dt);
- S.fog.near=state==='menu'?70:30;S.fog.far=state==='menu'?240:125;
+ S.fog.near=state==='menu'?70:Math.min(30,camFar*.25);S.fog.far=state==='menu'?200:camFar;cam.far=state==='menu'?300:camFar+10;cam.updateProjectionMatrix();
  if(state==='menu'){const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
  R.render(S,cam)}
 frame();
