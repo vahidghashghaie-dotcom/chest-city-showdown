@@ -12,7 +12,7 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Biomes:** the city sits in the middle of four areas.
 - **Desert (east):** sand, dunes, cacti, an oasis with palm trees, and one Egyptian pyramid at the end of the east road. Walk in through the entrance tunnel to a painted tomb with torches, statues and a golden coffin, where four Egyptian people live. Desert bandits roam outside.
-- **Suburbs (west):** streets of houses with gardens, full of innocent townspeople; a bandit only shows up now and then.
+- **Suburbs (west):** streets of houses with gardens, full of innocent townspeople; a bandit only shows up now and then. Every house has a doorway and a furnished room, and each townsperson has a home they walk in and out of. Walk into someone's house and you're WANTED: an officer is sent to arrest you and take you to jail.
 - **Jungle (north and south):** animals, poachers, a couple of bandits, the police station and the theme park — where townspeople ride the rides.
 
 **AI people:** fighters (red headbands) attack you, and each wave is made of them. Townspeople (no gun) just stroll around and run away if attacked. Poachers (brown hat, rifle) hunt jungle animals and only fight you if you attack them first.
