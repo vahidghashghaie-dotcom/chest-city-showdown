@@ -58,3 +58,13 @@ Progress (wave, score, guns, ammo, health, position) saves automatically every 1
 ## Built with
 
 [three.js](https://threejs.org/) r128, loaded from cdnjs. Everything else is in the single `index.html` file.
+
+## Cinema
+North of the city (follow the trail north from the top of the city, east of the police station) there's a **CINEMA**. Walk inside, aim at the ticket booth and right-click to pick a movie. You can sit in the red seats too. While a movie plays: Space = pause, ← / → = skip 30 seconds, Esc = leave.
+
+Now showing (all original movies):
+- **The Marshmallow Monster** (3 min): a fluffy made-up monster looking for a friend
+- **Captain Comet** (5 min): superhero action against the Thunder Robot
+- **Brick Builders** (7 min): building castles, bridges and a block rocket
+- **Terragon: Mountain Titan** (8 min): a giant stone-and-crystal titan battles the storm-bird Skyreaver
+- **Kraktopus Attacks!** (10 min): a giant sea monster searches the city for her lost baby
