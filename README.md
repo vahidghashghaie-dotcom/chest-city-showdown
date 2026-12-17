@@ -6,7 +6,7 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Weapon ladder:** Pistol → Ninja Star (pierces 2 enemies) → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword (also fires a magic wave) → Bazooka → Rocket Launcher (fires 3 homing rockets)
 
-**Chests:** each chest unlocks the next, stronger weapon (Pistol → Ninja Star → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword → Bazooka → Rocket Launcher); once you have them all, chests refill ammo and health.
+**Chests:** chests are random: the next, stronger weapon (Pistol → Ninja Star → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword → Bazooka → Rocket Launcher), money, or stuff you can sell. Once you have every weapon, chests give money, stuff, or ammo and health.
 
 **Jungle animals:** elephants, tigers, monkeys and parrots roam the jungle. Leave them alone and they're harmless — but hurt one and it gets angry and attacks you (parrots dive-bomb). Each one you beat is worth 50 points, and new animals wander in later.
 
@@ -82,6 +82,18 @@ Controls: arrow keys or WASD, Space/Enter = A, Backspace = back to the game list
 - **Animals at the water:** every now and then an elephant, tiger or monkey wanders over to the pool, river or oasis for a drink, and often climbs in for a swim.
 - **Aquarium:** north of the city (north-west trail). Walk in to see a coral reef with tropical fish, a shark tank, jellyfish and an octopus, and sea turtles with a stingray.
 - **Secret tomb:** inside the pyramid's treasure room there's a trapdoor. Right-click it to hide in a secret tomb where the police can't see you. But the police come to check the tomb at random times, and never more than 3 minutes apart. If you're wanted when they find you, you go to jail!
+
+## Money, shops and pets
+- **Money ($):** you start with $25. Earn more from chests, knocking people out, selling stuff, and stealing from the money jar in each house (stealing is a crime, so the police will come!).
+- **Your bag:** items from chests and houses (toy robots, gems, gold watches...) go in your bag. Aim at an innocent townsperson and right-click to sell them something. Each person buys one thing and pays their own price.
+- **Theme park food:** the three stalls are SNACKS, SWEETS and DRINKS. Right-click a stall to buy food that restores health.
+- **Pet shop:** north-west of the city. Buy a dog, cat, bunny or turtle at the counter. Your pet follows you, stays close, and you can right-click it to pet it.
+
+## More animals
+Bears, pandas and rhinos now live in the jungle. Some rhinos (the darker ones with angry red eyebrows) charge at you, but they never leave the jungle. Fighting back against a rhino that charged you is self-defence, not a crime.
+
+## Diving board
+At the pool, aim at the diving board and right-click: you walk out, bounce, and dive into the pool.
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
