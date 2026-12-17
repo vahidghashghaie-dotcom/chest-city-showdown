@@ -6,7 +6,7 @@ Start with a pistol, hunt the glowing chests in the streets, inside buildings an
 
 **Weapon ladder:** Pistol → Ninja Star (pierces 2 enemies) → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword (also fires a magic wave) → Bazooka → Rocket Launcher (fires 3 homing rockets)
 
-Each chest unlocks the next, stronger weapon (Pistol → Ninja Star → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword → Bazooka → Rocket Launcher); once you have them all, chests refill ammo and health.
+**Chests:** each chest unlocks the next, stronger weapon (Pistol → Ninja Star → Shotgun → Rifle → Sword → Minigun → Ultra Magic Sword → Bazooka → Rocket Launcher); once you have them all, chests refill ammo and health.
 
 **Jungle animals:** elephants, tigers, monkeys and parrots roam the jungle. Leave them alone and they're harmless — but hurt one and it gets angry and attacks you (parrots dive-bomb). Each one you beat is worth 50 points, and new animals wander in later.
 
