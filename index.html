@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 </style>
 <div id="menu" class="over"><div class="panel card">
   <h1 class="disp">City Gun Battle</h1>
-  <p>See the city through your own eyes. Climb the towers, drive the cars, ride the theme park south of the city, and battle the AI crew (the ones in red headbands). Catch a movie at the CINEMA, swim in the POOL or visit the AQUARIUM north of the city. Swim in the desert river, and look for a secret trapdoor in the pyramid. Explore the desert pyramid in the east and the suburbs in the west (but stay out of people's houses, or the police will come). Townspeople, Egyptians and poachers won't shoot you unless you start it; watch out for bandits. Police keep the peace: whoever shoots first goes to jail, and so does anyone who hurts animals or attacks an officer. Your first chest unlocks every weapon; after that, chests refill your ammo and health.</p>
+  <p>See the city through your own eyes. Climb the towers, drive the cars, ride the theme park south of the city, and battle the AI crew (the ones in red headbands). Catch a movie at the CINEMA, swim in the POOL or visit the AQUARIUM north of the city. Swim in the desert river, and look for a secret trapdoor in the pyramid. Explore the desert pyramid in the east and the suburbs in the west (but stay out of people's houses, or the police will come). Townspeople, Egyptians and poachers won't shoot you unless you start it; watch out for bandits. Police keep the peace: whoever shoots first goes to jail, and so does anyone who hurts animals or attacks an officer. Each chest unlocks the next, stronger weapon; once you have them all, chests refill your ammo and health.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) to sit on chairs, sofas and beds, watch TV or read books · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
@@ -1099,7 +1099,7 @@ $('play').onclick=()=>start(false);$('again').onclick=()=>start(false);$('cont')
 if(validSave(SAVE0)){$('cont').style.display='';$('cont').textContent='Continue · Wave '+SAVE0.wave;$('play').textContent='New game';$('play').classList.add('alt')}
 addEventListener('pagehide',()=>save(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(false)});
 function openChest(c){c.open=.001;sfx('chest');score+=50;const best=P.own.lastIndexOf(1);
- if(best<GUNS.length-1){P.own=GUNS.map(()=>1);P.ammo=GUNS.map(G=>G.ammo);equip(GUNS.length-1);toast('All weapons unlocked!')}
+ if(best<GUNS.length-1){const nx=best+1;P.own[nx]=1;P.ammo[nx]=GUNS[nx].ammo;equip(nx);toast('New weapon: '+GUNS[nx].n+'!')}
  else{P.ammo=GUNS.map(G=>G.ammo);P.hp=Math.min(100,P.hp+40);toast('Ammo refilled + health!')}
  for(let k=0;k<20;k++)part(STAR,pick([0xffe066,0xffc93c,0xffffff]),c.p.clone().setY(c.p.y+1.5),rv(4,4),1,.2,.08,12);
  later.push({t:9,f:spawnChest});renderBelt()}
