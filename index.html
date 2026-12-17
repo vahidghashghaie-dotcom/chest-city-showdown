@@ -857,6 +857,7 @@ const ANIM=[],ASPH=new THREE.SphereGeometry(1,14,10),ABOX=new THREE.BoxGeometry(
 function ap(g,geo,c,x,y,z,sx,sy,sz,ol=1.06){const m=mesh(geo,c,x,y,z,ol);m.scale.set(sx,sy,sz);g.add(m);return m}
 function legsOf(g,pts,c,y,w,len,geo=ABOX){return pts.map(([x,z])=>{const p=new THREE.Group();p.position.set(x,y,z);ap(p,geo,c,0,-len/2,0,w,len,w);g.add(p);return p})}
 const eyes=(g,x,y,z)=>{for(const s of[-1,1])ap(g,ASPH,'#111',s*x,y,z,.09,.09,.09,0)};
+const aqh=(g,geo,c,x,y,z,sx,sy,sz,ol=1.06)=>ap(g,geo,c,x,y,z,geo===ABOX?sx:sx/2,geo===ASPH?sy/2:sy,geo===ABOX?sz:sz/2,ol);
 const BUILD={
  elephant(){const g=new THREE.Group(),c='#9aa3ad';ap(g,ASPH,c,0,2.4,0,1.5,1.25,2.1);ap(g,ASPH,c,0,3,2,1,1,1);
   for(const s of[-1,1]){const e=ap(g,ACYL,'#b8c0c9',s*.95,3.1,1.7,.85,.1,.85);e.rotation.z=Math.PI/2;e.rotation.y=s*.4;
@@ -871,24 +872,24 @@ const BUILD={
   for(const s of[-1,1]){ap(g,ASPH,'#e9c9a2',s*.38,1.7,.05,.12,.14,.06);const a=ap(g,ACYL,c,s*.45,1,.1,.09,.9,.09);a.rotation.z=s*.25}
   eyes(g,.11,1.72,.4);const t=new THREE.Mesh(new THREE.TorusGeometry(.35,.06,6,14,Math.PI*1.5),mat(c));t.position.set(0,.9,-.55);t.rotation.y=Math.PI/2;g.add(t);
   return{g,legs:legsOf(g,[[-.18,0],[.18,0]],c,.55,.16,.55),r:.6,spd:3,hop:1}},
- bear(){const g=new THREE.Group(),c='#7a4b2a';ap(g,ASPH,c,0,1.6,0,1.5,1.4,2.2);ap(g,ASPH,c,0,2.15,1.2,1,.95,1);for(const s of[-1,1])ap(g,ASPH,c,s*.36,2.62,1.15,.35,.35,.25);
-  ap(g,ASPH,'#c8996b',0,1.98,1.7,.45,.36,.45,0);ap(g,ASPH,'#1b1b2f',0,2.05,1.93,.16,.12,.1,0);eyes(g,.22,2.3,1.62);ap(g,ASPH,c,0,1.75,-1.1,.35,.35,.35);
-  return{g,legs:legsOf(g,[[-.5,.7],[.5,.7],[-.5,-.7],[.5,-.7]],c,1.05,.45,1.05,ACYL),r:1.3,spd:2.2}},
- panda(){const g=new THREE.Group(),w='#fdfdfd',k='#1b1b2f';ap(g,ASPH,w,0,1.45,0,1.4,1.3,2);ap(g,ASPH,k,0,1.6,.45,1.44,.8,.75,0);ap(g,ASPH,w,0,2,1.1,.95,.9,.95);
-  for(const s of[-1,1]){ap(g,ASPH,k,s*.36,2.45,1.05,.32,.32,.22);ap(g,ASPH,k,s*.2,2.08,1.52,.22,.26,.1,0);ap(g,ASPH,'#ffffff',s*.2,2.11,1.58,.07,.07,.05,0)}
-  ap(g,ASPH,k,0,1.92,1.57,.14,.1,.08,0);const bb=ap(g,ACYL,'#6a994e',.3,1.85,1.5,.06,.9,.06,0);bb.rotation.z=1.2;
-  return{g,legs:legsOf(g,[[-.45,.65],[.45,.65],[-.45,-.65],[.45,-.65]],k,.95,.42,.95,ACYL),r:1.2,spd:1.2,calm:1}},
- rhino(){const g=new THREE.Group(),ag=Math.random()<.5,c=ag?'#6c757d':'#9aa3ad';ap(g,ASPH,c,0,1.55,0,1.6,1.4,2.6);ap(g,ABOX,c,0,1.55,1.65,.85,.8,1.1);
-  const h1=ap(g,ACONE,'#fffdf6',0,2.15,2.05,.26,.75,.26);h1.rotation.x=.35;const h2=ap(g,ACONE,'#fffdf6',0,2.05,1.65,.18,.4,.18);h2.rotation.x=.2;
-  for(const s of[-1,1])ap(g,ACONE,c,s*.32,2.1,1.25,.15,.35,.15);eyes(g,.44,1.75,1.85);if(ag)for(const s of[-1,1]){const b=ap(g,ABOX,'#e63946',s*.44,1.92,1.86,.2,.05,.04,0);b.rotation.z=s*.35}
-  ap(g,ACYL,c,0,1.6,-1.35,.06,.6,.06,0).rotation.x=-.5;
-  return{g,legs:legsOf(g,[[-.55,.8],[.55,.8],[-.55,-.8],[.55,-.8]],c,1,.5,1,ACYL),r:1.6,spd:2.3,aggro:ag}},
+ bear(){const g=new THREE.Group(),c='#7a4b2a';aqh(g,ASPH,c,0,1.25,0.0,1.85,1.6,2.4);aqh(g,ASPH,c,0,1.8,1.5,1,.95,1);for(const s of[-1,1])aqh(g,ASPH,c,s*.36,2.27,1.45,.35,.35,.25);
+  aqh(g,ASPH,'#c8996b',0,1.63,2.0,.45,.36,.45,0);aqh(g,ASPH,'#1b1b2f',0,1.7,2.23,.16,.12,.1,0);eyes(g,.22,1.95,1.92);aqh(g,ASPH,c,0,1.4,-1.1,.35,.35,.35);
+  return{g,legs:legsOf(g,[[-.5,.7],[.5,.7],[-.5,-.7],[.5,-.7]],c,.72,.3,.72,ACYL),r:1.3,spd:2.2}},
+ panda(){const g=new THREE.Group(),w='#fdfdfd',k='#1b1b2f';aqh(g,ASPH,w,0,1.15,0.0,1.75,1.5,2.2);aqh(g,ASPH,k,0,1.3,0.45,1.79,.9,.8,0);aqh(g,ASPH,w,0,1.7,1.4,.95,.9,.95);
+  for(const s of[-1,1]){aqh(g,ASPH,k,s*.36,2.15,1.35,.32,.32,.22);aqh(g,ASPH,k,s*.2,1.78,1.82,.22,.26,.1,0);aqh(g,ASPH,'#ffffff',s*.2,1.81,1.88,.07,.07,.05,0)}
+  aqh(g,ASPH,k,0,1.62,1.87,.14,.1,.08,0);const bb=aqh(g,ACYL,'#6a994e',.3,1.55,1.8,.06,.9,.06,0);bb.rotation.z=1.2;
+  return{g,legs:legsOf(g,[[-.45,.65],[.45,.65],[-.45,-.65],[.45,-.65]],k,.66,.28,.66,ACYL),r:1.2,spd:1.2,calm:1}},
+ rhino(){const g=new THREE.Group(),ag=Math.random()<.5,c=ag?'#6c757d':'#9aa3ad';aqh(g,ASPH,c,0,1.2,0.0,2,1.6,2.8);aqh(g,ABOX,c,0,1.2,2.1,1,.9,1.2);
+  const h1=aqh(g,ACONE,'#fffdf6',0,1.8,2.5,.26,.75,.26);h1.rotation.x=.35;const h2=aqh(g,ACONE,'#fffdf6',0,1.72,2.15,.18,.4,.18);h2.rotation.x=.2;
+  for(const s of[-1,1])aqh(g,ACONE,c,s*.32,1.75,1.6,.15,.35,.15);eyes(g,.5,1.4,2.35);if(ag)for(const s of[-1,1]){const b=aqh(g,ABOX,'#e63946',s*.5,1.57,2.36,.2,.05,.04,0);b.rotation.z=s*.35}
+  aqh(g,ACYL,c,0,1.25,-1.35,.06,.6,.06,0).rotation.x=-.5;
+  return{g,legs:legsOf(g,[[-.55,.8],[.55,.8],[-.55,-.8],[.55,-.8]],c,.66,.34,.66,ACYL),r:1.6,spd:2.3,aggro:ag}},
  parrot(){const g=new THREE.Group(),c=pick(['#e63946','#06d6a0','#ffd166']);ap(g,ASPH,c,0,0,0,.28,.28,.55);ap(g,ASPH,c,0,.2,.45,.22,.22,.22);
   const bk=ap(g,ACONE,'#ffbe0b',0,.15,.7,.08,.22,.08,0);bk.rotation.x=1.9;eyes(g,.12,.28,.6);ap(g,ABOX,'#118ab2',0,0,-.75,.25,.05,.6);
   const wings=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.22,.05,0);ap(p,ABOX,'#118ab2',s*.45,0,0,.9,.06,.4);g.add(p);return p});
   return{g,wings,fly:1}}};
 function jSpot(r){for(let k=0;k<80;k++){const a=rnd(-WB+6,WB-6),b=rnd(H+8,WB-6),sd=Math.random()*4|0,p=sd===0?V(b,a):sd===1?V(-b,a):sd===2?V(a,b):V(a,-b);if(free(p,r)&&!inPark(p.x,p.z,5)&&!inJailA(p.x,p.z,6)&&biomeOf(p.x,p.z)==='jungle'&&!inCineA(p.x,p.z,6))return p}return V(H+20,0)}
-const ACOUNT={elephant:4,tiger:5,monkey:8,parrot:9,bear:4,panda:3,rhino:5},ASTAT={bear:{hp:220,dmg:15,ht:2.7,bh:3.2},panda:{hp:160,dmg:8,ht:2.6,bh:3.1},rhino:{hp:280,dmg:20,ht:2.4,bh:3},elephant:{hp:300,dmg:18,ht:4.2,bh:4.7},tiger:{hp:150,dmg:12,ht:2.3,bh:2.8},monkey:{hp:60,dmg:6,ht:2.3,bh:2.6},parrot:{hp:30,dmg:5,bh:.9}};
+const ACOUNT={elephant:4,tiger:5,monkey:8,parrot:9,bear:4,panda:3,rhino:5},ASTAT={bear:{hp:220,dmg:15,ht:2.4,bh:2.9},panda:{hp:160,dmg:8,ht:2.3,bh:2.8},rhino:{hp:280,dmg:20,ht:2.2,bh:2.7},elephant:{hp:300,dmg:18,ht:4.2,bh:4.7},tiger:{hp:150,dmg:12,ht:2.3,bh:2.8},monkey:{hp:60,dmg:6,ht:2.3,bh:2.6},parrot:{hp:30,dmg:5,bh:.9}};
 function spawnAnimal(kind){const a=BUILD[kind]();Object.assign(a,ASTAT[kind]);a.kind=kind;a.max=a.hp;a.t=rnd(0,9);a.yaw=rnd(0,6.28);a.wt=0;a.angry=0;a.cool=0;
  if(a.fly){const c=jSpot(1);a.cx=c.x;a.cz=c.z;a.rad=rnd(6,14);a.h=rnd(9,15);a.ang=rnd(0,6.28);a.spd=rnd(5,8);a.p=new THREE.Vector3(c.x+a.rad,a.h,c.z)}
  else a.p=jSpot(a.r);a.g.position.copy(a.p);S.add(a.g);ANIM.push(a)}
@@ -1323,15 +1324,24 @@ function updCops(dt){updTomb(dt);crimeCool-=dt;for(const c of COPS)c.rh=(c.rh||0
   c.g.position.copy(c.p);c.g.rotation.y=c.yaw;c.hitT=(c.hitT||0)-dt;c.g.scale.setScalar(c.hitT>0?1.12:1);
   c.bar.g.visible=c.hp<c.max;c.bar.g.position.set(c.p.x,3.5,c.p.z);c.bar.g.quaternion.copy(cam.quaternion);c.bar.f.scale.x=Math.max(.001,c.hp/c.max)}}
 function petModel(kind){const g=new THREE.Group(),c=PETS[kind].c;let legs=[],tail=null;
+ const aq=(g,geo,c,x,y,z,sx,sy,sz,ol=1.06)=>ap(g,geo,c,x,y,z,geo===ABOX?sx:sx/2,geo===ASPH?sy/2:sy,geo===ABOX?sz:sz/2,ol);
  if(kind==='dog'){ap(g,ABOX,c,0,.55,0,.5,.45,.95);ap(g,ABOX,c,0,.85,.5,.42,.4,.42);ap(g,ABOX,'#8b5a2b',0,.78,.76,.22,.18,.18,0);ap(g,ASPH,'#1b1b2f',0,.83,.86,.1,.08,.06,0);
   for(const s of[-1,1])ap(g,ABOX,'#8b5a2b',s*.2,.95,.45,.08,.3,.18);eyes(g,.1,.95,.72);tail=ap(g,ACYL,c,0,.75,-.5,.06,.4,.06);tail.rotation.x=-.8;legs=legsOf(g,[[-.17,.32],[.17,.32],[-.17,-.32],[.17,-.32]],c,.35,.14,.35)}
- else if(kind==='cat'){ap(g,ABOX,c,0,.45,0,.36,.34,.8);ap(g,ASPH,c,0,.72,.42,.38,.34,.34);for(const s of[-1,1])ap(g,ACONE,c,s*.11,.93,.42,.1,.16,.1);eyes(g,.08,.76,.58);
-  ap(g,ASPH,'#ff70a6',0,.7,.6,.05,.04,.04,0);for(const z of[-.2,.05,.25])ap(g,ABOX,'#e85d04',0,.6,z,.37,.06,.08,0);tail=ap(g,ACYL,c,0,.75,-.45,.05,.55,.05);tail.rotation.x=-.3;
-  legs=legsOf(g,[[-.12,.27],[.12,.27],[-.12,-.27],[.12,-.27]],c,.28,.1,.28)}
+ else if(kind==='cat'){const st='#d9480f',wh='#fff4e6';aq(g,ASPH,c,0,.46,0,.44,.4,.86);aq(g,ASPH,wh,0,.42,.27,.26,.27,.3,0);for(const z of[-.24,-.04,.16])aq(g,ASPH,st,0,.585,z,.3,.07,.1,0);
+  aq(g,ASPH,c,0,.79,.42,.37,.33,.33);for(const z of[.3,.36])aq(g,ABOX,st,0,.93,z,.04,.02,.06,0);for(const s of[-1,1]){aq(g,ACONE,c,s*.12,.97,.4,.12,.18,.08);aq(g,ACONE,'#ffafcc',s*.12,.96,.435,.07,.11,.03,0);
+   aq(g,ASPH,wh,s*.065,.72,.56,.12,.09,.08,0);aq(g,ASPH,'#7ae582',s*.09,.82,.565,.075,.085,.04,0);aq(g,ABOX,'#111',s*.09,.82,.585,.02,.065,.01,0);aq(g,ASPH,'#ffffff',s*.09+.02,.84,.59,.022,.022,.01,0);
+   for(const k of[-1,1]){const w=aq(g,ABOX,'#f8f9fa',s*.19,.735+k*.018,.58,.17,.007,.007,0);w.rotation.z=s*k*.18}}
+  aq(g,ASPH,'#ff70a6',0,.765,.6,.045,.03,.03,0);aq(g,ABOX,'#7a2e0e',0,.73,.6,.04,.008,.008,0);
+  tail=new THREE.Group();tail.position.set(0,.52,-.38);let seg=tail;for(let k=0;k<4;k++){const sgp=new THREE.Group();sgp.position.set(0,k?.16:0,0);sgp.rotation.x=k?-.35:-.5;aq(sgp,ACYL,k===3?st:c,0,.08,0,.07,.18,.07);seg.add(sgp);seg=sgp}g.add(tail);
+  legs=legsOf(g,[[-.12,.27],[.12,.27],[-.12,-.27],[.12,-.27]],c,.3,.1,.3);for(const l of legs)aq(l,ASPH,wh,0,-.29,.03,.1,.06,.13,0)}
  else if(kind==='bunny'){ap(g,ASPH,c,0,.35,0,.5,.45,.6);ap(g,ASPH,c,0,.62,.28,.34,.32,.32);for(const s of[-1,1])ap(g,ASPH,'#ffd6e8',s*.08,.98,.24,.08,.38,.06);
   eyes(g,.09,.66,.42);ap(g,ASPH,'#ff70a6',0,.62,.45,.05,.04,.04,0);ap(g,ASPH,'#ffffff',0,.4,-.32,.18,.18,.18)}
- else{ap(g,ASPH,'#6a994e',0,.3,0,.7,.38,.85);ap(g,ASPH,'#a7c957',0,.28,.5,.24,.22,.26);eyes(g,.08,.33,.6);
-  legs=legsOf(g,[[-.28,.25],[.28,.25],[-.28,-.25],[.28,-.25]],'#a7c957',.18,.14,.18)}
+ else{const dk='#2d6a4f',sk='#95d5b2';aq(g,ASPH,'#e9c46a',0,.2,0,.66,.14,.8,0);aq(g,ASPH,dk,0,.3,0,.72,.46,.86);aq(g,ACYL,'#1b4332',0,.29,0,.76,.05,.9,0);
+  aq(g,ASPH,'#52b788',0,.53,0,.24,.05,.28,0);for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5,x=Math.cos(a)*.2,z=Math.sin(a)*.25,pl=aq(g,ASPH,k%2?'#40916c':'#52b788',x,.47,z,.2,.045,.22,0);pl.rotation.x=z*1.6;pl.rotation.z=-x*1.6}
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2,pl=aq(g,ASPH,'#40916c',Math.cos(a)*.31,.34,Math.sin(a)*.37,.12,.05,.12,0);pl.rotation.x=Math.sin(a)*1.1;pl.rotation.z=-Math.cos(a)*1.1}
+  const nk=aq(g,ACYL,sk,0,.27,.44,.14,.2,.14);nk.rotation.x=1.2;aq(g,ASPH,sk,0,.33,.56,.25,.22,.28);for(const s of[-1,1]){aq(g,ASPH,'#111',s*.075,.38,.665,.055,.065,.04,0);aq(g,ASPH,'#fff',s*.075+.015,.395,.68,.02,.02,.01,0);aq(g,ASPH,'#52b788',s*.06,.43,.56,.05,.02,.05,0)}
+  const sm=aq(g,ABOX,'#1b4332',0,.3,.69,.08,.012,.01,0);aq(g,ACONE,sk,0,.2,-.48,.08,.16,.08).rotation.x=-1.6;
+  legs=legsOf(g,[[-.32,.28],[.32,.28],[-.32,-.28],[.32,-.28]],sk,.22,.17,.22);for(const l of legs){l.children[0].scale.set(.22,.22,.15);aq(l,ASPH,'#52b788',0,-.21,.04,.14,.05,.12,0)}}
  return{g,legs,tail}}
 let PET=null;const PETT={x:0,z:0,y:0,petme:1};
 function givePet(kind,quiet){if(PET)S.remove(PET.m.g);const m=petModel(kind),p=P?P.p.clone().add(V(-1.2,1.2)):V(0,0);p.y=P?P.p.y:0;m.g.position.copy(p);S.add(m.g);
