@@ -68,3 +68,11 @@ Now showing (all original movies):
 - **Brick Builders** (7 min): building castles, bridges and a block rocket
 - **Terragon: Mountain Titan** (8 min): a giant stone-and-crystal titan battles the storm-bird Skyreaver
 - **Kraktopus Attacks!** (10 min): a giant sea monster searches the city for her lost baby
+
+## Games console
+Some suburb houses have a NOVA games console next to the TV. Go inside, aim at the console and right-click to turn it on (careful: going into someone's house still brings the police!). Three original games:
+- **Turbo Dash**: change lanes with left/right, dodge the traffic, grab coins
+- **Star Blaster**: move left/right to shoot down waves of aliens (hold Space to fire faster)
+- **Jumpy Joe**: Space to jump, press twice to double-jump over spikes, boxes and birds
+
+Controls: arrow keys or WASD, Space/Enter = A, Backspace = back to the game list, Esc = turn off. Touch screens get on-screen buttons. Best scores are saved.
