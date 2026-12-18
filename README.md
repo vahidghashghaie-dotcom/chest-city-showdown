@@ -101,6 +101,9 @@ Aim at any lamp in a building or house and right-click to turn it off or on. Lam
 ## Invitations
 In the suburbs, a friendly neighbour sometimes walks up to invite you over (look for the green diamond above their head). Right-click them to accept, then follow the green arrow to their house. Visiting a house you were invited to is not a crime, so the police won't come. The invitation lasts 3 minutes, and ends when you leave the house.
 
+## Chat
+Look at anyone (townspeople, neighbours, police officers, even fighters) and press **T** to chat. Type a message and press Enter; Esc says bye. Inside Claude, people answer in their own words; on the GitHub website they answer from built-in replies. Ask a neighbour if you can come to their house: if they say yes, you're invited (follow the green arrow) and the police won't come.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

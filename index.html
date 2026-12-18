@@ -156,6 +156,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 .gpad{display:none;margin-top:8px;gap:10px;align-items:center}.gpad span{flex:1}.gpad button{width:64px;height:54px;border-radius:14px;border:0;background:#3d405b;color:#fff;font-size:22px;font-weight:900;touch-action:none}.gpad .ga{background:#ff4d6d;border-radius:50%}
 body.touch .gpad{display:flex}
 </style>
+<div id="chatBox" style="display:none" role="dialog" aria-label="Chat">
+  <div class="chTop"><b id="chName" class="disp"></b><span id="chRole"></span><button id="chClose" class="bkb">Bye (Esc)</button></div>
+  <div id="chLog"></div>
+  <form id="chForm" autocomplete="off"><input id="chIn" maxlength="160" placeholder="Type a message and press Enter..."><button class="bkb" type="submit">Send</button></form></div>
+<style>
+#chatBox{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,94vw);background:#fffdf6;border:4px solid #1b1b2f;border-radius:18px;padding:10px 12px;z-index:6;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.chTop{display:flex;gap:8px;align-items:center;margin-bottom:6px}.chTop b{font-size:20px}.chTop span{flex:1;font-size:13px;font-weight:800;opacity:.65}
+#chLog{height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px;font-weight:700;font-size:15px}
+#chLog .m{max-width:82%;padding:7px 11px;border-radius:14px;line-height:1.3}#chLog .me{align-self:flex-end;background:#4cc9f0;color:#1b1b2f}#chLog .them{align-self:flex-start;background:#e9ecef}
+#chLog .sys{align-self:center;font-size:13px;color:#2a9d3f;text-align:center}#chLog .typing{opacity:.6;font-style:italic}
+#chForm{display:flex;gap:8px;margin-top:8px}#chIn{flex:1;font:inherit;font-weight:700;font-size:15px;padding:9px 12px;border:3px solid #1b1b2f;border-radius:12px;min-width:0}
+</style>
 <div id="shopMenu" class="over" style="display:none"><div class="bk card" role="dialog" aria-label="Shop">
   <h2 class="disp" id="shopH">SHOP</h2><p id="shopC" style="text-align:center;font-weight:900;margin:-4px 0 10px"></p><div id="shopList" style="display:grid;gap:8px;margin-bottom:12px"></div><button id="shopClose" class="bkb">Done</button></div></div>
 <div id="cineMenu" class="over" style="display:none"><div class="bk card" role="dialog" aria-label="Movies">
@@ -1108,7 +1120,7 @@ function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.inner
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:(P.hide||P.swim||P.dive)?0:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,coins:P.coins|0,bag:P.bag||[],pet:PET?PET.kind:null,x:safeP().x,z:safeP().z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
-function clearAll(){INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
+function clearAll(){if(CHAT)closeChat();$('chatBox').style.display='none';INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
@@ -1437,6 +1449,56 @@ function updInvite(dt){const iv=P.invite;
 function acceptInvite(){const e=INV.e;if(!e)return;const h=e.res.h;INV.e=null;P.invite={h,until:T+180};const r=e.res;r.wp=[V(h.x+h.f*6.2,h.z),V(h.x+h.f*2.4,h.z),V(h.x+rnd(-1.2,1.2),h.z+rnd(-1.2,1.2))];r.inside=true;r.next=h.in;r.t=rnd(60,90);
  sfx('chest');toast('"Come over to my house! It\'s the one with the green arrow on top."','#06d6a0')}
 const invNear=()=>INV.e&&flat(INV.e.p,P.p)<3.5;
+// ---------- chat: talk to anyone (press T while looking at them)
+let SAMPLE=null;try{if(window.claude&&claude.use)claude.use('sample').then(x=>{SAMPLE=x}).catch(()=>{})}catch(e){}
+const FNAMES=['Mia','Leo','Ava','Noah','Zara','Omar','Lily','Max','Ruby','Kai','Isla','Sam','Priya','Jack','Mei','Theo','Nina','Ben','Aria','Finn','Lucy','Raj','Ella','Tom'];
+function roleOf(e){if(e.cop)return'police officer';if(e.kind==='egypt')return'ancient Egyptian guard of the pyramid';if(e.kind==='bandit')return'desert bandit';if(e.kind==='poacher')return'sneaky poacher';
+ if(e.fighter)return'fighter in a red headband';if(e.res)return'friendly resident of the suburbs who lives in a house nearby';return'friendly townsperson'}
+function talkTarget(){if(!P||P.p.y>1.5)return null;const f=dirOf(P.yaw,0);let best=null,bd=4.2;
+ for(const e of foes.concat(COPS)){if(e.hp<=0||e.dead)continue;const dx=e.p.x-P.p.x,dz=e.p.z-P.p.z,d=Math.hypot(dx,dz);if(d<bd&&d>.3&&(dx*f.x+dz*f.z)/d>.75){bd=d;best=e}}return best}
+let CHAT=null;
+function chatLine(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('chLog').appendChild(d);$('chLog').scrollTop=1e6;return d}
+function openChat(e){if(state!=='play'||!e)return;if(!e.nm)e.nm=pick(FNAMES);if(!e.cop&&!e.chat)e.chat=[];if(e.cop&&!e.chat)e.chat=[];
+ CHAT={e,busy:false};state='chat';firing=false;try{document.exitPointerLock()}catch(x){}
+ $('chName').textContent=e.nm;$('chRole').textContent=e.cop?'Police officer':e.kind==='egypt'?'Pyramid guard':e.kind==='bandit'?'Bandit':e.kind==='poacher'?'Poacher':e.fighter?'Fighter':e.res?'Neighbour':'Townsperson';if(!e.cop){e.yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);e.g.rotation.y=e.yaw}$('chLog').innerHTML='';
+ for(const m of e.chat.slice(-12))chatLine(m.who==='me'?'me':'them',m.t);
+ if(!e.chat.length){const hi=e.hostile?pick(["What do YOU want?","Hmph. Make it quick!"]):e.cop?pick(["Hello there! How can I help?","Officer "+e.nm+" here. Everything OK?"]):pick(["Hi there!","Oh, hello!","Hey! Nice day, isn't it?"]);e.chat.push({who:'them',t:hi});chatLine('them',hi)}
+ $('chatBox').style.display='block';setTimeout(()=>$('chIn').focus(),30)}
+function closeChat(){$('chatBox').style.display='none';CHAT=null;if(state==='chat'){state='play';lockReq()}}
+function chatFacts(){return['cinema, pool, aquarium and pet shop are north of the city','theme park with food stalls is south','desert with the pyramid and river is east','suburbs with houses are west','jungle with animals all around'].join('; ')}
+function ruleReply(e,t){const q=t.toLowerCase(),has=(...w)=>w.some(x=>q.includes(x));let r='',inv=false;
+ if(e.hostile&&!e.cop)return{reply:pick(["I'm not here to chat!","You'll never beat me!","Ha! Nice try.","Talk is cheap. Let's battle!"]),invite:false};
+ if(has('house','home','come over','visit','your place','can i come','invite'))
+  {if(P.invite&&e.res&&P.invite.h===e.res.h)r="You're already invited! Follow the green arrow.";else if(e.cop)r="I'm on duty, sorry! But please only go into houses when you're invited.";else if(!e.res)r="I don't live around here, sorry! Try asking someone in the suburbs.";else if(wanted)r="Hmm, the police are after you... maybe another time!";
+   else if(Math.random()<.6){inv=true;r=pick(["Sure! Come on over, it's the house with the green arrow.","Yes, of course! I'll see you there.","I'd love that! Follow the green arrow to my house."])}else r=pick(["Not today, sorry! My house is a mess.","Maybe later! I'm busy right now.","Sorry, not right now!"])}
+ else if(has('name'))r="I'm "+e.nm+"! What's your name?";
+ else if(has('hello','hi ','hey','hi!','sup','yo ')||q==='hi')r=pick(['Hello!','Hi there!','Hey! How are you?']);
+ else if(has('how are you','how r u','how are u'))r=pick(["I'm great, thanks!","Pretty good! Lovely weather today.","A bit tired, but happy!"]);
+ else if(has('joke','funny'))r=pick(["Why did the chicken join a band? Because it had the drumsticks!","What do you call a sleeping dinosaur? A dino-snore!","Why can't a bicycle stand up? It's two-tired!"]);
+ else if(has('where','find','how do i get'))r=has('cinema','movie')?'The cinema is north of the city!':has('pool','swim')?'The pool is north of the city, near the cinema.':has('pet')?'The pet shop is north-west of the city.':has('pyramid','desert','egypt')?'The pyramid is out in the desert, to the east.':has('park','food','ride')?'The theme park is south of the city.':has('aquarium','fish')?'The aquarium is north of the city.':has('jail','police')?'The police station is north of the city.':'Hmm, try looking at your map in the corner!';
+ else if(has('money','cash','dollar'))r=pick(["Chests sometimes have money in them!","I might buy something from you if you have stuff to sell.","Money doesn't grow on trees, you know!"]);
+ else if(has('buy','sell'))r=e.calm?"Right-click me if you have something to sell!":"I'm not buying anything.";
+ else if(has('help'))r=e.cop?"Stay safe and don't break the rules! Open chests to find better weapons.":"Look for chests, they have weapons and money!";
+ else if(has('bye','see you','later'))r=pick(['Bye! See you around!','Goodbye!','Take care!']);
+ else if(has('pet','dog','cat'))r="I love pets! You can get one at the pet shop.";
+ else if(has('?'))r=pick(["Good question! I'm not sure.","Hmm, let me think... I don't know!","Maybe! Who knows?"]);
+ else r=pick(["Cool!","Oh really? Tell me more!","Ha, that's fun!","Nice!","Interesting!"]);
+ return{reply:r,invite:inv}}
+async function chatSend(t){const c=CHAT;if(!c||c.busy)return;t=t.trim().slice(0,160);if(!t)return;const e=c.e;e.chat.push({who:'me',t});chatLine('me',t);c.busy=true;const ty=chatLine('them typing','...');
+ let out=null;
+ if(SAMPLE){try{const hist=e.chat.slice(-10).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n');
+   const prompt='You are '+e.nm+', a '+roleOf(e)+' in "City Gun Battle", a cartoon video game played by a kid. Stay in character. Reply in 1-2 short sentences, friendly and fun, suitable for children (no swearing, nothing scary, never ask for or share real personal information).'+
+    (e.hostile&&!e.cop?' You are a cheeky rival who wants to battle the player, but keep it playful.':'')+(e.cop?' As police, you keep the peace; the player is '+(wanted?'currently WANTED by police, so tell them to behave and turn themselves in':'not in trouble')+'.':'')+
+    ' Game world: '+chatFacts()+'. '+(e.res?'You live in a house in the suburbs. If the player asks to visit or come to your house, you may say yes or no as you like'+(wanted?' (but say no, since police are after them)':'')+'.':'You do not have a house the player can visit.')+
+    '\nConversation so far:\n'+hist+'\nRespond as JSON only: {"reply": string, "invite": boolean}. Set invite true ONLY if you are a suburbs resident and you agree right now that the player can come to your house.';
+   const v=await SAMPLE.json(prompt,{modelTier:'quick',cache:false});if(v&&typeof v.reply==='string')out={reply:v.reply.slice(0,300),invite:!!v.invite}}catch(x){if(x&&x.code==='not_granted')SAMPLE=null}}
+ if(!out){await new Promise(r=>setTimeout(r,450+Math.random()*500));out=ruleReply(e,t)}
+ ty.remove();if(CHAT!==c){c.busy=false;return}e.chat.push({who:'them',t:out.reply});chatLine('them',out.reply);c.busy=false;
+ if(out.invite&&e.res&&!wanted&&!e.hostile&&foes.includes(e)&&!(P.invite&&P.invite.h===e.res.h)){INV.e=e;acceptInvite();chatLine('sys','🏠 '+e.nm+' invited you over! Follow the green arrow to their house.')}}
+$('chForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('chIn').value;$('chIn').value='';chatSend(t)});
+$('chClose').onclick=closeChat;
+addEventListener('keydown',ev=>{if(state==='chat'){if(ev.code==='Escape')closeChat();ev.stopPropagation();return}
+ if(state==='play'&&ev.code==='KeyT'&&!P.drive&&!P.ride&&!P.sit&&!P.watch&&!P.swim&&!P.hide){const e=talkTarget();if(e){ev.preventDefault();openChat(e)}}},true);
 // ---------- lamps: right-click to switch on/off; lamps that are on glow when you're near
 const LGEO=new THREE.BoxGeometry(.53,.38,.53),LOFF=mat('#5c5f73'),GLOWM=new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.28,depthWrite:false}),
  POOLM=new THREE.MeshBasicMaterial({color:0xffe8a3,transparent:true,opacity:.22,depthWrite:false}),GLOWS=[];
@@ -1603,9 +1665,9 @@ function update(dt){
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
  updPet(dt);updGlows(dt);updInvite(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
- const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
+ const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
-  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.lamp?(it.on?'Right-click to turn the lamp off':'Right-click to turn the lamp on'):it.dive?'Right-click to go on the diving board':it.steal?(T<it.next?'The money jar is empty':'Right-click to steal the money jar (crime!)'):it.shop!==undefined?'Right-click to buy food':it.petshop?'Right-click to buy a pet':it.petme?'Right-click to pet your '+PET.name.toLowerCase():it.trap?'Right-click to open the secret trapdoor':it.game?'Right-click to play the games console':it.cine?'Right-click to buy a movie ticket':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):iv&&!touch?'Right-click to accept the invitation':sl&&!touch?(P.bag&&P.bag.length?'Right-click to sell stuff to this person':'Find stuff in chests to sell to people'):wa&&!touch?'Right-click to swim':nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
+  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.lamp?(it.on?'Right-click to turn the lamp off':'Right-click to turn the lamp on'):it.dive?'Right-click to go on the diving board':it.steal?(T<it.next?'The money jar is empty':'Right-click to steal the money jar (crime!)'):it.shop!==undefined?'Right-click to buy food':it.petshop?'Right-click to buy a pet':it.petme?'Right-click to pet your '+PET.name.toLowerCase():it.trap?'Right-click to open the secret trapdoor':it.game?'Right-click to play the games console':it.cine?'Right-click to buy a movie ticket':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):iv&&!touch?'Right-click to accept the invitation · T to talk':sl&&!touch?(P.bag&&P.bag.length?'Right-click to sell stuff · T to talk':'Press T to talk'):tk&&!touch?'Press T to talk':wa&&!touch?'Right-click to swim':nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
  ch.style.display=msg?'block':'none';ch.textContent=msg;db.classList.toggle('on',!!nc);db.textContent=P.drive?'EXIT':'DRIVE';
  ab.classList.toggle('on',!!(busy||it||wa||sl||iv));ab.textContent=iv&&!it?'ACCEPT':it&&it.lamp?(it.on?'LIGHT OFF':'LIGHT ON'):sl?'SELL':it&&it.dive?'DIVE':it&&it.steal?'STEAL':it&&it.shop!==undefined?'BUY FOOD':it&&it.petshop?'PETS':it&&it.petme?'PET':P.hide||P.swim?'OUT':wa?'SWIM':it&&it.trap?'HIDE':P.ride?'GET OFF':it&&it.game?'PLAY':it&&it.cine?'MOVIES':it&&it.ride?'RIDE':P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':it&&it.shelf?'READ':'SIT';
  common(dt)}
