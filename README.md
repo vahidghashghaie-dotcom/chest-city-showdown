@@ -95,6 +95,9 @@ Bears, pandas and rhinos now live in the jungle. Some rhinos (the darker ones wi
 ## Diving board
 At the pool, aim at the diving board and right-click: you walk out, bounce, and dive into the pool.
 
+## Lamps
+Aim at any lamp in a building or house and right-click to turn it off or on. Lamps that are on glow softly when you're nearby.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
