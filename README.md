@@ -79,6 +79,7 @@ Controls: arrow keys or WASD, Space/Enter = A, Backspace = back to the game list
 
 ## Swimming, aquarium and the secret tomb
 - **Swimming:** a river runs across the desert, the oasis has water, and there's a SWIMMING POOL north of the city (follow the trail at the north-east). Look at the water and right-click to jump in. WASD to swim, Shift to swim faster, right-click to climb out. You can also sit on the pool loungers.
+- **People at the pool:** when you're near the pool, townspeople (and sometimes a fighter or bandit) come for a swim, then climb out and leave. Bad guys don't shoot while they're swimming, but watch out when they get out! If a friend is following you and you jump in, they jump in with you.
 - **Animals at the water:** every now and then an elephant, tiger or monkey wanders over to the pool, river or oasis for a drink, and often climbs in for a swim.
 - **Aquarium:** north of the city (north-west trail). Walk in to see a coral reef with tropical fish, a shark tank, jellyfish and an octopus, and sea turtles with a stingray.
 - **Secret tomb:** inside the pyramid's treasure room there's a trapdoor. Right-click it to hide in a secret tomb where the police can't see you. But the police come to check the tomb at random times, and never more than 3 minutes apart. If you're wanted when they find you, you go to jail!

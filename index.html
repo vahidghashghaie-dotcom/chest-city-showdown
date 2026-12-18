@@ -1174,7 +1174,7 @@ function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.inner
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:(P.hide||P.swim||P.dive)?0:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,coins:P.coins|0,bag:P.bag||[],pet:PET?PET.kind:null,x:safeP().x,z:safeP().z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
-function clearAll(){if(CHAT)closeChat();$('chatBox').style.display='none';INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
+function clearAll(){POOLV.t=8+Math.random()*10;if(CHAT)closeChat();$('chatBox').style.display='none';INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
@@ -1593,6 +1593,28 @@ function diveUpdate(dt){const d=P.dive;d.t+=dt;const t=d.t,top=1.02+1.6,x0=PL.x1
  else{P.dive=null;VM.visible=true;$('ret').style.display='block';const c=V(d.tx,d.z);c.y=.2;for(let k=0;k<26;k++)part(CG,pick(['#ffffff','#bde0fe','#4cc9f0']),c,rv(4,6),.9,.5,.2,14);
   sfx('pop');startSwim({w:WATERS[2],x:d.tx,z:d.z});toast('SPLASH! Great dive!','#4cc9f0');return}
  P.p.set(x,0,d.z);cam.position.set(x,y,d.z);cam.rotation.set(p,P.yaw+Math.PI,0);sun.position.set(x+25,50,d.z+15);sun.target.position.set(x,0,d.z)}
+// ---------- people (good and bad) visit the pool for a swim; friends following you jump in with you
+const POOLV={t:8+Math.random()*10},POOLC=V((PL.x1+PL.x2)/2,(PL.z1+PL.z2)/2);
+function poolEdge(){return Math.random()<.5?{edge:V(PL.x2+1.3,rnd(PL.z1+1.5,PL.z2-1.5)),side:'e'}:{edge:V(rnd(PL.x1+2,PL.x2-1.5),PL.z1-1.3),side:'n'}}
+function poolIn(o){return o.side==='e'?V(PL.x2-1.3,o.edge.z):V(o.edge.x,PL.z1+1.3)}
+function poolRoute(o){return o.side==='e'?[V(81,-119),o.edge]:[V(81,-119),V(81,-142),o.edge]}
+function updPoolPeople(dt){if(state!=='play'||flat(P.p,POOLC)>75)return;if((POOLV.t-=dt)>0)return;POOLV.t=10+Math.random()*16;
+ if(foes.filter(e=>e.pool&&!e.pool.fs).length>=4)return;const r=Math.random(),kind=r<.28?pick(['fighter','bandit']):'calm';spawnEnemy(kind,null);
+ const e=foes[foes.length-1],o=poolEdge();e.home=null;e.p.set(68+rnd(-1.5,1.5),0,-110);e.g.position.copy(e.p);e.pool={ph:'go',wp:poolRoute(o),edge:o.edge,in:poolIn(o),side:o.side,t:0};e.sw=0}
+function poolStep(e,dt){const tr=e.pool,W=WATERS[2];tr.t+=dt;let tgt=null,sp=3.4;
+ if(tr.ph==='go'||tr.ph==='leave')tgt=tr.wp[0];
+ else if(tr.ph==='jump'){tgt=tr.in;sp=3}
+ else if(tr.ph==='swim'){sp=1.9;if(tr.fs){if(!P.swim||P.swim.n!=='pool'){tr.ph='out';const o=poolEdge();tr.edge=o.edge;tr.in=poolIn(o)}else{tgt=V(Math.max(PL.x1+.8,Math.min(PL.x2-.8,P.p.x+1.6)),Math.max(PL.z1+.8,Math.min(PL.z2-.8,P.p.z+1.2)));sp=3.2}}
+  else{if(!tr.sp||flat(e.p,tr.sp)<.5)tr.sp=V(rnd(PL.x1+1,PL.x2-1),rnd(PL.z1+1,PL.z2-1));tgt=tr.sp;if(tr.t>tr.dur){tr.ph='out'}}}
+ if(tr.ph==='out'){tgt=flat(e.p,tr.in)>.5&&W.d(e.p.x,e.p.z)>.3&&!tr.atIn?tr.in:tr.edge;if(tgt===tr.edge)tr.atIn=1;sp=2.6}
+ if(tgt){const dx=tgt.x-e.p.x,dz=tgt.z-e.p.z,d=Math.hypot(dx,dz);
+  if(d<.35){if(tr.ph==='go'||tr.ph==='leave'){tr.wp.shift();if(!tr.wp.length){if(tr.ph==='go'){tr.ph='jump'}else{const i=foes.indexOf(e);if(i>=0)foes.splice(i,1);S.remove(e.g);S.remove(e.bar.g);return}}}
+   else if(tr.ph==='jump'){tr.ph='swim';tr.t=0;tr.dur=rnd(15,30);const c=e.p.clone();c.y=.3;for(let k=0;k<10;k++)part(CG,'#ffffff',c,rv(3,4),.7,.4,.2,12)}
+   else if(tr.ph==='out'&&tgt===tr.edge){tr.atIn=0;if(tr.fs){e.pool=null;e.sw=0;e.g.position.copy(e.p);return}tr.ph='leave';tr.wp=(tr.side==='e'?[V(81,-119)]:[V(81,-142),V(81,-119)]).concat([V(68,-109)])}}
+  else{e.yaw=Math.atan2(dx,dz);const m=Math.min(d,sp*dt);e.p.x+=dx/d*m;e.p.z+=dz/d*m;if(tr.ph==='go'||tr.ph==='leave')solve(e.p,.6,0)}}
+ const inW=W.d(e.p.x,e.p.z)>.1;e.sw=(e.sw||0)+((inW?1.7:0)-(e.sw||0))*Math.min(1,dt*4);e.walk+=dt*(inW?5:9);const s2=Math.sin(e.walk)*(inW?.4:.7);e.lL.rotation.x=s2;e.lR.rotation.x=-s2;
+ if(e.gun)e.gun.visible=!inW;e.g.visible=flat(e.p,cam.position)<105;e.g.position.set(e.p.x,-e.sw+(inW?Math.sin(T*3+e.walk)*.05:0),e.p.z);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
+ e.bar.g.visible=e.g.visible&&e.hp<e.max;e.bar.g.position.set(e.p.x,3.5-e.sw,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
 // ---------- secret tomb in the pyramid (police check it now and then, at least every 3 minutes)
 const TOMB={next:20+Math.random()*160,c:null};
 function startHide(){if(state!=='play')return;P.hide=1;P.pitch=0;P.yaw=Math.PI;firing=false;VM.visible=false;$('ret').style.display='none';sfx('swoosh');
@@ -1773,13 +1795,15 @@ function common(dt){updCops(dt);updJail(dt);
  if(toSpawn>0){spT-=dt;if(spT<=0){spawnEnemy();toSpawn--;spT=.45}}
  else if(!foes.some(e=>e.fighter)&&!between){between=3;const bonus=150*wave;score+=bonus;banner('Wave cleared! +'+bonus)}
  if(between){between-=dt;if(between<=0){between=0;nextWave()}}
- for(const e of foes.slice()){const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,d=Math.hypot(dx,dz)||1;let vx,vz;const sees=d<42&&!P.jail&&!P.hide&&e.hostile;e.fleeT=(e.fleeT||0)-dt;if(e.res)resTick(e,dt);
+ updPoolPeople(dt);for(const e of foes.slice()){if(e.pool){if(e.hitByPlayer||e.fleeT>0){if(WATERS[2].d(e.p.x,e.p.z)>-.6){const o=poolEdge();e.p.copy(o.edge)}e.pool=null;e.sw=0;if(e.gun)e.gun.visible=true}else{poolStep(e,dt);continue}}
+  const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,d=Math.hypot(dx,dz)||1;let vx,vz;const sees=d<42&&!P.jail&&!P.hide&&e.hostile;e.fleeT=(e.fleeT||0)-dt;if(e.res)resTick(e,dt);
   if(sees){const ux=dx/d,uz=dz/d;e.yaw=Math.atan2(dx,dz);
    if(d>15){vx=ux;vz=uz}else if(d<7){vx=-ux;vz=-uz}else{vx=-uz*e.side;vz=ux*e.side}
    e.wt-=dt;if(e.wt<=0){e.wt=rnd(1.5,3);e.side*=-1}
    e.cool-=dt;if(e.cool<=0){const G=GUNS[e.tier];e.cool=G.rate*2.4+rnd(.4,1)-Math.min(.3,wave*.03);
     if(d<34&&los(e.p,1.6,P.p,P.p.y+1.4)){const o=V(e.p.x+Math.sin(e.yaw)*.9,e.p.z+Math.cos(e.yaw)*.9);o.y=1.6;
      fire(o,e.yaw,Math.atan2(P.p.y+1.3-1.6,d),e.tier,true);if(!e.shot){e.shot=true;if(!e.hitByPlayer){e.crim=true;if(T-crimMsgT>8){crimMsgT=T;toast('They shot first! Police are on the way.','#4cc9f0')}}}sfx(G.rocket?'launch':'shot',Math.max(0,1-d/45)*.5)}}}
+  else if(e.follow>T&&e.fleeT<=0&&!P.jail&&!e.hostile&&P.swim&&P.swim.n==='pool'&&flat(e.p,POOLC)<22){const o=poolEdge();e.pool={ph:'jump',in:V(Math.max(PL.x1+.8,Math.min(PL.x2-.8,e.p.x)),Math.max(PL.z1+.8,Math.min(PL.z2-.8,e.p.z))),edge:o.edge,side:o.side,t:0,fs:true,wp:[]};e.sw=0;vx=vz=0;toast((e.nm||'Your friend')+' jumped in the pool with you!','#4cc9f0')}
   else if(e.follow>T&&e.fleeT<=0&&!P.jail&&!e.hostile){if(d>2.6){vx=dx/d;vz=dz/d;e.yaw=Math.atan2(vx,vz)}else{vx=vz=0;e.yaw=Math.atan2(dx,dz)}e.det=0;e.stuck=0}
   else if(e.res&&e.res.wp.length&&e.fleeT<=0){const w=e.res.wp[0],wx=w.x-e.p.x,wz=w.z-e.p.z,wl=Math.hypot(wx,wz);if(wl<.6){e.res.wp.shift();vx=vz=0}else{vx=wx/wl;vz=wz/wl;e.yaw=Math.atan2(vx,vz)}e.det=0;e.stuck=0}
   else if(e.fleeT>0){const ux=-dx/d,uz=-dz/d;vx=ux;vz=uz;e.yaw=Math.atan2(ux,uz);e.det=0}
