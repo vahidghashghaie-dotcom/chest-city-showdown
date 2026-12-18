@@ -112,7 +112,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 <style>#menu .panel{max-height:94vh;overflow-y:auto}</style>
 <div id="menu" class="over"><div class="panel card">
   <h1 class="disp">City Gun Battle</h1>
-  <p>Battle the fighters in red headbands, open chests for weapons, money and loot, and explore: the city, the theme park (south), the cinema, pool, aquarium and pet shop (north), the desert pyramid and river (east) and the suburbs (west). Buy food and pets with money, sell stuff to townspeople, and look out for rhinos in the jungle. Police keep the peace: shoot first, hurt animals, break into houses or steal, and you go to jail.</p>
+  <p>Battle the fighters in red headbands, open chests for weapons, money and loot, and explore: the city, the theme park (south), the cinema, pool, aquarium, pet shop and zoo (north), a jumping castle (south-east), the desert pyramid and river (east) and the suburbs (west). Buy food and pets with money, sell stuff to townspeople, and look out for rhinos in the jungle. Police keep the peace: shoot first, hurt animals, break into houses or steal, and you go to jail.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) to sit on chairs, sofas and beds, watch TV or read books · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
@@ -351,7 +351,7 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(TOT,TOT),new THREE.MeshToonM
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
 
 // ---------- jungle
-const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},LOTS=[CN,PLOT,AQLOT,PSLOT],PETK={x:-63,z:-125.5,y:0,petshop:1},
+const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},ZOO={x1:84,x2:153,z1:-155,z2:-114},BCL={x1:90,x2:120,z1:116,z2:150},JC={x1:98,x2:112,z1:124,z2:138},LOTS=[CN,PLOT,AQLOT,PSLOT,ZOO,BCL],PETK={x:-63,z:-125.5,y:0,petshop:1},
  inCineA=(x,z,m=0)=>LOTS.some(a=>x>a.x1-m&&x<a.x2+m&&z>a.z1-m&&z<a.z2+m),
  RX1=112,RX2=156,RZ=x=>51+3.5*Math.sin(x*.13),inRiver=(x,z,m=0)=>x>RX1-m&&x<RX2+m&&Math.abs(z-RZ(x))<2.6+m,PL={x1:59,x2:77,z1:-139,z2:-127},
  TRAP={x:134,z:-3.6,y:0,trap:1},DIVEB={x:59-1.6,z:-133,y:0,dive:1},CRY={x:136,y:-12,z:0},CINEK={x:27.5,z:-120.6,y:0,cine:1};
@@ -724,6 +724,29 @@ const PSHOW=[];
  const pens=[['dog',-80,-140],['cat',-73,-140],['bunny',-66,-140],['turtle',-59,-140],['dog',-80,-131],['cat',-59,-131]];
  for(const[k,px,pz]of pens){pb('#d4a373',px,0,pz,4.4,.06,4.4);for(const[a,b,w,d]of[[0,-2.1,4.4,.15],[0,2.1,4.4,.15],[-2.1,0,.15,4.4],[2.1,0,.15,4.4]])if(!(b===2.1)||true)pb('#ffffff',px+a,0,pz+b,w,.8,d);addBox(px-2.2,pz-2.2,px+2.2,pz+2.2,.9);PSHOW.push([k,px,pz])}
  flush();sign('PET SHOP','#e76f51',Xd,5,PSH.z2+.3,0,6.4)}
+// zoo: 8 enclosures around a T-shaped path; bouncy castle in the south-east
+const PENS=[{k:'elephant',x1:86,x2:98,z1:-153,z2:-138,g:'#a3b18a',n:'ELEPHANTS'},{k:'giraffe',x1:86,x2:98,z1:-129,z2:-116,g:'#dda15e',n:'GIRAFFES'},
+ {k:'zebra',x1:107,x2:121,z1:-153,z2:-138,g:'#c9b27c',n:'ZEBRAS'},{k:'lion',x1:123,x2:137,z1:-153,z2:-138,g:'#d4a373',n:'LIONS'},{k:'panda',x1:139,x2:152,z1:-153,z2:-138,g:'#90be6d',n:'PANDAS'},
+ {k:'bear',x1:107,x2:121,z1:-129,z2:-116,g:'#6a994e',n:'BEARS'},{k:'rhino',x1:123,x2:137,z1:-129,z2:-116,g:'#b5a886',n:'RHINOS'},{k:'penguin',x1:139,x2:152,z1:-129,z2:-116,g:'#edf6f9',n:'PENGUINS'}];
+{BUCK=new Map();pb('#e9d8a6',102,-.03,-134.5,6,.06,41);pb('#e9d8a6',127.5,-.03,-133.5,51,.06,6);
+ const fm=mat('#8b5a2b');
+ for(const p of PENS){const cx=(p.x1+p.x2)/2,cz=(p.z1+p.z2)/2;pb(p.g,cx,-.02,cz,p.x2-p.x1,.05,p.z2-p.z1);
+  for(const[a,b,c,d]of[[p.x1,p.z1,p.x2,p.z1+.2],[p.x1,p.z2-.2,p.x2,p.z2],[p.x1,p.z1,p.x1+.2,p.z2],[p.x2-.2,p.z1,p.x2,p.z2]]){slab(a,b,c,d,.45,.6,fm,false);slab(a,b,c,d,1.25,1.4,fm,false);addBox(a,b,c,d,1.8)}
+  for(let x=p.x1;x<=p.x2;x+=2)for(const z of[p.z1+.1,p.z2-.1])pb('#6b4226',x,0,z,.2,1.6,.2);for(let z=p.z1;z<=p.z2;z+=2)for(const x of[p.x1+.1,p.x2-.1])pb('#6b4226',x,0,z,.2,1.6,.2);
+  if(p.k==='penguin'){BK(mat('#48cae4'),new THREE.PlaneGeometry(6,5).rotateX(-Math.PI/2).translate(cx+2,.05,cz));for(let i=0;i<4;i++)BK(mat('#ffffff'),new THREE.DodecahedronGeometry(.6+i*.15).translate(p.x1+1.5+i*1.4,.3,p.z1+1.5))}
+  else for(let i=0;i<3;i++)BK(mat(p.k==='giraffe'||p.k==='zebra'||p.k==='lion'?'#606c38':'#2d6a4f'),new THREE.SphereGeometry(.9,7,5).translate(p.x1+1.4+i*(p.x2-p.x1-2.8)/2,.8,p.z1+1.3));
+  if(p.k==='panda')for(let i=0;i<5;i++)beam('#6a994e',p.x2-1.2-i*.35,0,p.z1+1+(i%2)*.4,p.x2-1.2-i*.35,3,p.z1+1+(i%2)*.4,.1,.1)}
+ pb('#bc6c25',99.6,0,-114.5,.6,4.4,.6);pb('#bc6c25',104.4,0,-114.5,.6,4.4,.6);pb('#bc6c25',102,4.4,-114.5,5.6,.6,.6);addBox(99.3,-114.8,99.9,-114.2,4.4);addBox(104.1,-114.8,104.7,-114.2,4.4);
+ for(const[bx,bz]of[[100.6,-122],[103.4,-140],[115,-134.4],[131,-131.6]]){pb('#8b5a2b',bx,0,bz,1.4,.45,.5);addBox(bx-.7,bz-.25,bx+.7,bz+.25,.5);SEATS.push({x:bx,z:bz,top:.45,fy:0,yaw:bx<102?Math.PI/2:0})}
+ // bouncy castle
+ const cX=(JC.x1+JC.x2)/2,cZ=(JC.z1+JC.z2)/2,wallC=['#ff4d6d','#4cc9f0','#ffd23f','#06d6a0'];pb('#9b5de5',cX,0,cZ,JC.x2-JC.x1,.6,JC.z2-JC.z1);addSurf({x1:JC.x1,z1:JC.z1,x2:JC.x2,z2:JC.z2,y:.6});
+ for(let i=0;i<14;i++)for(const[a,b]of[[JC.x1+.5+i,JC.z2-.5],[JC.x1+.5+i,JC.z1+.5]])if(!(b===JC.z1+.5&&Math.abs(a-cX)<2.2))BK(mat(wallC[i%4]),new THREE.SphereGeometry(.55,8,6).translate(a,2.1,b));
+ for(const sd of[-1,1]){slab(sd<0?JC.x1:JC.x2-.6,JC.z1,sd<0?JC.x1+.6:JC.x2,JC.z2,.6,2,mat('#ffd23f'));}slab(JC.x1,JC.z2-.6,JC.x2,JC.z2,.6,2,mat('#4cc9f0'));
+ slab(JC.x1,JC.z1,cX-2,JC.z1+.6,.6,2,mat('#ff4d6d'));slab(cX+2,JC.z1,JC.x2,JC.z1+.6,.6,2,mat('#ff4d6d'));pb('#ff9f1c',cX,0,JC.z1-.8,4,.35,1.6);addSurf({x1:cX-2,z1:JC.z1-1.6,x2:cX+2,z2:JC.z1,y:.35});
+ for(const[tx,tz]of[[JC.x1+.6,JC.z1+.6],[JC.x2-.6,JC.z1+.6],[JC.x1+.6,JC.z2-.6],[JC.x2-.6,JC.z2-.6]]){BK(mat('#ff4d6d'),new THREE.CylinderGeometry(1.1,1.2,4.6,12).translate(tx,2.3,tz));BK(mat('#ffd23f'),new THREE.ConeGeometry(1.4,1.8,12).translate(tx,5.5,tz));addBox(tx-1.1,tz-1.1,tx+1.1,tz+1.1,6)}
+ for(const[a,b]of[[cX-2.4,JC.z1-.3],[cX+2.4,JC.z1-.3]]){BK(mat('#9b5de5'),new THREE.CylinderGeometry(.5,.5,3.2,10).translate(a,1.6,b));BK(mat('#06d6a0'),new THREE.SphereGeometry(.6,10,8).translate(a,3.5,b))}
+ flush();sign('ZOO','#2a9d8f',102,5.5,-114.15,0,5);for(const p of PENS){const nz=p.z1>-134?p.z1+.15:p.z2-.15;sign(p.n,'#6b4226',(p.x1+p.x2)/2,2.3,nz+(p.z1>-134?-.1:.1),p.z1>-134?Math.PI:0,3.4)}
+ sign('JUMPING CASTLE','#ff4d6d',cX,4,JC.z1-.35,Math.PI,7)}
 const AQF=[],AQG=new THREE.Group(),AQC=V((AQ.x1+AQ.x2)/2,(AQ.z1+AQ.z2)/2);S.add(AQG);
 {BUCK=new Map();
  // swimming pool
@@ -779,7 +802,7 @@ const AQF=[],AQG=new THREE.Group(),AQC=V((AQ.x1+AQ.x2)/2,(AQ.z1+AQ.z2)/2);S.add(
  for(let i=0;i<5;i++)add(jelly(pick(['#ff70a6','#cdb4db','#bde0fe','#ffc8dd'])),tJ,{k:'jelly',sp:rnd(.05,.12),ay:1,y0:2.8});add(octo(),tJ,{k:'octo',sp:.05,ay:0,y0:1.5,r:1});
  add(turtle(),tC,{k:'turtle',sp:.12,ay:.4,y0:2.6,r:.9});add(turtle(),tC,{k:'turtle',sp:.1,ay:.4,y0:3.3,r:.9});add(ray(),tC,{k:'ray',sp:.09,ay:.2,y0:1.7,r:1.4})}
 let AQT=0;
-function updAqua(dt){if(!P)return;AQT+=0;if(flat(P.p,V(-70,-133))<45)for(const q of PSG){const t=AQT+q.ph;q.m.g.rotation.y+=Math.sin(t*.6)*.01;q.m.g.position.y=q.k==='bunny'?Math.max(0,Math.sin(t*3))*.25:0;if(q.m.tail)q.m.tail.rotation.z=Math.sin(t*(q.k==='dog'?12:3))*.5}const near=flat(P.p,AQC)<60;AQG.visible=near;if(!near)return;AQT+=dt;
+function updAqua(dt){if(!P)return;updZoo(dt);AQT+=0;if(flat(P.p,V(-70,-133))<45)for(const q of PSG){const t=AQT+q.ph;q.m.g.rotation.y+=Math.sin(t*.6)*.01;q.m.g.position.y=q.k==='bunny'?Math.max(0,Math.sin(t*3))*.25:0;if(q.m.tail)q.m.tail.rotation.z=Math.sin(t*(q.k==='dog'?12:3))*.5}const near=flat(P.p,AQC)<60;AQG.visible=near;if(!near)return;AQT+=dt;
  for(const f of AQF){const t=f.t,a=AQT*f.sp+f.ph,cx0=(t.x1+t.x2)/2,cz0=(t.z1+t.z2)/2,x=cx0+Math.sin(a)*f.ax,z=cz0+Math.cos(a*.83)*f.az,
   y=Math.max(t.y1,Math.min(t.y2,f.y0+Math.sin(a*1.7)*f.ay*(f.k==='jelly'?.6:.4))),g=f.g;
   if(f.k==='jelly'){g.position.set(x,y+Math.sin(AQT*1.3+f.ph)*.5,z);g.scale.set(1+Math.sin(AQT*3+f.ph)*.1,1-Math.sin(AQT*3+f.ph)*.1,1+Math.sin(AQT*3+f.ph)*.1);continue}
@@ -907,6 +930,31 @@ function spawnAnimal(kind){const a=BUILD[kind]();Object.assign(a,ASTAT[kind]);a.
 function refillAnimals(){for(const a of ANIM)a.angry=0;for(const k in ACOUNT)for(let n=ANIM.filter(a=>a.kind===k).length;n<ACOUNT[k];n++)spawnAnimal(k)}
 refillAnimals();
 for(const f of later0)f();
+function zooModel(k){const g=new THREE.Group();let legs=[];
+ if(k==='giraffe'){const c='#e9c46a',sp='#9c6644';aqh(g,ASPH,c,0,2.4,0,1.3,1.1,2);legs=legsOf(g,[[-.35,.6],[.35,.6],[-.35,-.6],[.35,-.6]],c,2,.22,2,ACYL);const nk=aqh(g,ACYL,c,0,3.8,1,.36,2.6,.36);nk.rotation.x=.45;
+  aqh(g,ABOX,c,0,5,1.65,.4,.4,.8);for(const s of[-1,1]){aqh(g,ACYL,sp,s*.12,5.35,1.5,.08,.35,.08,0);aqh(g,ASPH,sp,s*.12,5.55,1.5,.14,.14,.14,0)}eyes(g,.22,5.12,1.85);
+  for(let i=0;i<10;i++)aqh(g,ASPH,sp,(i%2?.6:-.6)*.95,2.2+(i%3)*.3,-.8+i*.18,.24,.24,.06,0).rotation.y=i%2?Math.PI/2:-Math.PI/2}
+ else if(k==='zebra'){const c='#f8f9fa';aqh(g,ASPH,c,0,1.4,0,1.2,1,2);legs=legsOf(g,[[-.3,.55],[.3,.55],[-.3,-.55],[.3,-.55]],c,.95,.18,.95,ACYL);
+  for(const z of[-.7,-.35,0,.35,.7])aqh(g,ABOX,'#1b1b2f',0,1.45,z,1.22,1.02,.12,0);const nk=aqh(g,ABOX,c,0,1.9,1,.4,.9,.45);nk.rotation.x=.5;aqh(g,ABOX,'#1b1b2f',0,2.15,.92,.12,.7,.3,0).rotation.x=.5;
+  aqh(g,ABOX,c,0,2.25,1.45,.42,.45,.8);aqh(g,ABOX,'#343a40',0,2.15,1.86,.38,.3,.12,0);eyes(g,.22,2.35,1.6);for(const s of[-1,1])aqh(g,ACONE,c,s*.13,2.6,1.25,.12,.3,.12)}
+ else if(k==='lion'){const c='#e9a14b',m='#9c4a1a';aqh(g,ASPH,c,0,1.25,0,1.1,.95,1.9);legs=legsOf(g,[[-.3,.55],[.3,.55],[-.3,-.55],[.3,-.55]],c,.85,.2,.85,ACYL);
+  aqh(g,ASPH,m,0,1.65,.95,1.25,1.25,.9);aqh(g,ASPH,c,0,1.6,1.25,.75,.7,.7);aqh(g,ASPH,'#f4d58d',0,1.45,1.55,.35,.25,.25,0);aqh(g,ASPH,'#1b1b2f',0,1.55,1.68,.12,.08,.06,0);eyes(g,.17,1.75,1.55);
+  for(const s of[-1,1])aqh(g,ASPH,c,s*.3,2.05,1.15,.22,.22,.14);const t=aqh(g,ACYL,c,0,1.3,-1.1,.08,1,.08);t.rotation.x=-.9;aqh(g,ASPH,m,0,.95,-1.55,.22,.22,.22,0)}
+ else if(k==='penguin'){aqh(g,ASPH,'#1b1b2f',0,.75,0,.8,1.3,.7);aqh(g,ASPH,'#ffffff',0,.72,.12,.6,1.05,.55,0);aqh(g,ASPH,'#1b1b2f',0,1.5,0,.55,.5,.5);
+  aqh(g,ACONE,'#ff9f1c',0,1.48,.32,.1,.25,.1,0).rotation.x=Math.PI/2;for(const s of[-1,1]){aqh(g,ASPH,'#fff',s*.12,1.58,.22,.1,.1,.05,0);aqh(g,ASPH,'#111',s*.12,1.58,.25,.05,.05,.03,0);
+   const f=aqh(g,ASPH,'#1b1b2f',s*.4,.9,0,.12,.65,.3);f.rotation.z=s*.3;legs.push(f);aqh(g,ASPH,'#ff9f1c',s*.15,.05,.15,.18,.08,.3,0)}}
+ else{const a=BUILD[k]();return{g:a.g,legs:a.legs,r:a.r}}
+ return{g,legs,r:k==='giraffe'?1.2:k==='penguin'?.5:1}}
+const ZOOA=[];for(const p of PENS)for(let n=0;n<(p.k==='penguin'?5:p.k==='elephant'||p.k==='rhino'?1:2);n++){const m=zooModel(p.k),pad=Math.min(2.2,m.r+.6);
+ const z={m,p,pad,x:rnd(p.x1+pad,p.x2-pad),z:rnd(p.z1+pad,p.z2-pad),tx:0,tz:0,wt:rnd(0,3),t:RNG()*7,sp:p.k==='penguin'?.9:p.k==='lion'||p.k==='zebra'?1.4:1};z.tx=z.x;z.tz=z.z;m.g.position.set(z.x,0,z.z);S.add(m.g);ZOOA.push(z)}
+const KIDS=[];function makeKids(){for(let i=0;i<4;i++){const v=person(pick(['#ff6b6b','#4cc9f0','#ffd23f','#06d6a0']),pick(SKINS));v.g.scale.setScalar(.7);const k={g:v.g,x:rnd(JC.x1+2,JC.x2-2),z:rnd(JC.z1+2,JC.z2-2),ph:Math.random()*7};v.g.position.set(k.x,.6,k.z);S.add(v.g);KIDS.push(k)}}
+function updZoo(dt){if(!P)return;const zn=P.p.x>70&&P.p.z<-100,bn=P.p.x>75&&P.p.z>100;
+ for(const z of ZOOA){z.m.g.visible=zn;if(!zn)continue;z.t+=dt;const dx=z.tx-z.x,dz=z.tz-z.z,d=Math.hypot(dx,dz);
+  if(d<.2){z.wt-=dt;if(z.wt<=0){z.wt=rnd(2,6);z.tx=rnd(z.p.x1+z.pad,z.p.x2-z.pad);z.tz=rnd(z.p.z1+z.pad,z.p.z2-z.pad)}z.m.legs.forEach(l=>l.rotation.x=0)}
+  else{const m=Math.min(d,z.sp*dt);z.x+=dx/d*m;z.z+=dz/d*m;z.m.g.rotation.y=Math.atan2(dx,dz);const sw=Math.sin(z.t*z.sp*4)*.5;z.m.legs.forEach((l,i)=>z.p.k==='penguin'?(l.rotation.x=0):(l.rotation.x=i===0||i===3?sw:-sw));
+   if(z.p.k==='penguin')z.m.g.rotation.z=Math.sin(z.t*9)*.15}
+  z.m.g.position.set(z.x,0,z.z)}
+ if(bn&&!KIDS.length)makeKids();for(const k of KIDS){k.g.visible=bn;if(!bn)continue;k.ph+=dt;const h=Math.abs(Math.sin(k.ph*2.6))*2.2;k.g.position.y=.6+h;k.g.rotation.y+=dt*.6}}
 const PSG=[];for(const[k,px,pz]of PSHOW)for(let n=0;n<2;n++){const m=petModel(k);m.g.position.set(px+(n?.8:-.8),0,pz+(n?.5:-.4));m.g.rotation.y=rnd(0,6.28);S.add(m.g);PSG.push({m,ph:RNG()*7,k})}
 function animalAt(p){for(const a of ANIM)if(a.fly?p.distanceTo(a.p)<.9:(flat(p,a.p)<a.r*.75&&p.y<a.ht))return a;return null}
 function hurtA(a,d,src){if(!ANIM.includes(a))return;const byP=!src,selfDef=byP&&a.charged;if(byP&&!selfDef)crime(1);if(selfDef&&!a.sdMsg){a.sdMsg=1;toast('The '+a.kind+' attacked you first, so fighting back is self-defence.','#4cc9f0')}else if(!src.crim){src.crim=true;if(T-crimMsgT>8){crimMsgT=T;toast('Someone is hurting the animals! Police are on the way.','#4cc9f0')}}a.hp-=d;if(byP)a.angry=20;a.hitT=.12;if(!a.bar)a.bar=hpBar();sfx('tick');
@@ -944,6 +992,7 @@ const MS=300,MK=MS/(2*WB),MX=x=>(x+WB)*MK,mmBase=document.createElement('canvas'
  m.fillStyle='#2b6b26';for(let i=0;i<jtrees.length;i+=2)m.fillRect(MX(jtrees[i])-1,MX(jtrees[i+1])-1,2.5,2.5);
  m.fillStyle='#3fa7d6';for(let x=RX1;x<RX2;x+=2)m.fillRect(MX(x),MX(RZ(x)-2.6),2.2*MK,5.2*MK);m.fillRect(MX(PL.x1),MX(PL.z1),(PL.x2-PL.x1)*MK,(PL.z2-PL.z1)*MK);
  m.fillStyle='#0077b6';m.fillRect(MX(AQ.x1),MX(AQ.z1),(AQ.x2-AQ.x1)*MK,(AQ.z2-AQ.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-36),MX(AQ.z2),4*MK,(-H-AQ.z2)*MK);m.fillRect(MX(66),MX(PLOT.z2),4*MK,(-H-PLOT.z2)*MK);
+ m.fillStyle='#a3b18a';m.fillRect(MX(ZOO.x1),MX(ZOO.z1),(ZOO.x2-ZOO.x1)*MK,(ZOO.z2-ZOO.z1)*MK);m.fillStyle='#ff4d6d';m.fillRect(MX(JC.x1),MX(JC.z1),(JC.x2-JC.x1)*MK,(JC.z2-JC.z1)*MK);
  m.fillStyle='#e76f51';m.fillRect(MX(PSH.x1),MX(PSH.z1),(PSH.x2-PSH.x1)*MK,(PSH.z2-PSH.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-70),MX(PSH.z2),4*MK,(-H-PSH.z2)*MK);
  m.fillStyle='#7a1f2b';m.fillRect(MX(CN.x1),MX(CN.z1),(CN.x2-CN.x1)*MK,(CN.z2-CN.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(32),MX(CN.z2),4*MK*2,(-H-CN.z2)*MK);
  m.fillStyle='#4361ee';m.fillRect(MX(JS.x1),MX(JS.z1),(JS.x2-JS.x1)*MK,(JS.z2-JS.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-2),MX(JS.z2),4,(-H-JS.z2)*MK);
@@ -1679,6 +1728,7 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  const spd=keys.ShiftLeft||keys.ShiftRight?11.5:8;P.p.x+=mx*spd*dt;P.p.z+=mz*spd*dt;solve(P.p,.45,P.p.y);
  if(P.p.y<1&&!P.sit)for(const a of ANIM)if(!a.fly){const dx=P.p.x-a.p.x,dz=P.p.z-a.p.z,dd=Math.hypot(dx,dz),m=a.r*.8+.45;if(dd>0&&dd<m){P.p.x=a.p.x+dx/dd*m;P.p.z=a.p.z+dz/dd*m}}
  const g=groundAt(P.p.x,P.p.z,P.p.y);P.vy-=20*dt;let ny=P.p.y+P.vy*dt;if(ny<=g||(P.vy<=0&&ny-g<.45)){ny=g;P.vy=0}P.p.y=ny;P.gr=ny===g;
+ if(P.gr&&!P.sit&&P.p.x>JC.x1+.6&&P.p.x<JC.x2-.6&&P.p.z>JC.z1+.6&&P.p.z<JC.z2-.6&&g>.5){P.vy=keys.Space?15:9;P.gr=false;if(keys.Space&&!P.sbT){P.sbT=1;toast('SUPER BOUNCE!','#ff4d6d')}sfx('tick')}else if(!keys.Space)P.sbT=0;
  if(ml>.1&&P.gr)P.bob+=dt*spd*1.4;
  const by=Math.sin(P.bob)*.06;cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:1.7)+by,P.p.z);
  if(P.sit&&P.sitT<1){P.sitT=Math.min(1,P.sitT+dt*2.2);const k=1-Math.pow(1-P.sitT,3);cam.position.lerpVectors(P.sitA,cam.position,k);

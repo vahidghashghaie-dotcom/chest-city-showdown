@@ -104,6 +104,10 @@ In the suburbs, a friendly neighbour sometimes walks up to invite you over (look
 ## Chat
 Look at anyone (townspeople, neighbours, police officers, even fighters) and right-click them, or press **T**, to chat. (If you have stuff in your bag, right-click a townsperson to sell instead, and use T to chat.) Type a message and press Enter; Esc says bye. People answer from built-in replies. Ask a neighbour if you can come to their house: if they say yes, you're invited (follow the green arrow) and the police won't come.
 
+## Zoo and jumping castle
+- **Zoo:** in the north-east (take the trail north from the east side of the city). Eight enclosures: elephants, giraffes, zebras, lions, pandas, bears, rhinos and penguins (with their own pool). The zoo animals wander their enclosures safely behind the fences. There are benches to sit on.
+- **Jumping castle:** in the south-east (trail south from the east side of the city). Climb in and you bounce automatically; hold Space for a super bounce! Some kids are bouncing there too.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
