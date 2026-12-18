@@ -90,13 +90,16 @@ Controls: arrow keys or WASD, Space/Enter = A, Backspace = back to the game list
 - **Pet shop:** north-west of the city. Buy a dog, cat, bunny or turtle at the counter. Your pet follows you, stays close, and you can right-click it to pet it.
 
 ## More animals
-Bears, pandas and rhinos now live in the jungle. Some rhinos (the darker ones with angry red eyebrows) charge at you, but they never leave the jungle. Fighting back against a rhino that charged you is self-defence, not a crime.
+Bears, pandas and rhinos now live in the jungle. Bears attack you if you get close, and some rhinos (the darker ones with angry red eyebrows) charge at you, but they never leave the jungle. Fighting back against an animal that attacked you first is self-defence, not a crime.
 
 ## Diving board
 At the pool, aim at the diving board and right-click: you walk out, bounce, and dive into the pool.
 
 ## Lamps
 Aim at any lamp in a building or house and right-click to turn it off or on. Lamps that are on glow softly when you're nearby.
+
+## Invitations
+In the suburbs, a friendly neighbour sometimes walks up to invite you over (look for the green diamond above their head). Right-click them to accept, then follow the green arrow to their house. Visiting a house you were invited to is not a crime, so the police won't come. The invitation lasts 3 minutes, and ends when you leave the house.
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
