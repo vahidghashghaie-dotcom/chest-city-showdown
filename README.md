@@ -131,7 +131,7 @@ People answer what you actually ask. Ask for money ("can you give me some money?
 - Your apps, contacts, game progress and photos are kept between games.
 
 ## Computer
-Buy a computer at the furniture store ($50) and it's delivered to your house (there's also one to try in the store). Right-click it to play every game in one place: Dig Deep, Sword Clash and Deep Dive from the phone, plus Turbo Dash, Star Blaster and Jumpy Joe from the arcade machine and TV console. Your phone game progress is shared with the computer.
+Buy a computer at the furniture store ($50) and it's delivered to your house (there's also one to try in the store). Right-click it to play every game in one place: Dig Deep, Sword Clash and Deep Dive from the phone, plus Turbo Dash, Star Blaster and Jumpy Joe from the arcade machine and TV console. Your phone game progress is shared with the computer. The computer also has all the phone's apps: Phone, Messages, Contacts, App Store, Camera and Photos.
 
 ## Piano
 Right-click a piano (in the furniture store, or your own) to play it: click the keys or use A S D F G H J K L ; ' and W E T Y U O P.
