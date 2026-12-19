@@ -139,6 +139,15 @@ Right-click a piano (in the furniture store, or your own) to play it: click the 
 ## People at home
 Neighbours inside their houses sit on their beds and sofas, sit on the floor to watch TV, or play their games console. A shopper sometimes comes into the furniture store to play the arcade machine.
 
+## Day and night
+- A clock at the top of the screen shows the time and day. A whole day takes about 12 minutes. Evenings have a sunset, and nights are dark with stars.
+- **At night** (8 PM to 6 AM) more police are on patrol, and more thieves and bad guys come out. Burglars try your house more often too.
+- **Sleeping:** at night, right-click your bed to sleep until 7 AM. You wake up with full health. Your house now comes with a bed. You can't sleep if the police are after you or bad guys are close by.
+- **Sleepovers:** ask someone in chat "do you want to have a sleepover at my house?" and they may come home with you (they won't be counted as intruders). Ask "can I sleep over at your house?" and they may invite you; then you can sleep in a bed at their house at night. In the evening, neighbours sometimes come over to invite you to a sleepover.
+
+## People talking to each other
+Townspeople stop and chat with each other (you'll see speech bubbles), sometimes swap phone numbers, and then call or text each other later.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

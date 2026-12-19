@@ -23,6 +23,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 <style>
 #host{position:fixed;inset:0;touch-action:none}#host canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
+#clk{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:5px 14px;font-weight:900;font-size:15px;white-space:nowrap}#clk.nite{background:#1b1b2f;color:#ffd166}
+#sleepOv{position:fixed;inset:0;background:#0b1633;display:none;place-items:center;z-index:9;opacity:0;transition:opacity .7s;color:#ffd166;font:900 44px 'Lilita One',Impact,sans-serif;text-align:center}
 #stats{position:absolute;left:12px;top:12px;padding:10px 12px;width:min(250px,44vw)}
 .hpbar{height:18px;border:2px solid var(--ink);border-radius:9px;background:#ffd6dc;overflow:hidden;position:relative}
 #hp{height:100%;width:100%;background:linear-gradient(#8bea8e,#36b24a);transition:width .15s}
@@ -70,6 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 @media(max-width:600px){.slot{font-size:0;padding:5px 1px 6px}.slot b{font-size:15px;margin:0}.slot i{margin:4px 3px 0}#stats{padding:8px}}
 </style>
 <div id="host"></div>
+<div id="sleepOv">💤 Zzz...<br><span style="font-size:18px;color:#fff">Sleeping until morning</span></div>
 <div id="hud">
   <div id="stats" class="card"><div class="hpbar"><div id="hp"></div><div id="hpn">100</div></div>
     <div class="row"><span id="sc">Score 0</span><span id="wv">Wave 1</span></div>
@@ -77,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
     <div class="row"><span id="cn" style="color:#2a9d3f">$25</span><span id="bg">Bag 0</span></div>
     <div class="row"><span id="ptn"></span><span id="fd">Food 0</span></div>
     <button id="pauseB" class="sv alt2">Pause</button><button id="hudRestart" class="sv alt2">Restart game</button><div class="svr"><button id="homeB" class="sv" style="background:#06d6a0;color:#1b1b2f">Go home (H)</button><button id="phoneB" class="sv" style="background:#9b5de5;color:#fff">Phone (P)</button></div></div>
-  <div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
+  <div id="clk" class="card">☀️ 8:00 AM · Day 1</div><div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
   <div id="toast" class="card disp"></div>
@@ -249,7 +252,7 @@ const R=new THREE.WebGLRenderer({antialias:!touch&&devicePixelRatio<1.5,powerPre
 let PR=Math.min(devicePixelRatio,1.25),shadowsOn=true;R.setPixelRatio(PR);R.shadowMap.enabled=true;host.appendChild(R.domElement);
 const SKY=0x8fd8ff,S=new THREE.Scene();S.background=new THREE.Color(SKY);S.fog=new THREE.Fog(SKY,30,125);
 const cam=new THREE.PerspectiveCamera(72,1,.08,300);cam.rotation.order='YXZ';S.add(cam);
-S.add(new THREE.HemisphereLight(0xffffff,0x8a9bb0,.95));
+const HEMI=new THREE.HemisphereLight(0xffffff,0x8a9bb0,.95);S.add(HEMI);
 const sun=new THREE.DirectionalLight(0xffffff,.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:160});S.add(sun,sun.target);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -1264,18 +1267,19 @@ function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidt
 function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.innerHTML='WANTED <b>'+'★'.repeat(wanted)+'☆'.repeat(3-wanted)+'</b>'}else wv.style.display='none';$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'linear-gradient(#ff8a9b,#ff4d6d)':'';$('hpn').textContent=Math.ceil(P.hp);
  $('sc').textContent='Score '+score;$('wv').textContent='Wave '+wave;$('fo').textContent='Enemies '+(foes.filter(e=>e.fighter).length+toSpawn);$('kl').textContent='KOs '+kills;$('cn').textContent='$'+(P.coins|0);$('fd').textContent='Food '+(P.food?P.food.length:0)+(P.food&&P.food.length?' (X)':'');$('bg').textContent='Bag '+(P.bag?P.bag.length:0);$('ptn').textContent=PET?'Pet: '+PET.name:'';
  const a=P.ammo[P.cur];$('ammo').textContent=GUNS[P.cur].n+'  '+(a===Infinity?'∞':a);
- $('hint').style.display=!touch&&!locked&&!noLock&&state!=='phone'?'block':'none';drawMap()}
+ $('hint').style.display=!touch&&!locked&&state!=='phone'?'block':'none';$('hint').textContent=noLock?'Click to lock the mouse (or move it to the edge of the screen to turn)':'Click to look around';drawMap()}
 
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:(P.hide||P.swim||P.dive)?0:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,coins:P.coins|0,bag:P.bag||[],food:P.food||[],pet:PET?PET.kind:null,x:safeP().x,z:safeP().z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
 function clearAll(){SHOPV.t=6;if(CAM.on)camOff();phStopGame();$('phone').style.display='none';$('pianoBox').style.display='none';polCallT=0;BURG.t=60+Math.random()*60;for(const o of DOORS){o.a=0;o.g.rotation.y=0}POOLV.t=8+Math.random()*10;if(CHAT)closeChat();$('chatBox').style.display='none';INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
-function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
+let lockBad=0;function lockFail(){if(++lockBad>=3)noLock=true}
+function lockReq(force){if(touch||(noLock&&!force))return;const gest=!navigator.userActivation||navigator.userActivation.isActive;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{if(gest)lockFail()})}catch(e){if(gest)lockFail()}}
 function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
 function start(cont){try{startInner(cont)}catch(e){if(cont){clearSave();try{startInner(false);toast('Your old save could not load, so here is a new game','#fff');return}catch(e2){showErr(e2.message);return}}showErr(e.message)}}
 function validSave(sv){return sv&&typeof sv==='object'&&Array.isArray(sv.own)&&Array.isArray(sv.ammo)&&isFinite(sv.wave)&&sv.wave>=1}
-function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();P=newPlayer();
+function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();NIGHT.on=null;if(!cont){CLK.m=8*60;CLK.day=1;saveClk()}P=newPlayer();
  let sv=cont?loadSave():null;if(sv&&!validSave(sv))sv=null;wave=0;score=0;kills=0;toSpawn=0;between=0;
  if(sv){wave=Math.floor(sv.wave)-1;score=+sv.score||0;kills=+sv.kills||0;P.hp=isFinite(sv.hp)&&sv.hp>0?Math.min(100,sv.hp):100;const am=sv.ammo.map(a=>a<0?Infinity:a);
   if(sv.v===3){GUNS.forEach((g,i)=>{P.own[i]=sv.own[i]?1:i?0:1;P.ammo[i]=isFinite(am[i])||am[i]===Infinity?am[i]:g.ammo});P.cur=P.own[sv.cur]?sv.cur:0;if(inJailA(sv.x,sv.z)){sv.x=0;sv.z=JS.z2+2.5}
@@ -1321,12 +1325,13 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(state!=='play')return;const 
  if(e.code==='KeyF'&&!P.sit&&!P.watch)toggleCar();if(e.code==='KeyR')interact();if(e.code==='Space'){if(!P.drive)jump();e.preventDefault()}if(e.code==='Escape'&&noLock)pause()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false});
-let lockAt=0;document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===host;if(locked){lockAt=performance.now();return}
- if(state==='play'&&!noLock){if(performance.now()-lockAt<1500)noLock=true;else pause()}});
-document.addEventListener('pointerlockerror',()=>{noLock=true});
+let lockAt=0;document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===host;if(locked){lockAt=performance.now();noLock=false;setTimeout(()=>{if(locked)lockBad=0},3000);return}
+ if(state==='play'&&!noLock){if(performance.now()-lockAt<1500)lockFail();else pause()}});
+document.addEventListener('pointerlockerror',()=>{lockFail()});
+const MP={x:-1,y:-1};addEventListener('mousemove',e=>{MP.x=e.clientX;MP.y=e.clientY});document.addEventListener('mouseleave',()=>{MP.x=-1});
 addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive||P.watch)return;if(P.ride){P.rYaw=Math.max(-2.6,Math.min(2.6,P.rYaw-e.movementX*SENS));P.rPitch=Math.max(-1,Math.min(1,P.rPitch-e.movementY*SENS));return}P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
 host.addEventListener('contextmenu',e=>e.preventDefault());
-host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(CAM.on){takePhoto();return}firing=true});
+host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
 addEventListener('mouseup',()=>firing=false);
 addEventListener('wheel',e=>{if(state==='play'&&!touch)cycle(Math.sign(e.deltaY))},{passive:true});
 function jump(){if(P&&P.ride)return;if(P&&P.sit)return stopAct();if(P&&P.gr){P.vy=7.2;P.gr=false}}
@@ -1397,6 +1402,7 @@ function interact(){if(state!=='play'||!P||P.drive||P.jail)return;if(P.ride)retu
  if(o.shelf)return openShelf();
  if(o.tv){P.watch=o;P.chLock=true;tvStatic=.3;tvScreen.position.set(o.x+o.sd*.075,o.y+1.075,o.z);tvScreen.rotation.set(0,o.sd>0?Math.PI/2:-Math.PI/2,0);tvScreen.visible=true;
   VM.visible=false;$('ret').style.display='none';toast('Channel: '+CHN[tvCh],'#fff')}
+ else if(o.bed&&trySleep(o)){}
  else{P.sitFrom=P.p.clone();P.sitA=cam.position.clone();P.sitY0=P.yaw;P.sitP0=P.pitch;P.sitT=0;P.sit=o;P.p.set(o.x,o.fy,o.z);P.vy=0;sfx('tick');toast(o.bed?'Sitting on the bed':o.top-o.fy>.6?'Sitting on the sofa':'Sitting on the chair','#fff')}}
 function stopAct(){if(P.sit){P.p.copy(P.sitFrom);P.sit=null}if(P.watch){P.watch=null;tvScreen.visible=false;VM.visible=true;$('ret').style.display='block';P.pitch=0}}
 function watchTV(dt){const o=P.watch;tvT+=dt;
@@ -1540,6 +1546,78 @@ function houseCheck(e,dt){if(e.cop||e.crim||e.shopper)return;if((e.htT=(e.htT||0
   if(e.res&&e.res.h===h)return;if(e.follow>T&&P.invite&&P.invite.h===h)return;
   e.crim=true;e.trespass=true;e.follow=0;if(flat(e.p,P.p)<70){toast((e.nm||'Someone')+" went into a house that isn't theirs! The police are coming.",'#4cc9f0');sfx('siren')}
   if(COPS.length<10&&!COPS.some(c=>flat(c.p,e.p)<60)){const z=Math.max(-120,Math.min(120,h.z+(h.z>0?-26:26)));spawnCop(V(-133,z))}return}}}
+// ---------- day and night (1 real second = 2 game minutes, so a whole day is 12 minutes)
+const CLK={m:8*60,day:1};try{const o=JSON.parse(localStorage.getItem('ccs-time')||'null');if(o&&o.m>=0){CLK.m=o.m%1440;CLK.day=o.day|0||1}}catch(e){}
+const saveClk=()=>{try{localStorage.setItem('ccs-time',JSON.stringify({m:CLK.m|0,day:CLK.day}))}catch(e){}};
+const hourNow=()=>CLK.m/60,isNight=()=>{const h=hourNow();return h>=20||h<6};
+function clkText(){const h=Math.floor(CLK.m/60),mi=Math.floor(CLK.m%60),h12=(h%12)||12;return(isNight()?'🌙 ':'☀️ ')+h12+':'+String(mi).padStart(2,'0')+(h<12?' AM':' PM')+' · Day '+CLK.day}
+function daylight(){const h=hourNow();if(h>=7&&h<18)return 1;if(h>=18&&h<20)return 1-(h-18)/2;if(h>=5&&h<7)return(h-5)/2;return 0}
+const DAYC=new THREE.Color(SKY),NIGHTC=new THREE.Color(0x0b1633),DUSKC=new THREE.Color(0xff9a5c),TMPC=new THREE.Color();
+const STARS=(()=>{const n=500,a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*6.28,v=Math.random()*.9+.08,r=140;a[i*3]=Math.cos(u)*Math.cos(v)*r;a[i*3+1]=Math.sin(v)*r;a[i*3+2]=Math.sin(u)*Math.cos(v)*r}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));p.visible=false;S.add(p);return p})();
+function applyLight(dl){const dusk=4*dl*(1-dl)*.55;TMPC.copy(NIGHTC).lerp(DAYC,dl).lerp(DUSKC,dusk);S.background.copy(TMPC);S.fog.color.copy(TMPC);
+ HEMI.intensity=.32+.63*dl;sun.intensity=.12+.48*dl;HEMI.color.setHex(dl<.5?0xaab8ff:0xffffff);STARS.visible=dl<.6;STARS.material.opacity=Math.max(0,1-dl/.6);STARS.position.copy(cam.position)}
+const NIGHT={on:null,cl:0,sv:0};
+function updDay(dt){CLK.m+=dt*2;if(CLK.m>=1440){CLK.m-=1440;CLK.day++}applyLight(daylight());$('clk').textContent=clkText();$('clk').classList.toggle('nite',isNight());
+ if((NIGHT.sv-=dt)<=0){NIGHT.sv=10;saveClk()}
+ const n=isNight();if(n!==NIGHT.on){const first=NIGHT.on===null;NIGHT.on=n;if(n)nightFalls(first);else if(!first)toast('☀️ Good morning! The thieves are going home.','#ffd166')}
+ if(n&&BURG.t>40)BURG.t=40;
+ if((NIGHT.cl-=dt)<=0){NIGHT.cl=1.5;if(!n){for(const e of foes.slice())if(e.night&&!e.crim&&flat(e.p,P.p)>45){foes.splice(foes.indexOf(e),1);S.remove(e.g);S.remove(e.bar.g)}
+   for(const c of COPS.slice())if(c.night&&flat(c.p,P.p)>45&&c!==TOMB.c){COPS.splice(COPS.indexOf(c),1);S.remove(c.g);if(c.bar)S.remove(c.bar.g)}}}}
+function nightFalls(first){if(!first)toast('🌙 Night time! More police and more thieves are out.','#9b5de5');
+ for(let k=0;k<4&&COPS.length<14;k++){spawnCop();COPS[COPS.length-1].night=1}
+ for(let k=0;k<5;k++){spawnEnemy('bandit',null);const e=foes[foes.length-1];e.night=1;e.thief=1}}
+// ---------- sleeping (at night, in your bed or a friend's bed on a sleepover)
+function trySleep(o){if(!o||!o.bed)return false;const mine=MYH&&inBox(o,MYH.in,.6),iv=P.invite,friend=iv&&iv.sleep&&inBox(o,iv.h.in,.6);
+ if(!mine&&!friend){if(iv&&inBox(o,iv.h.in,.6)&&isNight())toast('Ask your friend for a sleepover first if you want to sleep here!','#fff');return false}
+ if(!isNight()){toast("You're not tired yet! Come back after 8 PM to sleep.",'#fff');return false}
+ if(wanted){toast("You can't sleep while the police are after you!",'#e63946');return true}
+ if(foes.some(e=>e.hostile&&flat(e.p,P.p)<18)){toast("It's not safe to sleep with bad guys nearby!",'#e63946');return true}
+ doSleep(friend?iv:null);return true}
+function doSleep(iv){state='sleep';firing=false;const ov=$('sleepOv');ov.style.display='grid';requestAnimationFrame(()=>ov.style.opacity=1);sfx('tick');
+ const guests=foes.filter(e=>e.sleepover&&MYH&&inBox(e.p,MYH.in,1.5));
+ setTimeout(()=>{if(CLK.m>=20*60)CLK.day++;CLK.m=7*60;saveClk();P.hp=100;ov.style.opacity=0;setTimeout(()=>ov.style.display='none',700);if(state==='sleep')state='play';
+  toast('☀️ Good morning! You slept well and feel great.','#ffd166');
+  for(const e of guests){e.sleepover=0;e.follow=0;e.home=null;e.p.set(MYH.x+MYH.f*6.5,0,MYH.z+rnd(-1.5,1.5));setTimeout(()=>toast('"'+pick(['That was the best sleepover ever!','Thanks for having me over! See you!','That was so fun, let\'s do it again!'])+'" says '+e.nm,'#06d6a0'),1400)}
+  for(const e of foes)if(e.sleepover&&!guests.includes(e)){e.sleepover=0;e.follow=0}
+  if(iv){iv.until=T+90;setTimeout(()=>toast('"Good morning! Thanks for sleeping over!"','#06d6a0'),1400)}save(false)},2600)}
+// ---------- people talk to each other, swap numbers, call and text each other
+const MING={t:3,pt:6};const PHONEG=new THREE.BoxGeometry(.12,.34,.05);
+function nameOf(e){if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);return e.nm}
+function canMingle(e){return e.kind==='calm'&&!e.hostile&&!e.crim&&!(e.fleeT>0)&&!e.hitByPlayer&&!(e.follow>T)&&!e.act&&!e.pool&&!e.burg&&!e.shopper&&!e.talk&&!e.ph&&!e.sleepover&&!(e.res&&e.res.inside)&&INV.e!==e&&!(CHAT&&CHAT.e===e)}
+function bubble(e,txt){if(e.bub){e.g.remove(e.bub);e.bub.material.map.dispose();e.bub.material.dispose();e.bub=null}if(!txt)return;
+ const c=document.createElement('canvas'),x=c.getContext('2d'),fs=30;x.font='bold '+fs+'px Nunito, sans-serif';const w=Math.min(560,Math.ceil(x.measureText(txt).width)+36);c.width=w;c.height=64;
+ x.fillStyle='#fff';x.strokeStyle='#1b1b2f';x.lineWidth=4;x.beginPath();x.roundRect?x.roundRect(2,2,w-4,52,18):x.rect(2,2,w-4,52);x.fill();x.stroke();x.beginPath();x.moveTo(w/2-10,54);x.lineTo(w/2,63);x.lineTo(w/2+10,54);x.fill();
+ x.fillStyle='#1b1b2f';x.font='bold '+fs+'px Nunito, sans-serif';x.textBaseline='middle';x.fillText(txt.length>34?txt.slice(0,33)+'…':txt,18,29);
+ const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));const h=.55;sp.scale.set(h*w/64,h,1);sp.position.set(0,3.55,0);sp.renderOrder=9;e.g.add(sp);e.bub=sp}
+function talkScript(a,b){const A=nameOf(a),B=nameOf(b),knows=(a.knows||[]).includes(b);
+ const S1=[[`Hi ${B}!`,`Hey ${A}! How are you?`,"Great, thanks!","Nice day today, right?"],[`Hello ${B}!`,`Hi ${A}! Where are you going?`,"To the theme park!","Ooh, have fun!"],
+  ["Have you been to the zoo?","Yes! The pandas are so cute!","I want to see the rhino!","Watch out, it's grumpy!"],["Did you see the new movie?","Yes! The monster was huge!","I loved the ending!","Me too!"],
+  ["I'm so hungry.","The bakery has fresh donuts!","Yum, let's go!","Race you there!"],["Nice shirt!","Thanks! I got it in the city.","It looks great!","You're so kind!"]];
+ const swap=[[`Hi, I'm ${A}!`,`I'm ${B}! Nice to meet you.`,"Can I have your number?",null,"Thanks! I'll text you!"],[`Hey ${B}!`,`Hi ${A}!`,"Want to be friends?","Sure! Want my number?","Yes please!",null,"Saved it! I'll call you."]];
+ if(!knows&&Math.random()<.55){const s=pick(swap).slice();for(let i=0;i<s.length;i++)if(s[i]===null){b.num=b.num||('555-'+(1000+Math.random()*9000|0));s[i]="Sure! It's "+b.num+".";}return{lines:s,swap:1}}
+ return{lines:pick(S1).slice(),swap:0}}
+function updMingle(dt){
+ if((MING.t-=dt)<=0){MING.t=3+Math.random()*3;if(foes.filter(e=>e.talk).length<4){const near=foes.filter(e=>canMingle(e)&&flat(e.p,P.p)<45);
+   outer:for(const a of near)for(const b of near){if(a===b||flat(a.p,b.p)>14)continue;const sc=talkScript(a,b),d=rnd(0,.1);a.talk={o:b,i:0,lines:sc.lines,swap:sc.swap,me:0,nt:T+.6};b.talk={o:a,i:0,lines:sc.lines,me:1,nt:T+.6};
+    const mx=(a.p.x+b.p.x)/2,mz=(a.p.z+b.p.z)/2,dx=b.p.x-a.p.x,dz=b.p.z-a.p.z,dd=Math.hypot(dx,dz)||1;a.talk.spot=V(mx-dx/dd*.9,mz-dz/dd*.9);b.talk.spot=V(mx+dx/dd*.9,mz+dz/dd*.9);break outer}}}
+ if((MING.pt-=dt)<=0){MING.pt=6+Math.random()*8;const c=foes.filter(e=>canMingle(e)&&e.knows&&e.knows.length&&flat(e.p,P.p)<40);if(c.length){const e=pick(c),o=pick(e.knows.filter(k=>foes.includes(k)))||null;if(o){const call=Math.random()<.5,O=nameOf(o);
+   e.ph={call,until:T+(call?9:6),lines:call?[`📞 Hi ${O}!`,pick(["📞 Want to hang out later?","📞 Are you at the pool?","📞 Guess what I just saw!"]),pick(["📞 Okay, see you soon!","📞 Haha, bye!"])]:[`💬 Texting ${O}...`,pick(["💬 \"Where are you?\"","💬 \"See you at the zoo!\"","💬 \"LOL 😂\""])],i:0,nt:T,o};
+   const m=mesh(PHONEG,'#1b1b2f',call?.42:.2,call?2.5:1.75,call?.05:.5,0,false);if(!call)m.rotation.x=-.9;e.g.add(m);e.ph.m=m;if(call&&!o.ph&&canMingle(o)){const m2=mesh(PHONEG,'#1b1b2f',.42,2.5,.05,0,false);o.g.add(m2);o.ph={call:true,until:T+9,lines:[`📞 Oh hi ${nameOf(e)}!`,pick(["📞 Sure, sounds fun!","📞 Not yet, maybe later!","📞 What did you see?!"]),"📞 Bye!"],i:0,nt:T+1.5,o:e,m:m2}}}}}}
+function stopMingle(e){if(e.talk){const o=e.talk.o;e.talk=null;if(o&&o.talk&&o.talk.o===e){o.talk=null;bubble(o,null)}}if(e.ph){if(e.ph.m)e.g.remove(e.ph.m);e.ph=null}bubble(e,null)}
+function mingleStep(e,dt){if(!canMingleBusy(e)){stopMingle(e);return false}const near=flat(e.p,cam.position)<32;
+ if(e.ph){const p=e.ph;if(T>p.until){stopMingle(e);return true}if(T>=p.nt&&p.i<p.lines.length){if(near)bubble(e,p.lines[p.i]);p.i++;p.nt=T+3}
+  e.lL.rotation.x=e.lR.rotation.x=0;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.g.visible=flat(e.p,cam.position)<105;e.bar.g.visible=false;return true}
+ const t=e.talk,o=t.o;if(!foes.includes(o)||!o.talk){stopMingle(e);return false}
+ if(flat(e.p,t.spot)>.3){const dx=t.spot.x-e.p.x,dz=t.spot.z-e.p.z,d=Math.hypot(dx,dz),m=Math.min(d,2.5*dt);e.p.x+=dx/d*m;e.p.z+=dz/d*m;e.yaw=Math.atan2(dx,dz);e.walk+=dt*9;const s2=Math.sin(e.walk)*.6;e.lL.rotation.x=s2;e.lR.rotation.x=-s2}
+ else{e.yaw=Math.atan2(o.p.x-e.p.x,o.p.z-e.p.z);e.lL.rotation.x=e.lR.rotation.x=0}
+ if(t.me===0&&T>=t.nt){if(t.i<t.lines.length){const sp=t.i%2===0?e:o;bubble(t.i%2===0?o:e,null);if(near)bubble(sp,t.lines[t.i]);t.i++;t.nt=T+2.4}
+  else{if(t.swap){e.knows=e.knows||[];o.knows=o.knows||[];if(!e.knows.includes(o))e.knows.push(o);if(!o.knows.includes(e))o.knows.push(e)}stopMingle(o);stopMingle(e);e.wt=0;o.wt=0;return true}}
+ e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.g.visible=flat(e.p,cam.position)<105;e.bar.g.visible=false;return true}
+function canMingleBusy(e){return!e.hostile&&!e.crim&&!(e.fleeT>0)&&!e.hitByPlayer&&!(e.follow>T)&&!(CHAT&&CHAT.e===e)}
+// when the mouse isn't locked, pushing it to the edge of the screen still turns you
+function edgeTurn(dt){if(locked||touch||!noLock||MP.x<0||P.drive||P.watch)return;const fx=MP.x/innerWidth,fy=MP.y/innerHeight,E=.1;
+ if(fx<E)P.yaw+=dt*2.6*(1-fx/E);else if(fx>1-E)P.yaw-=dt*2.6*(1-(1-fx)/E);if(fy<E)P.pitch=Math.min(1.35,P.pitch+dt*1.6*(1-fy/E));else if(fy>1-E)P.pitch=Math.max(-1.35,P.pitch-dt*1.6*(1-(1-fy)/E))}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -1618,9 +1696,9 @@ function updInvite(dt){const iv=P.invite;
  const e=INV.e;if(e){if(!foes.includes(e)||T>INV.until||wanted){INV.e=null}else{INVB.visible=true;INVB.position.set(e.p.x,(e.ht||1.9)+.9+Math.sin(T*4)*.12,e.p.z);INVB.rotation.y+=dt*3}}if(!INV.e)INVB.visible=false;
  if(INV.e||P.invite||wanted||P.jail||P.inHouse||P.drive||biomeOf(P.p.x,P.p.z)!=='suburb')return;if((INV.t-=dt)>0)return;INV.t=40+Math.random()*50;
  let best=null,bd=28;for(const f of foes){if(!f.res||f.res.inside||f.hostile||f.fleeT>0||f.hp<=0)continue;const d=flat(f.p,P.p);if(d<bd){bd=d;best=f}}
- if(best){INV.e=best;INV.until=T+25;toast('A friendly neighbour is coming over to say hi! Right-click them to accept their invitation.','#06d6a0')}}
-function acceptInvite(){const e=INV.e;if(!e)return;const h=e.res.h;INV.e=null;P.invite={h,until:T+180};const r=e.res;r.wp=[V(h.x+h.f*6.2,h.z),V(h.x+h.f*2.4,h.z),V(h.x+rnd(-1.2,1.2),h.z+rnd(-1.2,1.2))];r.inside=true;r.next=h.in;r.t=rnd(60,90);
- sfx('chest');toast('"Come over to my house! It\'s the one with the green arrow on top."','#06d6a0')}
+ if(best){INV.e=best;INV.until=T+25;INV.sleep=hourNow()>=18||hourNow()<5;toast(INV.sleep?'A friendly neighbour is coming over to invite you to a SLEEPOVER! Right-click them to accept.':'A friendly neighbour is coming over to say hi! Right-click them to accept their invitation.','#06d6a0')}}
+function acceptInvite(){const e=INV.e;if(!e)return;const h=e.res.h,sl=!!INV.sleep;INV.e=null;INV.sleep=false;P.invite={h,until:T+(sl?900:180),sleep:sl};const r=e.res;r.wp=[V(h.x+h.f*6.2,h.z),V(h.x+h.f*2.4,h.z),V(h.x+rnd(-1.2,1.2),h.z+rnd(-1.2,1.2))];r.inside=true;r.next=h.in;r.t=rnd(60,90);
+ sfx('chest');toast(sl?'"Yay, a sleepover! Come to my house (the green arrow) and sleep in a bed when it\'s night."':'"Come over to my house! It\'s the one with the green arrow on top."','#06d6a0')}
 const invNear=()=>INV.e&&flat(INV.e.p,P.p)<3.5;
 // ---------- chat: talk to anyone (press T while looking at them)
 let SAMPLE=null;try{if(window.claude&&claude.use)claude.use('sample').then(x=>{SAMPLE=x}).catch(()=>{})}catch(e){}
@@ -1631,7 +1709,7 @@ function talkTarget(){if(!P||P.p.y>1.5)return null;const f=dirOf(P.yaw,0);let be
  for(const e of foes.concat(COPS)){if(e.hp<=0||e.dead)continue;const dx=e.p.x-P.p.x,dz=e.p.z-P.p.z,d=Math.hypot(dx,dz);if(d<bd&&d>.3&&(dx*f.x+dz*f.z)/d>.75){bd=d;best=e}}return best}
 let CHAT=null;
 function chatLine(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('chLog').appendChild(d);$('chLog').scrollTop=1e6;return d}
-function openChat(e){if(state!=='play'||!e)return;if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);if(!e.cop&&!e.chat)e.chat=[];if(e.cop&&!e.chat)e.chat=[];
+function openChat(e){if(state!=='play'||!e)return;if(e.talk||e.ph)stopMingle(e);if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);if(!e.cop&&!e.chat)e.chat=[];if(e.cop&&!e.chat)e.chat=[];
  CHAT={e,busy:false};state='chat';firing=false;try{document.exitPointerLock()}catch(x){}
  $('chName').textContent=(e.onCall?'📞 ':'')+e.nm;$('chRole').textContent=e.cop?'Police officer':e.kind==='egypt'?'Pyramid guard':e.kind==='bandit'?'Bandit':e.kind==='poacher'?'Poacher':e.fighter?'Fighter':e.res?'Neighbour':'Townsperson';if(!e.cop){e.yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);e.g.rotation.y=e.yaw}$('chLog').innerHTML='';
  for(const m of e.chat.slice(-12))chatLine(m.who==='me'?'me':'them',m.t);
@@ -1669,6 +1747,15 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
  if(has('favourite','favorite'))return{reply:has('food')?pick(["Pizza, for sure!","Ice cream from the theme park!","Hot dogs!"]):has('animal')?pick(["Pandas! They're so cute.","Penguins!","Giraffes, they're so tall!"]):has('colour','color')?pick(['Blue!','Pink!','Green!','Purple!']):has('game')?pick(["Tag!","Hide and seek!","Turbo Dash on the NOVA console!"]):has('place')?pick(["The theme park!","The aquarium!","The zoo!"]):pick(["Hmm, hard to choose!","Ooh, I have lots of favourites!"]),invite:false,follow:0,num:0};
  if(has('do you have money','do you have any money','are you rich','how much money'))return{reply:e.cop?"Just my police pay!":pick(["Just a little bit!","Enough for an ice cream!","Not much, I'm saving up."]),invite:false,follow:0,num:0};
  if(has('where do you live','wheres your house','where is your house','where your house'))return{reply:e.cop?"I live at the police station! Well, almost.":e.res?pick(["I live in the suburbs! Want to come over sometime?","In a house in the suburbs. Ask me to come over and maybe I'll invite you!"]):pick(["I don't live around here, I'm just visiting!","Far away! I'm just visiting the city today."]),invite:false,follow:0,num:0};
+ if(has('sleepover','sleep over','stay the night','spend the night','sleep at','stay over')){const theirs=has('your house','your place','at yours','your home','can i sleep','can i stay','could i sleep','could i stay','let me sleep','me sleep');
+  if(e.cop)return{reply:"I'm on night patrol, sorry! Have fun though.",invite:false,follow:0,num:0};
+  if(wanted)return{reply:"Hmm, the police are after you. My parents would say no!",invite:false,follow:0,num:0};
+  if(theirs){if(!e.res)return{reply:"I don't live around here, sorry! Ask someone in the suburbs.",invite:false,follow:0,num:0};
+   if(Math.random()<.65)return{reply:pick(["Yes! Sleepover at my house! Follow the green arrow.","Sure! Come over, we can stay up late!","Yay! I'll get the snacks ready. My house has the green arrow."]),invite:true,sleep:1,follow:0,num:0};
+   return{reply:pick(["Sorry, my parents said no sleepovers this week.","Not tonight, sorry! Maybe another time."]),invite:false,follow:0,num:0}}
+  if(!MYH)return{reply:"Where do you even live?",invite:false,follow:0,num:0};
+  if(Math.random()<.7)return{reply:pick(["Yes! A sleepover! I'll come with you.","Yay! Let's go to your house!","I'd love to! Lead the way!"]),invite:false,follow:1,sleepGuest:1,num:0};
+  return{reply:pick(["My parents said no, sorry!","Not tonight, I'm too tired.","Maybe next time!"]),invite:false,follow:0,num:0}}
  if(has('stop following','go away','go home','leave me','stay here','wait here','dont follow')){fol=-1;r=e.follow>T?pick(["Okay, see you later!","Alright, I'll stay here.","No problem, bye for now!"]):"Okay!"}
  else if(has('house','home','come over','your place','invite')&&!pl)
   {if(P.invite&&e.res&&P.invite.h===e.res.h)r="You're already invited! Follow the green arrow.";else if(e.cop)r="I'm on duty, sorry! But please only go into houses when you're invited.";else if(!e.res)r="I don't live around here, sorry! Try asking someone in the suburbs.";else if(wanted)r="Hmm, the police are after you... maybe another time!";
@@ -1716,7 +1803,8 @@ async function chatSend(t){const c=CHAT;if(!c||c.busy)return;t=t.trim().slice(0,
  ty.remove();if(CHAT!==c){c.busy=false;return}e.chat.push({who:'them',t:out.reply});chatLine('them',out.reply);c.busy=false;if(out.coins)chatLine('sys','💵 '+e.nm+' gave you $'+out.coins+'!');if(out.food)chatLine('sys','🍎 '+e.nm+' gave you a '+out.food.toLowerCase()+'! It\'s in your food bag.');
  if(out.num&&e.num&&!PH.contacts.some(c=>c.num===e.num)){PH.contacts.push({n:e.nm,num:e.num});savePH();chatLine('sys','📱 '+e.nm+' ('+e.num+') was added to your phone contacts!')}
  if(out.follow===1&&!e.cop&&foes.includes(e)){e.follow=T+150;if(e.onCall&&flat(e.p,P.p)>45){for(let k=0;k<30;k++){const a=Math.random()*6.28,q=V(P.p.x+Math.cos(a)*30,P.p.z+Math.sin(a)*30);if(free(q,.8)){e.p.copy(q);e.home=null;break}}}chatLine('sys',e.onCall?'🚶 '+e.nm+' is coming to find you!':'👣 '+e.nm+' is following you!')}else if(out.follow===-1)e.follow=0;
- if(out.invite&&e.res&&!wanted&&!e.hostile&&foes.includes(e)&&!(P.invite&&P.invite.h===e.res.h)){INV.e=e;acceptInvite();chatLine('sys','🏠 '+e.nm+' invited you over! Follow the green arrow to their house.')}}
+ if(out.invite&&e.res&&!wanted&&!e.hostile&&foes.includes(e)&&!(P.invite&&P.invite.h===e.res.h&&!out.sleep)){INV.e=e;INV.sleep=!!out.sleep;acceptInvite();chatLine('sys',out.sleep?'🛏️ '+e.nm+' invited you for a sleepover! Follow the green arrow, and sleep in a bed there at night.':'🏠 '+e.nm+' invited you over! Follow the green arrow to their house.')}
+ if(out.sleepGuest&&foes.includes(e)){e.sleepover=1;e.follow=T+900;chatLine('sys','🛏️ '+e.nm+' is coming to your sleepover! Go home and sleep in your bed at night.')}}
 $('chForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('chIn').value;$('chIn').value='';chatSend(t)});
 $('chClose').onclick=closeChat;
 addEventListener('keydown',ev=>{if(state==='chat'){if(ev.code==='Escape')closeChat();ev.stopPropagation();return}
@@ -2014,7 +2102,8 @@ function phThread(num){const who=PH.contacts.find(c=>c.num===num);if(!who)return
 function txReply(num,who,t){let e=foes.find(f=>f.num===num);const live=!!e;if(!e){e=TXGHOST[num]||(TXGHOST[num]={nm:who.n,num,p:V(0,0,0)})}const was=e.onCall;e.onCall=true;let out=ruleReply(e,t);e.onCall=was;let sys=out.coins?'💵 '+who.n+' sent you $'+out.coins+'!':out.food?'🍎 '+who.n+' had a '+out.food.toLowerCase()+' delivered to your food bag!':'';
  if(out.follow===1){if(!live)out.reply=pick(["I'm busy at home today, sorry! Maybe next time.","I can't come right now, sorry!"]);else if(!e.cop){e.follow=T+150;if(flat(e.p,P.p)>45){for(let k=0;k<30;k++){const a=Math.random()*6.28,q=V(P.p.x+Math.cos(a)*30,P.p.z+Math.sin(a)*30);if(free(q,.8)){e.p.copy(q);e.home=null;break}}}sys='🚶 '+who.n+' is coming to find you!'}}
  else if(out.follow===-1&&live)e.follow=0;
- if(out.invite&&live&&e.res&&!wanted&&!(P.invite&&P.invite.h===e.res.h)){INV.e=e;acceptInvite();sys='🏠 '+who.n+' invited you over! Follow the green arrow.'}else if(out.invite)out.reply="Sorry, I'm not home right now!";
+ if(out.sleepGuest&&live){e.sleepover=1;e.follow=T+900;sys='🛏️ '+who.n+' is coming to your sleepover!'}else if(out.sleepGuest)out.reply="I'd love to, but I'm stuck at home tonight!";
+ if(out.invite&&live&&e.res&&!wanted&&!(P.invite&&P.invite.h===e.res.h&&!out.sleep)){INV.e=e;INV.sleep=!!out.sleep;acceptInvite();sys=out.sleep?'🛏️ '+who.n+' invited you for a sleepover! Follow the green arrow.':'🏠 '+who.n+' invited you over! Follow the green arrow.'}else if(out.invite)out.reply="Sorry, I'm not home right now!";
  return{reply:out.reply,sys}}
 // your contacts text you now and then
 const TXGHOST={};const TXIN={t:120+Math.random()*120};
@@ -2031,7 +2120,8 @@ function placeFurn(id,slot){const h=MYH,[ox,oz,fr]=FSLOTS[slot],x=h.x+h.f*ox,z=h
  else if(id==='arcade')arcade(x,z,y,-h.f);else if(id==='pc')computer(x,z,y,-h.f);else if(id==='fridge'){fridge(x,z,y,-h.f);FRIDGES[FRIDGES.length-1].mine=true}else if(id==='beanbag')beanbag(x,z,y);else if(id==='lamp')lamp(x,z,y);else plant(x,z,y);if(own)flush()}
 function buyFurn(id){const it=FURN.find(f=>f.id===id),sl=freeSlot(it.big);HOUSEF.push({id,slot:sl});placeFurn(id,sl);try{localStorage.setItem('ccs-house',JSON.stringify(HOUSEF))}catch(e){}
  toast('Your new '+it.n.toLowerCase()+' was delivered to your house!','#06d6a0')}
-function loadHouse(){let a=[];try{a=JSON.parse(localStorage.getItem('ccs-house')||'[]')}catch(e){}for(const o of a)if(FURN.some(f=>f.id===o.id)&&o.slot>=0&&o.slot<6&&!HOUSEF.some(q=>q.slot===o.slot)){HOUSEF.push(o);placeFurn(o.id,o.slot)}}
+function loadHouse(){let a=[];try{a=JSON.parse(localStorage.getItem('ccs-house')||'[]')}catch(e){}for(const o of a)if(FURN.some(f=>f.id===o.id)&&o.slot>=0&&o.slot<6&&!HOUSEF.some(q=>q.slot===o.slot)){HOUSEF.push(o);placeFurn(o.id,o.slot)}
+ if(!HOUSEF.some(o=>o.id==='bed')){const sl=freeSlot(1);if(sl>=0){HOUSEF.push({id:'bed',slot:sl});placeFurn('bed',sl);try{localStorage.setItem('ccs-house',JSON.stringify(HOUSEF))}catch(e){}}}}
 let houseLoaded=false;
 function updFurn(dt){if(!houseLoaded){houseLoaded=true;loadHouse()}for(const f of FFISH){if(Math.abs(f.x-cam.position.x)>40||Math.abs(f.z-cam.position.z)>40){f.m.visible=false;continue}f.m.visible=true;const t=T*f.sp+f.ph;f.m.position.set(f.x+Math.sin(t)*.62,f.y+Math.sin(t*1.7)*.08,f.z+Math.cos(t*.8)*.12);f.m.rotation.y=Math.cos(t)>0?0:Math.PI}}
 // ---------- secret tomb in the pyramid (police check it now and then, at least every 3 minutes)
@@ -2182,7 +2272,7 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ edgeTurn(dt);updDay(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
@@ -2215,9 +2305,9 @@ function common(dt){updCops(dt);updJail(dt);
  if(toSpawn>0){spT-=dt;if(spT<=0){spawnEnemy();toSpawn--;spT=.45}}
  else if(!foes.some(e=>e.fighter)&&!between){between=3;const bonus=150*wave;score+=bonus;banner('Wave cleared! +'+bonus)}
  if(between){between-=dt;if(between<=0){between=0;nextWave()}}
- updPoolPeople(dt);updBurglar(dt);updShopper(dt);updTexts(dt);for(const e of foes.slice()){if(e.act&&(e.hitByPlayer||e.fleeT>0||e.hostile||(e.res&&!e.res.inside)||(e.act.on&&T>e.act.until&&!e.shopper))){endAct(e)}
+ updPoolPeople(dt);updBurglar(dt);updShopper(dt);updTexts(dt);updMingle(dt);for(const e of foes.slice()){if(e.act&&(e.hitByPlayer||e.fleeT>0||e.hostile||(e.res&&!e.res.inside)||(e.act.on&&T>e.act.until&&!e.shopper))){endAct(e)}
   if(e.shopper&&!e.hitByPlayer&&!(e.fleeT>0)){shopperStep(e,dt);continue}if(e.shopper){e.shopper=null;if(e.act)endAct(e)}
-  if(e.act&&e.act.on){actPose(e,dt);continue}houseCheck(e,dt);if(MYH&&!e.crim&&!(e.follow>T)&&e.p.x>MYH.in.x1-.5&&e.p.x<MYH.in.x2+.5&&e.p.z>MYH.in.z1-.5&&e.p.z<MYH.in.z2+.5){e.crim=true;e.intruder=true;if(e.burg)e.burg.ph='inside';toast((e.burg?'A burglar':'Someone')+' broke into YOUR house! The police are on the way.','#e63946');sfx('siren')}
+  if(e.act&&e.act.on){actPose(e,dt);continue}if((e.talk||e.ph)&&mingleStep(e,dt))continue;houseCheck(e,dt);if(MYH&&!e.crim&&!(e.follow>T)&&!e.sleepover&&e.p.x>MYH.in.x1-.5&&e.p.x<MYH.in.x2+.5&&e.p.z>MYH.in.z1-.5&&e.p.z<MYH.in.z2+.5){e.crim=true;e.intruder=true;if(e.burg)e.burg.ph='inside';toast((e.burg?'A burglar':'Someone')+' broke into YOUR house! The police are on the way.','#e63946');sfx('siren')}
   if(e.burg&&!e.hitByPlayer){burgStep(e,dt);continue}if(e.pool){if(e.hitByPlayer||e.fleeT>0){if(WATERS[2].d(e.p.x,e.p.z)>-.6){const o=poolEdge();e.p.copy(o.edge)}e.pool=null;e.sw=0;if(e.gun)e.gun.visible=true}else{poolStep(e,dt);continue}}
   const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,d=Math.hypot(dx,dz)||1;let vx,vz;const sees=d<42&&!P.jail&&!P.hide&&e.hostile;e.fleeT=(e.fleeT||0)-dt;if(e.res)resTick(e,dt);
   if(sees){const ux=dx/d,uz=dz/d;e.yaw=Math.atan2(dx,dz);
@@ -2285,7 +2375,7 @@ let camFar=125,lastFT=performance.now();
 function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adapt(nowFT-lastFT);lastFT=nowFT;const dt=Math.min(.05,clock.getDelta());T+=dt;
  if(state==='play'||state==='phone')update(dt);else if(state==='cinema')updCinema(dt);else if(state==='games')updGames(dt);updAqua(dt);updParts(dt);if(state==='play'||state==='phone'||state==='menu'){updAnimals(dt);updRides(dt)}
  S.fog.near=state==='menu'?70:Math.min(30,camFar*.25);S.fog.far=state==='menu'?200:camFar;cam.far=state==='menu'?300:camFar+10;cam.updateProjectionMatrix();
- if(state==='menu'){const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
+ if(state==='menu'){applyLight(1);const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
  R.render(S,cam)}
 frame();
 }
