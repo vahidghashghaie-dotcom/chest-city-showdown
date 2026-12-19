@@ -159,6 +159,13 @@ Bumping into people, animals or walls with a car is an accident, so you don't be
 - **Jobs:** many neighbours have jobs at the **office** (north-west), the school, the furniture store or the food mart. They walk to work in the morning, work until 5 PM (shopkeepers stand behind the counters) and then go home.
 - Ask people "are you married?", "do you have kids?" or "where do you work?".
 
+## Sports: play for Argentina 🇦🇷
+- In the desert there's a **soccer field** and a **basketball court** (north of the pyramid) and a **rugby field** (south, past the river). Teams are always playing on them.
+- Right-click the blue booth next to a field to play a match for **Argentina** for **$10**. Win and you get **$15**; lose and you get nothing.
+- Controls: arrows/WASD to move, Space to kick (soccer), shoot (basketball) or pass (rugby). Matches last a minute; if it's a draw, the next score wins.
+- Each sport has 4 rounds: Group match, Quarter-final, Semi-final and the FINAL. Win all four in a row to win that sport's **World Cup**, and the trophy appears in your house. If you lose, you start again from the group match.
+- Your matches are on **Sports TV** (a new TV channel, live while you play), and everyone in town talks about how you did.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
