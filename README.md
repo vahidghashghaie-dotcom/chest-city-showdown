@@ -118,6 +118,7 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 
 ## Phone (press P)
 - **Phone app:** dial any number. **000** calls the police (they come to you if you're in trouble). **555-7492** is Pizza Palace: order a pizza for $8 and it's delivered to your food bag. Ask people in chat for their number ("what's your phone number?") and they're added to your **Contacts**; call them and ask them to come to you.
+- **Messages:** text anyone whose number you have (tap 💬 next to them in Contacts, or open Messages). They text back, and you can ask them to come and find you. Your contacts sometimes text you too.
 - **App Store:** download three games:
   - **Dig Deep:** dig down, find coal, iron, gold, diamonds and rubies, sell them at the top and buy better pickaxes.
   - **Sword Clash:** sword battles; win money to buy better swords (up to the Fire Sword). ▼ blocks.
@@ -125,6 +126,9 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 - **Camera:** click to take a photo of the game world; see them in **Photos** (up to 12 are kept).
 - You can keep walking with the phone out: WASD to walk, arrow keys to turn (not while playing a phone game). The world keeps going too, so watch out!
 - Your apps, contacts, game progress and photos are kept between games.
+
+## Computer
+Buy a computer at the furniture store ($50) and it's delivered to your house (there's also one to try in the store). Right-click it to play every game in one place: Dig Deep, Sword Clash and Deep Dive from the phone, plus Turbo Dash, Star Blaster and Jumpy Joe from the arcade machine and TV console. Your phone game progress is shared with the computer.
 
 ## Piano
 Right-click a piano (in the furniture store, or your own) to play it: click the keys or use A S D F G H J K L ; ' and W E T Y U O P.
