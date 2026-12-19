@@ -109,6 +109,10 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 - **Zoo:** in the north-east (take the trail north from the east side of the city). Eight enclosures: elephants, giraffes, zebras, lions, pandas, bears, rhinos and penguins (with their own pool). The zoo animals wander their enclosures safely behind the fences. There are benches to sit on.
 - **Jumping castle:** in the south-east (trail south from the east side of the city). Climb in and you bounce automatically; hold Space for a super bounce! Some kids are bouncing there too.
 
+## Your house and doors
+- **Your own house:** the suburb house closest to the city (on the inner row, just south of the middle road) is yours. It has a green YOUR HOUSE sign and mailbox, and shows as a green square on the minimap. Going in is never a crime. If anyone else goes in, they become wanted and the police come to arrest them. Now and then a masked burglar tries to sneak in! Friends who are following you are welcome guests.
+- **Doors:** every building and house has a door that swings open when you (or anyone else) walk up, and closes again after. The cinema, aquarium and pet shop have big double doors.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

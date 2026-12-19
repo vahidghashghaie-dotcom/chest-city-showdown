@@ -275,9 +275,12 @@ function merge(gs){let n=0,ni=0;for(const g of gs){if(!g.index){const c=g.attrib
  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(pos,3));r.setAttribute('normal',new THREE.BufferAttribute(nor,3));
  r.setAttribute('uv',new THREE.BufferAttribute(uv,2));r.setIndex(new THREE.BufferAttribute(idx,1));return r}
 function flush(){for(const[m,gs]of BUCK){const me=new THREE.Mesh(merge(gs),m);me.castShadow=me.receiveShadow=true;S.add(me)}BUCK=null}
-function wallZ(x,z1,z2,door,m){const a=x-TH/2,b=x+TH/2;if(!door)return slab(a,z1,b,z2,0,FH,m);const c=(z1+z2)/2;
+const DOORS=[],DOORM=new THREE.MeshToonMaterial({color:0x8b5a2b,gradientMap:grad}),KNOBM=new THREE.MeshToonMaterial({color:0xffd166,gradientMap:grad}),KNOBG=new THREE.SphereGeometry(.09,8,6);
+function addDoor(ax,hx,hz,w,h,cx,cz){const g=new THREE.Group();g.position.set(hx,0,hz);const pg=ax==='z'?new THREE.BoxGeometry(.1,h-.06,w-.04).translate(0,h/2,w/2):new THREE.BoxGeometry(w-.04,h-.06,.1).translate(w/2,h/2,0);
+ const p=new THREE.Mesh(pg,DOORM);p.castShadow=true;g.add(p);for(const sd of[-1,1]){const k=new THREE.Mesh(KNOBG,KNOBM);if(ax==='z')k.position.set(sd*.1,1.05,w-.3);else k.position.set(w-.3,1.05,sd*.1);g.add(k)}S.add(g);DOORS.push({g,ax,cx,cz,a:0,sg:1,vis:true});return g}
+function wallZ(x,z1,z2,door,m){if(door){const c=(z1+z2)/2;addDoor('z',x,c-DW/2,DW,DH,x,c)}const a=x-TH/2,b=x+TH/2;if(!door)return slab(a,z1,b,z2,0,FH,m);const c=(z1+z2)/2;
  slab(a,z1,b,c-DW/2,0,FH,m);slab(a,c+DW/2,b,z2,0,FH,m);slab(a,c-DW/2,b,c+DW/2,DH,FH,m)}
-function wallX(z,x1,x2,door,m){const a=z-TH/2,b=z+TH/2;if(!door)return slab(x1,a,x2,b,0,FH,m);const c=(x1+x2)/2;
+function wallX(z,x1,x2,door,m){if(door){const c=(x1+x2)/2;addDoor('x',c-DW/2,z,DW,DH,c,z)}const a=z-TH/2,b=z+TH/2;if(!door)return slab(x1,a,x2,b,0,FH,m);const c=(x1+x2)/2;
  slab(x1,a,c-DW/2,b,0,FH,m);slab(c+DW/2,a,x2,b,0,FH,m);slab(c-DW/2,a,c+DW/2,b,DH,FH,m)}
 function winZ(x,z1,z2,y,m,tm){const a=x-TH/2,b=x+TH/2,c=(z1+z2)/2;slab(a,z1,b,z2,y,y+1.1,tm);slab(a,z1,b,z2,y+3.1,y+FH,m);
  for(const[p,q]of[[z1,z1+1],[c-.5,c+.5],[z2-1,z2]])slab(a,p,b,q,y+1.1,y+3.1,m)}
@@ -351,6 +354,7 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(TOT,TOT),new THREE.MeshToonM
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
 
 // ---------- jungle
+let MYH=null;
 const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},ZOO={x1:84,x2:153,z1:-155,z2:-114},BCL={x1:90,x2:120,z1:116,z2:150},JC={x1:98,x2:112,z1:124,z2:138},LOTS=[CN,PLOT,AQLOT,PSLOT,ZOO,BCL],PETK={x:-63,z:-125.5,y:0,petshop:1},
  inCineA=(x,z,m=0)=>LOTS.some(a=>x>a.x1-m&&x<a.x2+m&&z>a.z1-m&&z<a.z2+m),
  RX1=112,RX2=156,RZ=x=>51+3.5*Math.sin(x*.13),inRiver=(x,z,m=0)=>x>RX1-m&&x<RX2+m&&Math.abs(z-RZ(x))<2.6+m,PL={x1:59,x2:77,z1:-139,z2:-127},
@@ -716,6 +720,7 @@ let CSCREEN=null;
  CSCREEN=new THREE.Mesh(new THREE.PlaneGeometry(15.6,8.8),new THREE.MeshBasicMaterial({color:0xf2f2f2}));CSCREEN.position.set(Xc,4.8,CN.z1+.65);S.add(CSCREEN)}
 // pet shop building
 const PSHOW=[];
+for(const[cx,cz]of[[34,-118],[-34,-120],[-68,-122]]){addDoor('x',cx-2,cz,2,4,cx-1,cz);const g2=addDoor('x',cx+2,cz,2,4,cx+1,cz);g2.children[0].geometry=new THREE.BoxGeometry(1.96,3.94,.1).translate(-1,1.97,0);g2.children.slice(1).forEach(k=>k.position.x=-1.7);DOORS[DOORS.length-1].flip=true}
 {BUCK=new Map();const m=mat('#ffadad'),Xd=-68;pb('#fff1d6',(PSH.x1+PSH.x2)/2,-.04,(PSH.z1+PSH.z2)/2,PSH.x2-PSH.x1,.06,PSH.z2-PSH.z1);
  slab(PSH.x1-.2,PSH.z1,PSH.x1+.2,PSH.z2,0,PSH.h,m);slab(PSH.x2-.2,PSH.z1,PSH.x2+.2,PSH.z2,0,PSH.h,m);slab(PSH.x1,PSH.z1-.2,PSH.x2,PSH.z1+.2,0,PSH.h,m);
  slab(PSH.x1,PSH.z2-.2,Xd-2,PSH.z2+.2,0,PSH.h,m);slab(Xd+2,PSH.z2-.2,PSH.x2,PSH.z2+.2,0,PSH.h,m);slab(Xd-2,PSH.z2-.2,Xd+2,PSH.z2+.2,4,PSH.h,m);
@@ -882,7 +887,8 @@ const glyphTex=(()=>{const c=document.createElement('canvas');c.width=256;c.heig
   for(const gz of[-1,1])pb('#3fa34d',hx+f*5.8,0,z+gz*2.6,.6,.8,2.2);pb('#e63946',hx+f*6.1,0,z+4,.3,1.2,.3);
   {const n0=TVS.length;furnish(.04,x1+.2,x2-.2,z1+.2,z2-.2,hx,z,1,f,1);for(let k=n0;k<TVS.length;k++)console5(TVS[k])}
   HOUSES.push({x:hx,z,f,in:{x1:x1+1,x2:x2-1,z1:z1+1,z2:z2-1},owner:null})}
- flush()}
+ {const mh=HOUSES.filter(h=>h.x===-121).sort((a,b)=>Math.abs(a.z-12)-Math.abs(b.z-12))[0];mh.mine=true;MYH=mh;pb('#06d6a0',mh.x+mh.f*6.6,0,mh.z-2.6,.25,1.3,.25);pb('#06d6a0',mh.x+mh.f*6.6,1.3,mh.z-2.6,.5,.4,.8)}
+ flush();sign('YOUR HOUSE','#06d6a0',MYH.x+MYH.f*4.3,3.9,MYH.z,MYH.f>0?Math.PI/2:-Math.PI/2,4.6)}
 for(let i=0;i<22;i++){const x=rnd(-WB+4,-H-4),z=rnd(-100,100);if(Math.abs(x+133)<5||LANES.some(l=>Math.abs(z-l)<4.5)||!free(V(x,z),2))continue;tree(x,z)}
 const GATES=RIDES.map(r=>({x:r.x,z:r.z,y:0,ride:r}));
 RNG=Math.random;
@@ -992,6 +998,7 @@ const MS=300,MK=MS/(2*WB),MX=x=>(x+WB)*MK,mmBase=document.createElement('canvas'
  m.fillStyle='#2b6b26';for(let i=0;i<jtrees.length;i+=2)m.fillRect(MX(jtrees[i])-1,MX(jtrees[i+1])-1,2.5,2.5);
  m.fillStyle='#3fa7d6';for(let x=RX1;x<RX2;x+=2)m.fillRect(MX(x),MX(RZ(x)-2.6),2.2*MK,5.2*MK);m.fillRect(MX(PL.x1),MX(PL.z1),(PL.x2-PL.x1)*MK,(PL.z2-PL.z1)*MK);
  m.fillStyle='#0077b6';m.fillRect(MX(AQ.x1),MX(AQ.z1),(AQ.x2-AQ.x1)*MK,(AQ.z2-AQ.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-36),MX(AQ.z2),4*MK,(-H-AQ.z2)*MK);m.fillRect(MX(66),MX(PLOT.z2),4*MK,(-H-PLOT.z2)*MK);
+ if(MYH){m.fillStyle='#06d6a0';m.fillRect(MX(MYH.x-4),MX(MYH.z-4),8*MK,8*MK)}
  m.fillStyle='#a3b18a';m.fillRect(MX(ZOO.x1),MX(ZOO.z1),(ZOO.x2-ZOO.x1)*MK,(ZOO.z2-ZOO.z1)*MK);m.fillStyle='#ff4d6d';m.fillRect(MX(JC.x1),MX(JC.z1),(JC.x2-JC.x1)*MK,(JC.z2-JC.z1)*MK);
  m.fillStyle='#e76f51';m.fillRect(MX(PSH.x1),MX(PSH.z1),(PSH.x2-PSH.x1)*MK,(PSH.z2-PSH.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-70),MX(PSH.z2),4*MK,(-H-PSH.z2)*MK);
  m.fillStyle='#7a1f2b';m.fillRect(MX(CN.x1),MX(CN.z1),(CN.x2-CN.x1)*MK,(CN.z2-CN.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(32),MX(CN.z2),4*MK*2,(-H-CN.z2)*MK);
@@ -1063,7 +1070,7 @@ function spawnEnemy(kind='fighter',homeN=null){const eg=kind==='egypt',civ=kind=
  if(kind==='fighter')v.g.add(mesh(new THREE.CylinderGeometry(.53,.53,.16,14),'#e63946',0,2.72,0,0,false));
  const allow=Math.min(5,Math.floor((wave-1)/1.5));let t=0;for(let k=0;k<allow;k++)if(Math.random()<.45)t++;t=po?3:[0,1,2,3,5,7][t];
  let home=homeN?HOMES[homeN]:null,res=null,resIn=false;
- if(homeN==='suburb'&&kind==='calm'){const h=HOUSES.find(h=>!h.owner||!foes.includes(h.owner));if(h){h.owner=v;resIn=Math.random()<.4;res={h,wp:[],inside:resIn,t:rnd(6,25),next:resIn?h.in:HOMES.suburb};if(resIn)home=h.in}}Object.assign(v,{kind,homeN,home,fighter:kind==='fighter',hostile:kind==='fighter'||bd,calm:civ,poach:po,res,p:resIn?V(res.h.x+rnd(-1.5,1.5),res.h.z+rnd(-1.5,1.5)):home?homeSpot(home,bd?30:eg?0:15):spot(civ?20:38,po?.85:civ?0:.3),hp:civ?60:55+wave*10,cool:rnd(.8,2),tier:t,wd:rnd(0,6.28),wt:0,det:0,stuck:0,side:pick([-1,1]),bar:hpBar(),fleeT:0});
+ if(homeN==='suburb'&&kind==='calm'){const h=HOUSES.find(h=>!h.mine&&(!h.owner||!foes.includes(h.owner)));if(h){h.owner=v;resIn=Math.random()<.4;res={h,wp:[],inside:resIn,t:rnd(6,25),next:resIn?h.in:HOMES.suburb};if(resIn)home=h.in}}Object.assign(v,{kind,homeN,home,fighter:kind==='fighter',hostile:kind==='fighter'||bd,calm:civ,poach:po,res,p:resIn?V(res.h.x+rnd(-1.5,1.5),res.h.z+rnd(-1.5,1.5)):home?homeSpot(home,bd?30:eg?0:15):spot(civ?20:38,po?.85:civ?0:.3),hp:civ?60:55+wave*10,cool:rnd(.8,2),tier:t,wd:rnd(0,6.28),wt:0,det:0,stuck:0,side:pick([-1,1]),bar:hpBar(),fleeT:0});
  v.max=v.hp;if(!civ)setGun(v,t);v.bar.f.material.color.set(kind==='fighter'||bd?'#ff4d6d':'#8bea8e');v.g.position.copy(v.p);S.add(v.g);foes.push(v)}
 const POP=[['calm','city',6],['calm','suburb',9],['calm','park',4],['egypt','tomb',4],['poacher',null,3],['bandit','desert',3],['bandit','jungleN',2]];
 function resTick(e,dt){const r=e.res;if(e.hostile||e.fleeT>0){if(INV.e===e)INV.e=null;return}
@@ -1174,7 +1181,7 @@ function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.inner
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:(P.hide||P.swim||P.dive)?0:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
  ammo:P.ammo.map(a=>a===Infinity?-1:a),cur:P.cur,coins:P.coins|0,bag:P.bag||[],pet:PET?PET.kind:null,x:safeP().x,z:safeP().z,yaw:P.yaw}));if(note)toast('Progress saved','#fff')}catch(e){if(note)toast('Saving is blocked in this browser','#fff')}}
-function clearAll(){POOLV.t=8+Math.random()*10;if(CHAT)closeChat();$('chatBox').style.display='none';INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
+function clearAll(){BURG.t=60+Math.random()*60;for(const o of DOORS){o.a=0;o.g.rotation.y=0}POOLV.t=8+Math.random()*10;if(CHAT)closeChat();$('chatBox').style.display='none';INV.e=null;INV.t=25+Math.random()*30;INVM.visible=false;INVB.visible=false;for(const o of LAMPS){o.on=true;if(o.ov)o.ov.visible=false}for(const o of STEALS){o.next=0;o.bills.visible=true}if(PET){S.remove(PET.m.g);PET=null}$('shopMenu').style.display='none';for(const a of ANIM.filter(a=>a.trip)){S.remove(a.g);if(a.bar)S.remove(a.bar.g);ANIM.splice(ANIM.indexOf(a),1)}TRIP.t=25+Math.random()*30;if(TOMB.c){S.remove(TOMB.c.g);S.remove(TOMB.c.bar.g);TOMB.c=null}TOMB.next=20+Math.random()*160;RIP.visible=false;$('gameBox').style.display='none';GAME=null;if(cine){cine=null;$('cineBar').style.display='none';CSCREEN.material.map=null;CSCREEN.material.color.set(0xf2f2f2);CSCREEN.material.needsUpdate=true}$('cineMenu').style.display='none';copLethal=false;for(const e of PRIS)S.remove(e.g);PRIS.length=0;if(P)P.jail=0;for(const c of COPS){S.remove(c.g);S.remove(c.bar.g)}COPS.length=0;wanted=0;wantT=0;if(P&&P.ride){P.ride.stop&&P.ride.stop();P.ride=null}$('book').style.display='none';book=null;tvScreen.visible=false;if(P&&P.drive){P.drive.spd=0;P.drive=null}if(eng){try{eng.o.stop()}catch(e){}eng=null}for(const a of[foes,shots,parts,chests,kits]){for(const o of a){S.remove(o.g||o.m);if(o.bar)S.remove(o.bar.g)}a.length=0}later.length=0}
 function lockReq(){if(touch||noLock)return;try{const r=host.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').style.display='block'}
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
@@ -1291,6 +1298,7 @@ function interact(){if(state!=='play'||!P||P.drive||P.jail)return;if(P.ride)retu
  if(o.dive)return startDive();
  if(o.lamp)return toggleLamp(o);
  if(o.shop!==undefined)return openShop('food',o.shop);if(o.petshop)return openShop('pet');if(o.petme)return petPet();
+ if(o.steal&&o.mine){toast('This is your own money jar. No need to steal from yourself!','#06d6a0');return}
  if(o.steal){if(T<o.next){toast('The money jar is empty. Come back later.','#fff');return}o.next=T+240;o.bills.visible=false;later.push({t:240,f:()=>o.bills.visible=true});
   const m=10+(Math.random()*16|0);P.coins=(P.coins|0)+m;let msg='You stole $'+m;if(Math.random()<.4){const it=pick(ITEMS);if(addItem(it.n))msg+=' and a '+it.n.toLowerCase()}
   sfx('chest');crime(1,'Thief! You stole from a house!');toast(msg+'!','#2a9d3f');return}
@@ -1377,7 +1385,8 @@ function copDest(c){const lx=LANES.reduce((a,b)=>Math.abs(b-c.p.x)<Math.abs(a-c.
 function updCops(dt){updTomb(dt);crimeCool-=dt;for(const c of COPS)c.rh=(c.rh||0)-dt;if(wanted){wantT-=dt;if(wantT<=0){wanted=0;copLethal=false;toast('POLICE: OK, you can go. Be kind to animals!','#4cc9f0')}}
  for(const c of COPS){const dx=P.p.x-c.p.x,dz=P.p.z-c.p.z,d=Math.hypot(dx,dz)||1;let vx=0,vz=0,sp=3;
   let crimE=null,cd=90;for(const e of foes)if(e.crim){const q=flat(e.p,c.p);if(q<cd){cd=q;crimE=e}}const chaseP=wanted&&d<110&&!P.ride&&!P.jail&&!P.hide;
-  if(crimE&&(!chaseP||cd<d)){c.yaw=Math.atan2(crimE.p.x-c.p.x,crimE.p.z-c.p.z);vx=Math.sin(c.yaw);vz=Math.cos(c.yaw);sp=6.4;if(cd<1.9){jailFoe(crimE);continue}}
+  if(crimE&&(!chaseP||cd<d)){c.yaw=Math.atan2(crimE.p.x-c.p.x,crimE.p.z-c.p.z);vx=Math.sin(c.yaw);vz=Math.cos(c.yaw);sp=6.4;if(cd<1.9){jailFoe(crimE);if(crimE.intruder)toast('POLICE: We caught the intruder in your house!','#4cc9f0');continue}
+   const hh=MYH;if(hh&&Math.abs(crimE.p.x-hh.x)<4.2&&Math.abs(crimE.p.z-hh.z)<4.2&&!(Math.abs(c.p.x-hh.x)<4&&Math.abs(c.p.z-hh.z)<4)){const front=Math.sign(c.p.x-hh.x)===hh.f&&Math.abs(c.p.z-hh.z)<1.1,tx=hh.x+hh.f*(front?2:6.2),ex=tx-c.p.x,ez=hh.z-c.p.z,el=Math.hypot(ex,ez)||1;vx=ex/el;vz=ez/el;c.yaw=Math.atan2(vx,vz)}}
   else if(chaseP){if(!copLethal&&d<1.9&&P.p.y<1.5&&!P.drive){arrestPlayer();continue}c.yaw=Math.atan2(dx,dz);if(d>(copLethal?10:1.4)){vx=dx/d;vz=dz/d;sp=6.2}
    const hh=P.inHouse;if(hh&&!copLethal&&!(Math.abs(c.p.x-hh.x)<4&&Math.abs(c.p.z-hh.z)<4)){const front=Math.sign(c.p.x-hh.x)===hh.f&&Math.abs(c.p.z-hh.z)<1.1,tx=hh.x+hh.f*(front?2:6.2),ex=tx-c.p.x,ez=hh.z-c.p.z,el=Math.hypot(ex,ez)||1;vx=ex/el;vz=ez/el;c.yaw=Math.atan2(vx,vz);sp=6.2;c.det=0}
    c.cool-=dt;if(c.cool<=0){c.cool=1.4-wanted*.25+rnd(0,.4);if(d<30&&los(c.p,1.6,P.p,P.p.y+1.4)){const o=V(c.p.x+Math.sin(c.yaw)*.9,c.p.z+Math.cos(c.yaw)*.9);o.y=1.6;
@@ -1576,6 +1585,14 @@ $('chForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('chIn')
 $('chClose').onclick=closeChat;
 addEventListener('keydown',ev=>{if(state==='chat'){if(ev.code==='Escape')closeChat();ev.stopPropagation();return}
  if(state==='play'&&ev.code==='KeyT'&&!P.drive&&!P.ride&&!P.sit&&!P.watch&&!P.swim&&!P.hide){const e=talkTarget();if(e){ev.preventDefault();openChat(e)}}},true);
+// ---------- doors swing open when anyone walks up
+let doorT=0;
+function updDoors(dt){doorT-=dt;if(doorT<=0){doorT=.3;for(const o of DOORS){o.vis=Math.hypot(o.cx-cam.position.x,o.cz-cam.position.z)<55;o.g.visible=o.vis}}
+ for(const o of DOORS){if(!o.vis)continue;let who=null;if(Math.hypot(P.p.x-o.cx,P.p.z-o.cz)<3.2&&P.p.y<3)who=P.p;
+  else for(const e of foes){if(Math.abs(e.p.x-o.cx)<2.8&&Math.abs(e.p.z-o.cz)<2.8){who=e.p;break}}
+  if(!who)for(const c of COPS){if(Math.abs(c.p.x-o.cx)<2.8&&Math.abs(c.p.z-o.cz)<2.8){who=c.p;break}}
+  if(who&&o.a<.05){o.sg=o.ax==='z'?(who.x>o.cx?-1:1):(who.z>o.cz?1:-1);if(o.flip)o.sg*=-1}
+  const tg=who?1:0;if(Math.abs(tg-o.a)>.002){o.a+=(tg-o.a)*Math.min(1,dt*5);o.g.rotation.y=o.sg*o.a*1.45}}}
 // ---------- lamps: right-click to switch on/off; lamps that are on glow when you're near
 const LGEO=new THREE.BoxGeometry(.53,.38,.53),LOFF=mat('#5c5f73'),GLOWM=new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.28,depthWrite:false}),
  POOLM=new THREE.MeshBasicMaterial({color:0xffe8a3,transparent:true,opacity:.22,depthWrite:false}),GLOWS=[];
@@ -1615,6 +1632,21 @@ function poolStep(e,dt){const tr=e.pool,W=WATERS[2];tr.t+=dt;let tgt=null,sp=3.4
  const inW=W.d(e.p.x,e.p.z)>.1;e.sw=(e.sw||0)+((inW?1.7:0)-(e.sw||0))*Math.min(1,dt*4);e.walk+=dt*(inW?5:9);const s2=Math.sin(e.walk)*(inW?.4:.7);e.lL.rotation.x=s2;e.lR.rotation.x=-s2;
  if(e.gun)e.gun.visible=!inW;e.g.visible=flat(e.p,cam.position)<105;e.g.position.set(e.p.x,-e.sw+(inW?Math.sin(T*3+e.walk)*.05:0),e.p.z);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
  e.bar.g.visible=e.g.visible&&e.hp<e.max;e.bar.g.position.set(e.p.x,3.5-e.sw,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
+// ---------- your house: burglars sometimes try to sneak in (police come for anyone who goes in)
+const BURG={t:60+Math.random()*60};
+function updMyHouse(dt){for(const o of STEALS)if(!o.chk){o.chk=1;if(MYH&&Math.abs(o.x-MYH.x)<4.5&&Math.abs(o.z-MYH.z)<4.5){o.mine=true;o.bills.visible=true}}}
+function updBurglar(dt){if(!MYH||state!=='play'||flat(P.p,V(MYH.x,MYH.z))>90||foes.some(e=>e.burg))return;if((BURG.t-=dt)>0)return;BURG.t=90+Math.random()*90;
+ spawnEnemy('calm',null);const e=foes[foes.length-1],sd=Math.random()<.5?-1:1,fx=MYH.x+MYH.f*7;e.home=null;e.p.set(fx,0,MYH.z+sd*28);e.g.position.copy(e.p);
+ e.g.add(mesh(new THREE.BoxGeometry(1.05,.22,1.05),'#111',0,2.62,0,0,false),mesh(new THREE.SphereGeometry(.45,8,6),'#c9a66b',0,1.6,-.6,1.04,false));
+ e.burg={ph:'go',wp:[V(fx,MYH.z+sd*3),V(MYH.x+MYH.f*2.2,MYH.z),V(MYH.x+rnd(-1.4,1.4),MYH.z+rnd(-1.4,1.4))],t:0};if(flat(P.p,V(MYH.x,MYH.z))<40)toast('Someone suspicious is sneaking towards your house...','#ffd166')}
+function burgStep(e,dt){const b=e.burg;b.t+=dt;if(b.ph==='inside'&&b.t>2&&!b.out){b.out=1;b.wp=[V(MYH.x+rnd(-1.4,1.4),MYH.z+rnd(-1.4,1.4)),V(MYH.x+MYH.f*2.2,MYH.z),V(MYH.x+MYH.f*7,MYH.z),V(MYH.x+MYH.f*8,MYH.z+(Math.random()<.5?-40:40))];b.t=-6}
+ if(b.ph==='inside'&&b.t<0&&b.wp.length===4){/* rummaging */}
+ const t=b.wp[0];let sp=b.ph==='inside'&&b.out?5.4:2.6;
+ if(t&&!(b.ph==='inside'&&b.t<0&&b.wp.length===4&&flat(e.p,t)<.4)){const dx=t.x-e.p.x,dz=t.z-e.p.z,d=Math.hypot(dx,dz);if(d<.35){b.wp.shift();if(!b.wp.length&&b.out){e.burg=null;e.fleeT=8;return}}else{e.yaw=Math.atan2(dx,dz);const m=Math.min(d,sp*dt);e.p.x+=dx/d*m;e.p.z+=dz/d*m;solve(e.p,.5,0)}
+  e.walk+=dt*10;const s2=Math.sin(e.walk)*.7;e.lL.rotation.x=s2;e.lR.rotation.x=-s2}else{e.lL.rotation.x=e.lR.rotation.x=0;e.yaw+=dt*1.5}
+ if(!t&&!b.out)b.wp=[V(MYH.x+rnd(-1.4,1.4),MYH.z+rnd(-1.4,1.4))];
+ e.g.visible=flat(e.p,cam.position)<105;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
+ e.bar.g.visible=e.g.visible&&e.hp<e.max;e.bar.g.position.set(e.p.x,3.5,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
 // ---------- secret tomb in the pyramid (police check it now and then, at least every 3 minutes)
 const TOMB={next:20+Math.random()*160,c:null};
 function startHide(){if(state!=='play')return;P.hide=1;P.pitch=0;P.yaw=Math.PI;firing=false;VM.visible=false;$('ret').style.display='none';sfx('swoosh');
@@ -1759,14 +1791,15 @@ function drive(dt){const c=P.drive;let th=(keys.KeyW||keys.ArrowUp?1:0)-(keys.Ke
 function update(dt){
  if(P.watch&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||(SL.id!==null&&Math.hypot(SL.x,SL.y)>.4)))stopAct();
  {const hin=P.drive||P.jail?null:HOUSES.find(h=>Math.abs(P.p.x-h.x)<3.8&&Math.abs(P.p.z-h.z)<3.8);
-  if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
+  if(hin&&P.inHouse!==hin&&hin===MYH){P.inHouse=hin;toast(pick(['Welcome home!','Home sweet home!']),'#06d6a0')}
+   else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- updPet(dt);updGlows(dt);updInvite(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ updPet(dt);updGlows(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
-  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.lamp?(it.on?'Right-click to turn the lamp off':'Right-click to turn the lamp on'):it.dive?'Right-click to go on the diving board':it.steal?(T<it.next?'The money jar is empty':'Right-click to steal the money jar (crime!)'):it.shop!==undefined?'Right-click to buy food':it.petshop?'Right-click to buy a pet':it.petme?'Right-click to pet your '+PET.name.toLowerCase():it.trap?'Right-click to open the secret trapdoor':it.game?'Right-click to play the games console':it.cine?'Right-click to buy a movie ticket':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):iv&&!touch?'Right-click to accept the invitation · T to talk':sl&&!touch?(P.bag&&P.bag.length?'Right-click to sell stuff · T to talk':'Right-click (or T) to talk'):tk&&!touch?'Right-click (or T) to talk':wa&&!touch?'Right-click to swim':nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
+  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.lamp?(it.on?'Right-click to turn the lamp off':'Right-click to turn the lamp on'):it.dive?'Right-click to go on the diving board':it.steal&&it.mine?'Your own money jar':it.steal?(T<it.next?'The money jar is empty':'Right-click to steal the money jar (crime!)'):it.shop!==undefined?'Right-click to buy food':it.petshop?'Right-click to buy a pet':it.petme?'Right-click to pet your '+PET.name.toLowerCase():it.trap?'Right-click to open the secret trapdoor':it.game?'Right-click to play the games console':it.cine?'Right-click to buy a movie ticket':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):iv&&!touch?'Right-click to accept the invitation · T to talk':sl&&!touch?(P.bag&&P.bag.length?'Right-click to sell stuff · T to talk':'Right-click (or T) to talk'):tk&&!touch?'Right-click (or T) to talk':wa&&!touch?'Right-click to swim':nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
  ch.style.display=msg?'block':'none';ch.textContent=msg;db.classList.toggle('on',!!nc);db.textContent=P.drive?'EXIT':'DRIVE';
  ab.classList.toggle('on',!!(busy||it||wa||sl||iv||tk));ab.textContent=tk&&!it&&!iv&&!(sl&&P.bag&&P.bag.length)?'TALK':iv&&!it?'ACCEPT':it&&it.lamp?(it.on?'LIGHT OFF':'LIGHT ON'):sl?'SELL':it&&it.dive?'DIVE':it&&it.steal?'STEAL':it&&it.shop!==undefined?'BUY FOOD':it&&it.petshop?'PETS':it&&it.petme?'PET':P.hide||P.swim?'OUT':wa?'SWIM':it&&it.trap?'HIDE':P.ride?'GET OFF':it&&it.game?'PLAY':it&&it.cine?'MOVIES':it&&it.ride?'RIDE':P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':it&&it.shelf?'READ':'SIT';
  common(dt)}
@@ -1795,7 +1828,8 @@ function common(dt){updCops(dt);updJail(dt);
  if(toSpawn>0){spT-=dt;if(spT<=0){spawnEnemy();toSpawn--;spT=.45}}
  else if(!foes.some(e=>e.fighter)&&!between){between=3;const bonus=150*wave;score+=bonus;banner('Wave cleared! +'+bonus)}
  if(between){between-=dt;if(between<=0){between=0;nextWave()}}
- updPoolPeople(dt);for(const e of foes.slice()){if(e.pool){if(e.hitByPlayer||e.fleeT>0){if(WATERS[2].d(e.p.x,e.p.z)>-.6){const o=poolEdge();e.p.copy(o.edge)}e.pool=null;e.sw=0;if(e.gun)e.gun.visible=true}else{poolStep(e,dt);continue}}
+ updPoolPeople(dt);updBurglar(dt);for(const e of foes.slice()){if(MYH&&!e.crim&&!(e.follow>T)&&e.p.x>MYH.in.x1-.5&&e.p.x<MYH.in.x2+.5&&e.p.z>MYH.in.z1-.5&&e.p.z<MYH.in.z2+.5){e.crim=true;e.intruder=true;if(e.burg)e.burg.ph='inside';toast((e.burg?'A burglar':'Someone')+' broke into YOUR house! The police are on the way.','#e63946');sfx('siren')}
+  if(e.burg&&!e.hitByPlayer){burgStep(e,dt);continue}if(e.pool){if(e.hitByPlayer||e.fleeT>0){if(WATERS[2].d(e.p.x,e.p.z)>-.6){const o=poolEdge();e.p.copy(o.edge)}e.pool=null;e.sw=0;if(e.gun)e.gun.visible=true}else{poolStep(e,dt);continue}}
   const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,d=Math.hypot(dx,dz)||1;let vx,vz;const sees=d<42&&!P.jail&&!P.hide&&e.hostile;e.fleeT=(e.fleeT||0)-dt;if(e.res)resTick(e,dt);
   if(sees){const ux=dx/d,uz=dz/d;e.yaw=Math.atan2(dx,dz);
    if(d>15){vx=ux;vz=uz}else if(d<7){vx=-ux;vz=-uz}else{vx=-uz*e.side;vz=ux*e.side}
