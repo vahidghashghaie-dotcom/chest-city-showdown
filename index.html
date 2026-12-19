@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
     <div class="row"><span id="fo">Enemies 0</span><span id="kl">KOs 0</span></div>
     <div class="row"><span id="cn" style="color:#2a9d3f">$25</span><span id="bg">Bag 0</span></div>
     <div class="row"><span id="ptn"></span><span></span></div>
-    <div class="svr"><button id="save" class="sv">Save game</button><button id="pauseB" class="sv alt2">Pause</button></div><button id="hudRestart" class="sv alt2">Restart game</button></div>
+    <div class="svr"><button id="save" class="sv">Save game</button><button id="pauseB" class="sv alt2">Pause</button></div><button id="hudRestart" class="sv alt2">Restart game</button><button id="homeB" class="sv" style="width:100%;margin-top:6px;background:#06d6a0;color:#1b1b2f">Go home (H)</button></div>
   <div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
@@ -112,7 +112,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 <style>#menu .panel{max-height:94vh;overflow-y:auto}</style>
 <div id="menu" class="over"><div class="panel card">
   <h1 class="disp">City Gun Battle</h1>
-  <p>Battle the fighters in red headbands, open chests for weapons, money and loot, and explore: the city, the theme park (south), the cinema, pool, aquarium, pet shop and zoo (north), a jumping castle (south-east), the desert pyramid and river (east) and the suburbs (west). Buy food and pets with money, sell stuff to townspeople, and look out for rhinos in the jungle. Police keep the peace: shoot first, hurt animals, break into houses or steal, and you go to jail.</p>
+  <p>Battle the fighters in red headbands, open chests for weapons, money and loot, and explore: the city, the theme park (south), the cinema, pool, aquarium, pet shop and zoo (north), a jumping castle (south-east), a furniture store (south-west), the desert pyramid and river (east) and the suburbs (west). Your own house is in the suburbs: look for the green H on the map, or press H to go home. Buy food, pets and furniture with money, sell stuff to townspeople, and look out for rhinos in the jungle. Police keep the peace: shoot first, hurt animals, break into houses or steal, and you go to jail.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) to sit on chairs, sofas and beds, watch TV or read books · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
@@ -168,6 +168,7 @@ body.touch .gpad{display:flex}
 #chLog .sys{align-self:center;font-size:13px;color:#2a9d3f;text-align:center}#chLog .typing{opacity:.6;font-style:italic}
 #chForm{display:flex;gap:8px;margin-top:8px}#chIn{flex:1;font:inherit;font-weight:700;font-size:15px;padding:9px 12px;border:3px solid #1b1b2f;border-radius:12px;min-width:0}
 </style>
+<style>#shopMenu .card{max-height:92vh;overflow-y:auto}@media(min-width:640px){#shopList{grid-template-columns:1fr 1fr}}</style>
 <div id="shopMenu" class="over" style="display:none"><div class="bk card" role="dialog" aria-label="Shop">
   <h2 class="disp" id="shopH">SHOP</h2><p id="shopC" style="text-align:center;font-weight:900;margin:-4px 0 10px"></p><div id="shopList" style="display:grid;gap:8px;margin-bottom:12px"></div><button id="shopClose" class="bkb">Done</button></div></div>
 <div id="cineMenu" class="over" style="display:none"><div class="bk card" role="dialog" aria-label="Movies">
@@ -320,7 +321,18 @@ function console5(o){{const j=new THREE.Group(),jx=o.x+o.sd*.15,jz=o.z+.55;j.add
  fb('#ffffff',x+o.sd*.26,y+.35,z+.18,.02,.08,.08);addBox(x-.28,z-.33,x+.28,z+.33,.75);
  fb('#1b1b2f',o.x+o.sd*.18,y+.55,o.z-.5,.2,.07,.34);fb(bmat('#ff4d6d'),o.x+o.sd*.18,y+.62,o.z-.59,.06,.02,.06);fb(bmat('#06d6a0'),o.x+o.sd*.18,y+.62,o.z-.41,.06,.02,.06);CONSOLES.push({x,z,y,sd:o.sd,game:1})}
 function tvset(x,z,y,sd){TVS.push({x,z,y,sd,tv:1});fb(WOOD,x,y,z,.55,.55,1.8);fb('#1b1b2f',x,y+.6,z,.1,.95,1.6);fb(bmat('#4cc9f0'),x+sd*.06,y+.65,z,.02,.85,1.5);addBox(x-.3,z-.9,x+.3,z+.9,y+1.6,y)}
-const LAMPS=[];function lamp(x,z,y){fb('#3d4466',x,y,z,.35,.06,.35);fb('#3d4466',x,y,z,.07,1.5,.07);fb(bmat('#ffe8a3'),x,y+1.5,z,.5,.35,.5);LAMPS.push({x,z,y,lamp:1,on:true,ov:null})}
+const LAMPS=[];const FFISH=[];
+function arcade(x,z,y,sd){fb('#3a0ca3',x,y,z,.9,1.9,.8);fb(bmat('#4cc9f0'),x+sd*.42,y+1.05,z,.02,.55,.6);fb('#1b1b2f',x+sd*.5,y+.85,z,.3,.1,.72);fb(bmat('#ff4d6d'),x+sd*.55,y+.95,z-.15,.08,.05,.08);fb(bmat('#06d6a0'),x+sd*.55,y+.95,z+.15,.08,.05,.08);
+ fb(bmat('#ff70a6'),x+sd*.42,y+1.62,z,.04,.2,.72);addBox(x-.45,z-.4,x+.45,z+.4,1.9);CONSOLES.push({x:x+sd*.6,z,y,sd,game:1})}
+function fridge(x,z,y,sd){fb('#e9ecef',x,y,z,.8,1.9,.8);fb('#adb5bd',x+sd*.41,y+.7,z+.25,.04,.45,.05);fb('#adb5bd',x+sd*.41,y+1.35,z+.25,.04,.35,.05);fb('#ced4da',x+sd*.41,y+1.2,z,.02,.03,.76);addBox(x-.4,z-.4,x+.4,z+.4,1.9)}
+function beanbag(x,z,y){BK(mat(pick(['#ff4d6d','#4cc9f0','#ffd23f','#9b5de5'])),new THREE.SphereGeometry(.62,12,8).scale(1,.62,1).translate(x,y+.38,z));SEATS.push({x,z,top:y+.55,fy:y,yaw:0});addBox(x-.5,z-.5,x+.5,z+.5,.6)}
+function piano(x,z,y,f){fb('#1b1b2f',x,y+.55,z,1.8,.75,.7);fb('#1b1b2f',x,y+.55,z-f*.25,1.8,1.35,.2);for(const a of[-.8,.8])fb('#1b1b2f',x+a,y,z,.12,.55,.12);fb('#ffffff',x,y+1.3,z+f*.25,1.6,.05,.22);
+ for(let i=0;i<10;i++)if(i%7!==2&&i%7!==6)fb('#111',x-.72+i*.16,y+1.34,z+f*.2,.07,.04,.13);fb('#3d2314',x,y,z+f*.95,1,.5,.42);SEATS.push({x,z:z+f*.95,top:y+.55,fy:y,yaw:f>0?Math.PI:0});addBox(x-.9,z-.35,x+.9,z+.35,1.6);addBox(x-.5,z+f*.95-.21,x+.5,z+f*.95+.21,.5)}
+const TANKG=new THREE.MeshBasicMaterial({color:0x48cae4,transparent:true,opacity:.35,depthWrite:false});
+function fishtank(x,z,y){fb('#5c4033',x,y,z,1.7,.8,.65);fb('#f2d49b',x,y+.8,z,1.55,.08,.5);BK(TANKG,new THREE.BoxGeometry(1.6,.95,.55).translate(x,y+1.28,z));fb('#1b1b2f',x,y+1.75,z,1.64,.06,.6);
+ for(const a of[-.5,.1,.55])BK(mat(pick(['#06d6a0','#ff70a6','#9b5de5'])),new THREE.ConeGeometry(.08,.35,5).translate(x+a,y+1.02,z));addBox(x-.85,z-.33,x+.85,z+.33,1.8);
+ for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6).scale(1.6,1,.8),mat(pick(['#ff9f1c','#ffd23f','#4cc9f0','#ff4d6d'])));S.add(m);FFISH.push({m,x,z,y:y+1.1+i*.12,ph:Math.random()*7,sp:.6+Math.random()*.6})}}
+function lamp(x,z,y){fb('#3d4466',x,y,z,.35,.06,.35);fb('#3d4466',x,y,z,.07,1.5,.07);fb(bmat('#ffe8a3'),x,y+1.5,z,.5,.35,.5);LAMPS.push({x,z,y,lamp:1,on:true,ov:null})}
 function plant(x,z,y){fb('#c2703d',x,y,z,.5,.5,.5);BK(mat('#4caf50'),new THREE.SphereGeometry(.5,8,6).translate(x,y+.95,z))}
 function furnish(y,X1,X2,Z1,Z2,cx,cz,sz,dx,tvAll){const zD=sz>0?Z1+1.15:Z2-1.15,f=sz>0?1:-1,xo=dx<0?X2-.32:X1+.32,sd=dx<0?-1:1,L=X1+1.25,R=X2-1.25,k=RNG()*3|0;
  if(k===0){sofa(L,zD,y,f);plant(R,zD,y);tvset(xo,cz,y,sd)}else if(k===1){table(L+.1,zD,y);lamp(R,zD,y);(tvAll?tvset:shelf)(xo,cz,y,sd)}else{bed(L+.15,zD,y,f);lamp(R,zD,y);(tvAll?tvset:shelf)(xo,cz,y,sd)}
@@ -355,7 +367,7 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
 
 // ---------- jungle
 let MYH=null;
-const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},ZOO={x1:84,x2:153,z1:-155,z2:-114},BCL={x1:90,x2:120,z1:116,z2:150},JC={x1:98,x2:112,z1:124,z2:138},LOTS=[CN,PLOT,AQLOT,PSLOT,ZOO,BCL],PETK={x:-63,z:-125.5,y:0,petshop:1},
+const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},ZOO={x1:84,x2:153,z1:-155,z2:-114},BCL={x1:90,x2:120,z1:116,z2:150},JC={x1:98,x2:112,z1:124,z2:138},FST={x1:-116,x2:-88,z1:120,z2:144,h:6},FSLOT={x1:-120,x2:-84,z1:116,z2:148},FURNK={x:-95,z:124.5,y:0,furnshop:1},LOTS=[CN,PLOT,AQLOT,PSLOT,ZOO,BCL,FSLOT],PETK={x:-63,z:-125.5,y:0,petshop:1},
  inCineA=(x,z,m=0)=>LOTS.some(a=>x>a.x1-m&&x<a.x2+m&&z>a.z1-m&&z<a.z2+m),
  RX1=112,RX2=156,RZ=x=>51+3.5*Math.sin(x*.13),inRiver=(x,z,m=0)=>x>RX1-m&&x<RX2+m&&Math.abs(z-RZ(x))<2.6+m,PL={x1:59,x2:77,z1:-139,z2:-127},
  TRAP={x:134,z:-3.6,y:0,trap:1},DIVEB={x:59-1.6,z:-133,y:0,dive:1},CRY={x:136,y:-12,z:0},CINEK={x:27.5,z:-120.6,y:0,cine:1};
@@ -752,6 +764,16 @@ const PENS=[{k:'elephant',x1:86,x2:98,z1:-153,z2:-138,g:'#a3b18a',n:'ELEPHANTS'}
  for(const[a,b]of[[cX-2.4,JC.z1-.3],[cX+2.4,JC.z1-.3]]){BK(mat('#9b5de5'),new THREE.CylinderGeometry(.5,.5,3.2,10).translate(a,1.6,b));BK(mat('#06d6a0'),new THREE.SphereGeometry(.6,10,8).translate(a,3.5,b))}
  flush();sign('ZOO','#2a9d8f',102,5.5,-114.15,0,5);for(const p of PENS){const nz=p.z1>-134?p.z1+.15:p.z2-.15;sign(p.n,'#6b4226',(p.x1+p.x2)/2,2.3,nz+(p.z1>-134?-.1:.1),p.z1>-134?Math.PI:0,3.4)}
  sign('JUMPING CASTLE','#ff4d6d',cX,4,JC.z1-.35,Math.PI,7)}
+// furniture store
+{BUCK=new Map();const m=mat('#ffe8d6'),Xd=-102;pb('#d4a373',(FST.x1+FST.x2)/2,-.04,(FST.z1+FST.z2)/2,FST.x2-FST.x1,.06,FST.z2-FST.z1);
+ slab(FST.x1-.2,FST.z1,FST.x1+.2,FST.z2,0,FST.h,m);slab(FST.x2-.2,FST.z1,FST.x2+.2,FST.z2,0,FST.h,m);slab(FST.x1,FST.z2-.2,FST.x2,FST.z2+.2,0,FST.h,m);
+ slab(FST.x1,FST.z1-.2,Xd-2,FST.z1+.2,0,FST.h,m);slab(Xd+2,FST.z1-.2,FST.x2,FST.z1+.2,0,FST.h,m);slab(Xd-2,FST.z1-.2,Xd+2,FST.z1+.2,4,FST.h,m);
+ slab(FST.x1-.6,FST.z1-.6,FST.x2+.6,FST.z2+.6,FST.h,FST.h+.4,mat('#bc6c25'),false);for(const wx of[-112,-107,-97,-92])pb('#a9dcff',wx,1.5,FST.z1-.25,2.4,1.6,.06);
+ pb('#8b5a2b',FURNK.x,0,FURNK.z,3,1.1,1);pb('#ffd166',FURNK.x,1.1,FURNK.z,3,.1,1);addBox(FURNK.x-1.5,FURNK.z-.5,FURNK.x+1.5,FURNK.z+.5,1.2);pb('#3d405b',FURNK.x+.9,1.2,FURNK.z,.5,.35,.4);
+ for(let i=0;i<4;i++)pb('#e9c46a',-111+i*6,.0,131,4.6,.08,3.2);for(let i=0;i<5;i++)pb('#e9c46a',-112+i*5,.0,140.5,3.6,.08,3);
+ sofa(-111,131.4,.08,1);bed(-105,131.2,.08,1);table(-99,131,.08);piano(-93,130.8,.08,1);fishtank(-112,140.6,.08);arcade(-107,140.8,.08,-1);fridge(-102,140.8,.08,-1);beanbag(-97,140.4,.08);lamp(-92.4,140.4,.08);plant(-91,141.6,.08);
+ flush();sign('FURNITURE','#bc6c25',Xd,5,FST.z1-.3,Math.PI,6.4)}
+addDoor('x',-104,120,2,4,-103,120);{const g2=addDoor('x',-100,120,2,4,-101,120);g2.children[0].geometry=new THREE.BoxGeometry(1.96,3.94,.1).translate(-1,1.97,0);g2.children.slice(1).forEach(k=>k.position.x=-1.7);DOORS[DOORS.length-1].flip=true}
 const AQF=[],AQG=new THREE.Group(),AQC=V((AQ.x1+AQ.x2)/2,(AQ.z1+AQ.z2)/2);S.add(AQG);
 {BUCK=new Map();
  // swimming pool
@@ -885,7 +907,7 @@ const glyphTex=(()=>{const c=document.createElement('canvas');c.width=256;c.heig
   BK(mat(pick(ROOFS)),new THREE.ConeGeometry(6.6,3,4).rotateY(Math.PI/4).translate(hx,FH+1.75,z));pb('#8d99ae',hx-f*1.4,FH+.6,z+2,.8,2.2,.8);
   for(const wz of[-2.7,2.7])pb('#a9dcff',hx+f*4.22,1.6,z+wz,.06,1.1,1.2);pb('#5c4033',hx+f*4.25,DH,z,.1,.25,3);
   for(const gz of[-1,1])pb('#3fa34d',hx+f*5.8,0,z+gz*2.6,.6,.8,2.2);pb('#e63946',hx+f*6.1,0,z+4,.3,1.2,.3);
-  {const n0=TVS.length;furnish(.04,x1+.2,x2-.2,z1+.2,z2-.2,hx,z,1,f,1);for(let k=n0;k<TVS.length;k++)console5(TVS[k])}
+  {const n0=TVS.length;if(hx===-121&&z===18){tvset(f<0?x2-.52:x1+.52,z,.04,f<0?-1:1);fb('#e9c46a',hx,.04,z,2.6,.02,1.9)}else furnish(.04,x1+.2,x2-.2,z1+.2,z2-.2,hx,z,1,f,1);for(let k=n0;k<TVS.length;k++)console5(TVS[k])}
   HOUSES.push({x:hx,z,f,in:{x1:x1+1,x2:x2-1,z1:z1+1,z2:z2-1},owner:null})}
  {const mh=HOUSES.filter(h=>h.x===-121).sort((a,b)=>Math.abs(a.z-12)-Math.abs(b.z-12))[0];mh.mine=true;MYH=mh;pb('#06d6a0',mh.x+mh.f*6.6,0,mh.z-2.6,.25,1.3,.25);pb('#06d6a0',mh.x+mh.f*6.6,1.3,mh.z-2.6,.5,.4,.8)}
  flush();sign('YOUR HOUSE','#06d6a0',MYH.x+MYH.f*4.3,3.9,MYH.z,MYH.f>0?Math.PI/2:-Math.PI/2,4.6)}
@@ -998,7 +1020,8 @@ const MS=300,MK=MS/(2*WB),MX=x=>(x+WB)*MK,mmBase=document.createElement('canvas'
  m.fillStyle='#2b6b26';for(let i=0;i<jtrees.length;i+=2)m.fillRect(MX(jtrees[i])-1,MX(jtrees[i+1])-1,2.5,2.5);
  m.fillStyle='#3fa7d6';for(let x=RX1;x<RX2;x+=2)m.fillRect(MX(x),MX(RZ(x)-2.6),2.2*MK,5.2*MK);m.fillRect(MX(PL.x1),MX(PL.z1),(PL.x2-PL.x1)*MK,(PL.z2-PL.z1)*MK);
  m.fillStyle='#0077b6';m.fillRect(MX(AQ.x1),MX(AQ.z1),(AQ.x2-AQ.x1)*MK,(AQ.z2-AQ.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-36),MX(AQ.z2),4*MK,(-H-AQ.z2)*MK);m.fillRect(MX(66),MX(PLOT.z2),4*MK,(-H-PLOT.z2)*MK);
- if(MYH){m.fillStyle='#06d6a0';m.fillRect(MX(MYH.x-4),MX(MYH.z-4),8*MK,8*MK)}
+ if(MYH){m.fillStyle='#1b1b2f';m.fillRect(MX(MYH.x-7),MX(MYH.z-7),14*MK,14*MK);m.fillStyle='#06d6a0';m.fillRect(MX(MYH.x-6),MX(MYH.z-6),12*MK,12*MK);m.fillStyle='#fff';m.font='bold '+Math.round(10*MK)+'px sans-serif';m.textAlign='center';m.fillText('H',MX(MYH.x),MX(MYH.z)+Math.round(3.5*MK));m.textAlign='left'}
+ m.fillStyle='#bc6c25';m.fillRect(MX(FST.x1),MX(FST.z1),(FST.x2-FST.x1)*MK,(FST.z2-FST.z1)*MK);
  m.fillStyle='#a3b18a';m.fillRect(MX(ZOO.x1),MX(ZOO.z1),(ZOO.x2-ZOO.x1)*MK,(ZOO.z2-ZOO.z1)*MK);m.fillStyle='#ff4d6d';m.fillRect(MX(JC.x1),MX(JC.z1),(JC.x2-JC.x1)*MK,(JC.z2-JC.z1)*MK);
  m.fillStyle='#e76f51';m.fillRect(MX(PSH.x1),MX(PSH.z1),(PSH.x2-PSH.x1)*MK,(PSH.z2-PSH.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(-70),MX(PSH.z2),4*MK,(-H-PSH.z2)*MK);
  m.fillStyle='#7a1f2b';m.fillRect(MX(CN.x1),MX(CN.z1),(CN.x2-CN.x1)*MK,(CN.z2-CN.z1)*MK);m.fillStyle='#b9925e';m.fillRect(MX(32),MX(CN.z2),4*MK*2,(-H-CN.z2)*MK);
@@ -1201,7 +1224,7 @@ function nextWave(){wave++;toSpawn=Math.min(16,3+wave*2);spT=1.5;if(P)topUpTown(
 function pause(){if(state!=='play')return;state='paused';firing=false;save(false);$('pause').style.display='grid'}
 function resume(){$('pause').style.display='none';state='play';lockReq()}
 let noSave=false;
-function fullRestart(){noSave=true;clearSave();try{document.exitPointerLock()}catch(e){}state='menu';
+function fullRestart(){noSave=true;clearSave();try{localStorage.removeItem('ccs-house')}catch(e){}try{document.exitPointerLock()}catch(e){}state='menu';
  try{location.reload()}catch(e){noSave=false;start(false)}setTimeout(()=>{if(document.visibilityState==='visible'&&state==='menu'){noSave=false;start(false)}},2500)}
 function confirmBtn(b,label,fn){let t=0;b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Click again to restart';clearTimeout(t);
  t=setTimeout(()=>{delete b.dataset.ok;b.textContent=label},3000);return}delete b.dataset.ok;b.textContent=label;fn()}}
@@ -1290,12 +1313,13 @@ function drawTV(dt){const c=tx,W=256,Hh=144,t=tvT;tvStatic-=dt;
 function seeIt(e,x,y,z,d){const n=Math.ceil(d/.2);for(let k=1;k<n;k++){const t=k/n,px=e.x+(x-e.x)*t,pz=e.z+(z-e.z)*t,py=e.y+(y-e.y)*t,a=grid.get(gk(Math.floor(px/GS),Math.floor(pz/GS)));
  if(a)for(const b of a)if(px>b.x1&&px<b.x2&&pz>b.z1&&pz<b.z2&&py>=b.y0&&py<b.h){if(x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2)continue;if(b.h<y+.45&&b.h-b.y0<1.5)continue;return false}}return true}
 function lookTarget(){const f=dirOf(P.yaw,P.pitch),e=cam.position;let best=null,bs=-1;
- for(const o of SEATS.concat(TVS,SHELVES,GATES,[CINEK,TRAP,PETK,DIVEB],LAMPS,SHOPS,STEALS,PET?[PETT]:[],CONSOLES)){const oy=o.lamp?o.y+1.65:o.dive?.9:o.steal?.7:o.petme?.5:o.shop!==undefined?1.1:o.petshop?1.1:o.trap?.15:o.game?o.y+.4:o.cine?1.2:o.ride?.6:o.tv?o.y+1.07:o.shelf?o.y+1.1:o.top+.15;if(Math.abs((o.tv||o.shelf||o.ride||o.cine||o.game||o.trap||o.petme||o.petshop||o.steal||o.dive||o.lamp||o.shop!==undefined?o.y:o.fy)-P.p.y)>1.2)continue;
-  const ox=o.tv?o.x+o.sd*.075:o.shelf?o.x+o.sd*.25:o.x;tv.set(ox-e.x,oy-e.y,o.z-e.z);const d=tv.length();const big=o.ride||o.cine||o.dive||o.shop!==undefined||o.petshop||o.petme;if(d>(o.ride?6:o.tv||big?5:3.8)||d<.2)continue;const dot=tv.dot(f)/d;if(dot<(big?.8:.9))continue;
+ for(const o of SEATS.concat(TVS,SHELVES,GATES,[CINEK,TRAP,PETK,DIVEB,FURNK],LAMPS,SHOPS,STEALS,PET?[PETT]:[],CONSOLES)){const oy=o.furnshop?1.1:o.lamp?o.y+1.65:o.dive?.9:o.steal?.7:o.petme?.5:o.shop!==undefined?1.1:o.petshop?1.1:o.trap?.15:o.game?o.y+.4:o.cine?1.2:o.ride?.6:o.tv?o.y+1.07:o.shelf?o.y+1.1:o.top+.15;if(Math.abs((o.tv||o.shelf||o.ride||o.cine||o.game||o.trap||o.petme||o.petshop||o.steal||o.dive||o.lamp||o.furnshop||o.shop!==undefined?o.y:o.fy)-P.p.y)>1.2)continue;
+  const ox=o.tv?o.x+o.sd*.075:o.shelf?o.x+o.sd*.25:o.x;tv.set(ox-e.x,oy-e.y,o.z-e.z);const d=tv.length();const big=o.ride||o.cine||o.dive||o.furnshop||o.shop!==undefined||o.petshop||o.petme;if(d>(o.ride?6:o.tv||big?5:3.8)||d<.2)continue;const dot=tv.dot(f)/d;if(dot<(big?.8:.9))continue;
   const sc=dot-d*.03+(o.game?.05:0);if(sc>bs&&seeIt(e,ox,oy,o.z,d)){bs=sc;best=o}}return best}
 function interact(){if(state!=='play'||!P||P.drive||P.jail)return;if(P.ride)return endRide();if(P.swim)return endSwim();if(P.hide)return endHide();if(P.sit||P.watch)return stopAct();const o=lookTarget();if(invNear()&&(!o||!o.lamp))return acceptInvite();if(!o){const st=sellTarget();if(st&&P.bag&&P.bag.length)return openSell(st);const tt=talkTarget();if(tt)return openChat(tt);const w=waterAhead();if(w)startSwim(w);return}
  if(o.trap)return startHide();
  if(o.dive)return startDive();
+ if(o.furnshop)return openShop('furn');
  if(o.lamp)return toggleLamp(o);
  if(o.shop!==undefined)return openShop('food',o.shop);if(o.petshop)return openShop('pet');if(o.petme)return petPet();
  if(o.steal&&o.mine){toast('This is your own money jar. No need to steal from yourself!','#06d6a0');return}
@@ -1433,12 +1457,12 @@ function updPet(dt){if(!PET)return;const pt=PET,g=pt.m.g,away=P.drive||P.ride||P
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
- const list=kind==='food'?FOOD[i].items.map(([n,pr,hp])=>({n,pr,d:'+'+hp+' health',go:()=>{P.hp=Math.min(100,P.hp+hp);toast('Yum! '+n+' (+'+hp+' health)','#06d6a0')}})):
+ const list=kind==='furn'?FURN.map(f=>({n:f.n,pr:f.p,d:f.big?'big':'small',ok:()=>freeSlot(f.big)>=0,go:()=>buyFurn(f.id)})):kind==='food'?FOOD[i].items.map(([n,pr,hp])=>({n,pr,d:'+'+hp+' health',go:()=>{P.hp=Math.min(100,P.hp+hp);toast('Yum! '+n+' (+'+hp+' health)','#06d6a0')}})):
   Object.entries(PETS).map(([k,v])=>({n:v.n,pr:v.price,d:PET&&PET.kind===k?'your pet':'follows you around',go:()=>givePet(k)}));
- $('shopH').textContent=kind==='food'?FOOD[i].t:'PET SHOP';$('shopH').style.color=kind==='food'?FOOD[i].c:'#e76f51';
- const upd=()=>{$('shopC').textContent='You have $'+(P.coins|0)+(kind==='food'?' · Health '+Math.ceil(P.hp)+'/100':PET?' · Buying a new pet sends your '+PET.name.toLowerCase()+' home':'')};
- for(const it of list){const b=document.createElement('button');b.className='spine';b.style.background=kind==='food'?FOOD[i].c:'#e76f51';b.textContent=it.n+' · '+it.d;const sm=document.createElement('small');sm.textContent='$'+it.pr;b.appendChild(sm);
-  b.onclick=()=>{if((P.coins|0)<it.pr){toast('Not enough money! Open chests, sell stuff or knock out fighters to earn more.','#e63946');return}if(kind==='food'&&P.hp>=100){toast("You're already full of energy!",'#fff');return}
+ $('shopH').textContent=kind==='furn'?'FURNITURE STORE':kind==='food'?FOOD[i].t:'PET SHOP';$('shopH').style.color=kind==='furn'?'#bc6c25':kind==='food'?FOOD[i].c:'#e76f51';
+ const upd=()=>{$('shopC').textContent='You have $'+(P.coins|0)+(kind==='furn'?' · Your house: '+HOUSEF.length+'/6 spots used':kind==='food'?' · Health '+Math.ceil(P.hp)+'/100':PET?' · Buying a new pet sends your '+PET.name.toLowerCase()+' home':'')};
+ for(const it of list){const b=document.createElement('button');b.className='spine';b.style.background=kind==='furn'?'#bc6c25':kind==='food'?FOOD[i].c:'#e76f51';b.textContent=it.n+' · '+it.d;const sm=document.createElement('small');sm.textContent='$'+it.pr;b.appendChild(sm);
+  b.onclick=()=>{if(it.ok&&!it.ok()){toast(HOUSEF.length>=6?'Your house is full!':'No room for something that big in your house!','#e63946');return}if((P.coins|0)<it.pr){toast('Not enough money! Open chests, sell stuff or knock out fighters to earn more.','#e63946');return}if(kind==='food'&&P.hp>=100){toast("You're already full of energy!",'#fff');return}
    P.coins-=it.pr;it.go();sfx('chest');upd();if(kind==='pet')closeShop()};L.appendChild(b)}
  upd();$('shopMenu').style.display='grid'}
 function sellTarget(){if(!P||P.p.y>1.5)return null;const f=dirOf(P.yaw,0);let best=null,bd=3.6;
@@ -1647,6 +1671,26 @@ function burgStep(e,dt){const b=e.burg;b.t+=dt;if(b.ph==='inside'&&b.t>2&&!b.out
  if(!t&&!b.out)b.wp=[V(MYH.x+rnd(-1.4,1.4),MYH.z+rnd(-1.4,1.4))];
  e.g.visible=flat(e.p,cam.position)<105;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
  e.bar.g.visible=e.g.visible&&e.hp<e.max;e.bar.g.position.set(e.p.x,3.5,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
+// ---------- finding your house: floating marker + Go home button
+const HOMEM=new THREE.Group();{const gm=new THREE.MeshBasicMaterial({color:0x06d6a0});HOMEM.add(new THREE.Mesh(new THREE.BoxGeometry(2.4,1.8,2.4),gm));const r=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.6,4).rotateY(Math.PI/4),new THREE.MeshBasicMaterial({color:0xffffff}));r.position.y=1.7;HOMEM.add(r);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,60,8,1,true),new THREE.MeshBasicMaterial({color:0x06d6a0,transparent:true,opacity:.35,depthWrite:false}));beam.position.y=-30;HOMEM.add(beam);S.add(HOMEM)}
+function updHomeMarker(dt){if(!MYH)return;const d=Math.hypot(P.p.x-MYH.x,P.p.z-MYH.z);HOMEM.visible=d>14;if(HOMEM.visible){HOMEM.position.set(MYH.x,13+Math.sin(T*2)*.6,MYH.z);HOMEM.rotation.y+=dt;const k=Math.min(3,Math.max(1,d/45));HOMEM.scale.setScalar(k)}}
+function goHome(){if(state!=='play'||!MYH)return;if(P.jail)return toast("You're in jail!",'#6c757d');if(wanted)return toast("You can't go home while the police are after you!",'#e63946');
+ if(P.drive||P.ride||P.swim||P.hide||P.dive||P.sit||P.watch)return toast('Get out first, then go home.','#fff');P.p.set(MYH.x+MYH.f*6.5,0,MYH.z);P.vy=0;P.yaw=MYH.f>0?-Math.PI/2:Math.PI/2;P.pitch=-.05;sfx('swoosh');toast('This is your house! Walk in through the front door.','#06d6a0')}
+$('homeB').onclick=()=>{goHome()};addEventListener('keydown',e=>{if(e.code==='KeyH'&&state==='play'&&!e.repeat)goHome()});
+// ---------- your furniture
+const FURN=[{id:'sofa',n:'Sofa',p:40,big:1},{id:'bed',n:'Bed',p:45,big:1},{id:'table',n:'Dining table + chairs',p:30,big:1},{id:'piano',n:'Piano',p:55,big:1},{id:'tank',n:'Fish tank',p:35,big:1},
+ {id:'arcade',n:'Arcade machine',p:60},{id:'fridge',n:'Fridge',p:25},{id:'beanbag',n:'Beanbag',p:15},{id:'lamp',n:'Lamp',p:10},{id:'plant',n:'Plant',p:8}];
+const FSLOTS=[[-1.4,-2.65,1,1],[1.2,-2.65,1,1],[-1.4,2.65,-1,1],[1.2,2.65,-1,1],[3.0,-3.0,1,0],[3.0,3.0,-1,0]];let HOUSEF=[];
+function freeSlot(big){const used=new Set(HOUSEF.map(o=>o.slot));const order=big?[0,1,2,3]:[4,5,0,1,2,3];for(const i of order)if(!used.has(i)&&(!big||FSLOTS[i][3]))return i;return -1}
+function placeFurn(id,slot){const h=MYH,[ox,oz,fr]=FSLOTS[slot],x=h.x+h.f*ox,z=h.z+oz,y=.04;const own=!BUCK;if(own)BUCK=new Map();
+ if(id==='sofa')sofa(x,z,y,fr);else if(id==='bed')bed(x,z,y,fr);else if(id==='table')table(x,z,y);else if(id==='piano')piano(x,z,y,fr);else if(id==='tank')fishtank(x,z,y);
+ else if(id==='arcade')arcade(x,z,y,-h.f);else if(id==='fridge')fridge(x,z,y,-h.f);else if(id==='beanbag')beanbag(x,z,y);else if(id==='lamp')lamp(x,z,y);else plant(x,z,y);if(own)flush()}
+function buyFurn(id){const it=FURN.find(f=>f.id===id),sl=freeSlot(it.big);HOUSEF.push({id,slot:sl});placeFurn(id,sl);try{localStorage.setItem('ccs-house',JSON.stringify(HOUSEF))}catch(e){}
+ toast('Your new '+it.n.toLowerCase()+' was delivered to your house!','#06d6a0')}
+function loadHouse(){let a=[];try{a=JSON.parse(localStorage.getItem('ccs-house')||'[]')}catch(e){}for(const o of a)if(FURN.some(f=>f.id===o.id)&&o.slot>=0&&o.slot<6&&!HOUSEF.some(q=>q.slot===o.slot)){HOUSEF.push(o);placeFurn(o.id,o.slot)}}
+let houseLoaded=false;
+function updFurn(dt){if(!houseLoaded){houseLoaded=true;loadHouse()}for(const f of FFISH){if(Math.abs(f.x-cam.position.x)>40||Math.abs(f.z-cam.position.z)>40){f.m.visible=false;continue}f.m.visible=true;const t=T*f.sp+f.ph;f.m.position.set(f.x+Math.sin(t)*.62,f.y+Math.sin(t*1.7)*.08,f.z+Math.cos(t*.8)*.12);f.m.rotation.y=Math.cos(t)>0?0:Math.PI}}
 // ---------- secret tomb in the pyramid (police check it now and then, at least every 3 minutes)
 const TOMB={next:20+Math.random()*160,c:null};
 function startHide(){if(state!=='play')return;P.hide=1;P.pitch=0;P.yaw=Math.PI;firing=false;VM.visible=false;$('ret').style.display='none';sfx('swoosh');
@@ -1795,13 +1839,13 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- updPet(dt);updGlows(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
-  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.lamp?(it.on?'Right-click to turn the lamp off':'Right-click to turn the lamp on'):it.dive?'Right-click to go on the diving board':it.steal&&it.mine?'Your own money jar':it.steal?(T<it.next?'The money jar is empty':'Right-click to steal the money jar (crime!)'):it.shop!==undefined?'Right-click to buy food':it.petshop?'Right-click to buy a pet':it.petme?'Right-click to pet your '+PET.name.toLowerCase():it.trap?'Right-click to open the secret trapdoor':it.game?'Right-click to play the games console':it.cine?'Right-click to buy a movie ticket':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):iv&&!touch?'Right-click to accept the invitation · T to talk':sl&&!touch?(P.bag&&P.bag.length?'Right-click to sell stuff · T to talk':'Right-click (or T) to talk'):tk&&!touch?'Right-click (or T) to talk':wa&&!touch?'Right-click to swim':nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
+  P.drive?'W/S drive · A/D steer · Space brake · F get out':it?(touch?'':it.furnshop?'Right-click to buy furniture for your house':it.lamp?(it.on?'Right-click to turn the lamp off':'Right-click to turn the lamp on'):it.dive?'Right-click to go on the diving board':it.steal&&it.mine?'Your own money jar':it.steal?(T<it.next?'The money jar is empty':'Right-click to steal the money jar (crime!)'):it.shop!==undefined?'Right-click to buy food':it.petshop?'Right-click to buy a pet':it.petme?'Right-click to pet your '+PET.name.toLowerCase():it.trap?'Right-click to open the secret trapdoor':it.game?'Right-click to play the games console':it.cine?'Right-click to buy a movie ticket':it.ride?'Right-click to ride the '+it.ride.name:it.tv?'Right-click to watch TV':it.shelf?'Right-click to pick a book':'Right-click to sit'):iv&&!touch?'Right-click to accept the invitation · T to talk':sl&&!touch?(P.bag&&P.bag.length?'Right-click to sell stuff · T to talk':'Right-click (or T) to talk'):tk&&!touch?'Right-click (or T) to talk':wa&&!touch?'Right-click to swim':nc&&!touch?'Press F to drive':!wanted&&COPS.some(c=>flat(c.p,P.p)<4)?'Officer: Hi there! Stay safe, and be kind to the animals.':'';
  ch.style.display=msg?'block':'none';ch.textContent=msg;db.classList.toggle('on',!!nc);db.textContent=P.drive?'EXIT':'DRIVE';
- ab.classList.toggle('on',!!(busy||it||wa||sl||iv||tk));ab.textContent=tk&&!it&&!iv&&!(sl&&P.bag&&P.bag.length)?'TALK':iv&&!it?'ACCEPT':it&&it.lamp?(it.on?'LIGHT OFF':'LIGHT ON'):sl?'SELL':it&&it.dive?'DIVE':it&&it.steal?'STEAL':it&&it.shop!==undefined?'BUY FOOD':it&&it.petshop?'PETS':it&&it.petme?'PET':P.hide||P.swim?'OUT':wa?'SWIM':it&&it.trap?'HIDE':P.ride?'GET OFF':it&&it.game?'PLAY':it&&it.cine?'MOVIES':it&&it.ride?'RIDE':P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':it&&it.shelf?'READ':'SIT';
+ ab.classList.toggle('on',!!(busy||it||wa||sl||iv||tk));ab.textContent=tk&&!it&&!iv&&!(sl&&P.bag&&P.bag.length)?'TALK':it&&it.furnshop?'FURNITURE':iv&&!it?'ACCEPT':it&&it.lamp?(it.on?'LIGHT OFF':'LIGHT ON'):sl?'SELL':it&&it.dive?'DIVE':it&&it.steal?'STEAL':it&&it.shop!==undefined?'BUY FOOD':it&&it.petshop?'PETS':it&&it.petme?'PET':P.hide||P.swim?'OUT':wa?'SWIM':it&&it.trap?'HIDE':P.ride?'GET OFF':it&&it.game?'PLAY':it&&it.cine?'MOVIES':it&&it.ride?'RIDE':P.watch?'STOP':P.sit?'STAND':it&&it.tv?'WATCH':it&&it.shelf?'READ':'SIT';
  common(dt)}
 function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||(SL.id!==null&&Math.hypot(SL.x,SL.y)>.4)))stopAct();
  let fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),st=(keys.KeyD?1:0)-(keys.KeyA?1:0);

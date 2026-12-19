@@ -111,6 +111,8 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 
 ## Your house and doors
 - **Your own house:** the suburb house closest to the city (on the inner row, just south of the middle road) is yours. It has a green YOUR HOUSE sign and mailbox, and shows as a green square on the minimap. Going in is never a crime. If anyone else goes in, they become wanted and the police come to arrest them. Now and then a masked burglar tries to sneak in! Friends who are following you are welcome guests.
+- **Finding your house:** press **H** (or the green Go home button) to go straight to your front door. A big green house marker floats over it, and it shows as a green **H** on the minimap.
+- **Furniture store:** in the south-west (trail south from the west side of the city). Buy a sofa, bed, dining table, piano, fish tank, arcade machine (plays the NOVA games), fridge, beanbag, lamp or plant; it's delivered to your house (6 spots: 4 big, 2 small) and stays there between games. Restart game clears it.
 - **Doors:** every building and house has a door that swings open when you (or anyone else) walk up, and closes again after. The cinema, aquarium and pet shop have big double doors.
 
 ## Copyright
