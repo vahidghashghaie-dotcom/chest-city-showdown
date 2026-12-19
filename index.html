@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
     <div class="row"><span id="fo">Enemies 0</span><span id="kl">KOs 0</span></div>
     <div class="row"><span id="cn" style="color:#2a9d3f">$25</span><span id="bg">Bag 0</span></div>
     <div class="row"><span id="ptn"></span><span id="fd">Food 0</span></div>
-    <div class="svr"><button id="save" class="sv">Save game</button><button id="pauseB" class="sv alt2">Pause</button></div><button id="hudRestart" class="sv alt2">Restart game</button><div class="svr"><button id="homeB" class="sv" style="background:#06d6a0;color:#1b1b2f">Go home (H)</button><button id="phoneB" class="sv" style="background:#9b5de5;color:#fff">Phone (P)</button></div></div>
+    <button id="pauseB" class="sv alt2">Pause</button><button id="hudRestart" class="sv alt2">Restart game</button><div class="svr"><button id="homeB" class="sv" style="background:#06d6a0;color:#1b1b2f">Go home (H)</button><button id="phoneB" class="sv" style="background:#9b5de5;color:#fff">Phone (P)</button></div></div>
   <div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
@@ -121,7 +121,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 </div></div>
 <div id="pause" class="over" style="display:none"><div class="panel card">
   <h1 class="disp">Paused</h1><p>Your progress is saved. Restart begins a brand-new game from Wave 1.</p>
-  <div class="btns"><button id="resume" class="disp">Continue</button><button id="restart" class="disp alt">Restart</button></div>
+  <div class="btns"><button id="resume" class="disp">Continue</button><button id="save" class="disp" style="background:#06d6a0">Save game</button><button id="restart" class="disp alt">Restart</button></div>
 </div></div>
 <div id="book" class="over" style="display:none"><div class="bk card" role="dialog" aria-label="Book">
   <div id="bkShelf"><h2 class="disp">Pick a book</h2><div id="bkList"></div><button id="bkLeave" class="bkb">Put the books back</button></div>
@@ -1290,7 +1290,7 @@ function gameOver(){if(state==='phone'){phStopGame();$('phone').style.display='n
  setTimeout(()=>{$('fs').textContent=score;$('fd').textContent=`You reached wave ${wave} with ${kills} KOs and the ${GUNS[P.own.lastIndexOf(1)].n}. Best score: ${best}.`;
   $('over').style.display='grid';$('hud').style.display='none';$('ret').style.display='none';VM.visible=false;SL.el.style.display='none'},900)}
 $('errX').onclick=()=>$('err').style.display='none';$('errNew').onclick=()=>{$('err').style.display='none';clearSave();start(false)};
-$('play').onclick=()=>start(false);$('again').onclick=()=>start(false);$('cont').onclick=()=>start(true);$('resume').onclick=resume;$('save').onclick=()=>save(true);
+$('play').onclick=()=>start(false);$('again').onclick=()=>start(false);$('cont').onclick=()=>start(true);$('resume').onclick=resume;$('save').onclick=()=>{save(true);const b=$('save');b.textContent='Saved!';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Save game',1500)};
 if(validSave(SAVE0)){$('cont').style.display='';$('cont').textContent='Continue · Wave '+SAVE0.wave;$('play').textContent='New game';$('play').classList.add('alt')}
 addEventListener('pagehide',()=>save(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(false)});
 function openChest(c){c.open=.001;sfx('chest');score+=50;const best=P.own.lastIndexOf(1);
