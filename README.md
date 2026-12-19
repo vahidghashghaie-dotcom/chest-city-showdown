@@ -114,6 +114,7 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 - **Finding your house:** press **H** (or the green Go home button) to go straight to your front door. A big green house marker floats over it, and it shows as a green **H** on the minimap.
 - **Furniture store:** in the south-west (trail south from the west side of the city). Buy a sofa, bed, dining table, piano, fish tank, arcade machine (plays the NOVA games), fridge, beanbag, lamp or plant; it's delivered to your house (6 spots: 4 big, 2 small) and stays there between games. Restart game clears it.
 - **Food Mart & Bakery:** in the south-east (desert side, past the jumping castle). Buy bakery treats (bread, croissants, donuts, cupcakes, apple pie, birthday cake) and groceries (apples, milk, cheese, pizza, juice, sandwiches). Food goes in your food bag (up to 12); press **X** to eat. Buy a fridge for your house, then right-click it to store food and eat it later (the fridge keeps food between games).
+- **Other people's houses:** if anyone goes into a house that isn't theirs (and they weren't invited), the police come and arrest them. People at home in their own house are fine.
 - **Doors:** every building and house has a door that swings open when you (or anyone else) walk up, and closes again after. The cinema, aquarium and pet shop have big double doors.
 
 ## Phone (press P)
