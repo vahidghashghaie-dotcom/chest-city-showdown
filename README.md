@@ -116,6 +116,21 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 - **Food Mart & Bakery:** in the south-east (desert side, past the jumping castle). Buy bakery treats (bread, croissants, donuts, cupcakes, apple pie, birthday cake) and groceries (apples, milk, cheese, pizza, juice, sandwiches). Food goes in your food bag (up to 12); press **X** to eat. Buy a fridge for your house, then right-click it to store food and eat it later (the fridge keeps food between games).
 - **Doors:** every building and house has a door that swings open when you (or anyone else) walk up, and closes again after. The cinema, aquarium and pet shop have big double doors.
 
+## Phone (press P)
+- **Phone app:** dial any number. **000** calls the police (they come to you if you're in trouble). **555-7492** is Pizza Palace: order a pizza for $8 and it's delivered to your food bag. Ask people in chat for their number ("what's your phone number?") and they're added to your **Contacts**; call them and ask them to come to you.
+- **App Store:** download three games:
+  - **Dig Deep:** dig down, find coal, iron, gold, diamonds and rubies, sell them at the top and buy better pickaxes.
+  - **Sword Clash:** sword battles; win money to buy better swords (up to the Fire Sword). ▼ blocks.
+  - **Deep Dive:** dive for treasure, avoid jellyfish, sharks and eels, and get back to the surface before your air runs out. Treasure only counts once you're back at the surface.
+- **Camera:** click to take a photo of the game world; see them in **Photos** (up to 12 are kept).
+- Your apps, contacts, game progress and photos are kept between games.
+
+## Piano
+Right-click a piano (in the furniture store, or your own) to play it: click the keys or use A S D F G H J K L ; ' and W E T Y U O P.
+
+## People at home
+Neighbours inside their houses sit on their beds and sofas, sit on the floor to watch TV, or play their games console. A shopper sometimes comes into the furniture store to play the arcade machine.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
