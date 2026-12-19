@@ -1514,12 +1514,26 @@ function givePet(kind,quiet){if(PET)S.remove(PET.m.g);const m=petModel(kind),p=P
  PET={kind,name:PETS[kind].n,m,p,yaw:0,t:0};if(!quiet){toast('Meet your new '+PETS[kind].n.toLowerCase()+'! It will follow you everywhere.','#06d6a0');sfx('chest')}}
 function updPet(dt){if(!PET)return;const pt=PET,g=pt.m.g,away=P.drive||P.ride||P.hide||P.jail||P.watch&&false;pt.t+=dt;
  if(away){g.visible=false;return}if(!g.visible){g.visible=true;pt.p.set(P.p.x-1.2,P.p.y,P.p.z-1.2)}
+ if(pt.kind==='dog'&&dogSwim(pt,dt))return;
  const dx=P.p.x-pt.p.x,dz=P.p.z-pt.p.z,d=Math.hypot(dx,dz);
  if(d>30||Math.abs(P.p.y-pt.p.y)>3&&d>6){pt.p.set(P.p.x-Math.sin(P.yaw)*1.4,P.p.y,P.p.z-Math.cos(P.yaw)*1.4);return}
  if(d>2.4)pt.go=1;else if(d<1.6)pt.go=0;let sp=0;if(!P.swim&&pt.go){sp=Math.min((d-1.4)*2.5+1,pt.kind==='turtle'?4:9);pt.yaw=Math.atan2(dx,dz);const m=Math.min(d-1.4,sp*dt);pt.p.x+=dx/d*m;pt.p.z+=dz/d*m;solve(pt.p,.3,pt.p.y)}
  else pt.yaw+=(Math.atan2(dx,dz)-pt.yaw+Math.PI*3)%(Math.PI*2)-Math.PI>0?dt*.8*Math.min(1,Math.abs(((Math.atan2(dx,dz)-pt.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)):-dt*.8*Math.min(1,Math.abs(((Math.atan2(dx,dz)-pt.yaw+Math.PI*3)%(Math.PI*2))-Math.PI));pt.p.y+=(P.p.y-pt.p.y)*Math.min(1,dt*5);
  const hop=pt.kind==='bunny'&&sp?Math.abs(Math.sin(pt.t*9))*.35:0,sw=sp?Math.sin(pt.t*sp*2.4)*.7:0;pt.m.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?sw:-sw));
  if(pt.m.tail)pt.m.tail.rotation.z=Math.sin(pt.t*(pt.kind==='dog'?14:3))*.5;g.position.set(pt.p.x,pt.p.y+hop,pt.p.z);g.rotation.y=pt.yaw;PETT.x=pt.p.x;PETT.z=pt.p.z;PETT.y=pt.p.y}
+// your dog jumps into the water after you and paddles along
+let DRIP=null;
+function dogSwim(pt,dt){const g=pt.m.g,w=P.swim;
+ if(!w){if(pt.swim){pt.swim=null;if(DRIP)DRIP.visible=false;const a=Math.random()*6.28;let q=null;for(let r=1.3;r<4&&!q;r+=.5)for(let k=0;k<12;k++){const p=V(P.p.x+Math.cos(a+k*.52)*r,P.p.z+Math.sin(a+k*.52)*r);if(!WATERS.some(o=>o.d(p.x,p.z)>-.6)&&free(p,.4)){q=p;break}}
+   pt.p.set((q||P.p).x,0,(q||P.p).z);const c=pt.p.clone();c.y+=.6;for(let k=0;k<14;k++)part(PG,0xa9dcff,c,rv(3,2.5),.6,.13,.04,9,.8);toast('🐶 Your dog climbed out and shook off the water!','#4cc9f0')}return false}
+ if(!pt.swim){if(flat(pt.p,P.p)>35)return false;pt.swim=w;let q=null;for(let k=0;k<16&&!q;k++){const a=P.yaw+Math.PI+k*.4,p=V(P.p.x+Math.sin(a)*1.6,P.p.z+Math.cos(a)*1.6);if(w.d(p.x,p.z)>.45)q=p}pt.p.set((q||P.p).x,0,(q||P.p).z);
+  const c=V(pt.p.x,.3,pt.p.z);for(let k=0;k<16;k++)part(PG,0xa9dcff,c,rv(2.5,3.5),.7,.16,.05,9,.8);sfx('swoosh');toast('🐶 Splash! Your dog jumped in after you!','#4cc9f0')}
+ if(pt.swim!==w){pt.swim=w;pt.p.set(P.p.x,0,P.p.z)}
+ const dx=P.p.x-pt.p.x,dz=P.p.z-pt.p.z,d=Math.hypot(dx,dz);let sp=0;
+ if(d>1.7){sp=Math.min((d-1.4)*2+1,5.5);const m=Math.min(d-1.4,sp*dt),nx=pt.p.x+dx/d*m,nz=pt.p.z+dz/d*m;if(w.d(nx,nz)>.35){pt.p.x=nx;pt.p.z=nz}else if(d>6){pt.p.x=P.p.x-dx/d*1.5;pt.p.z=P.p.z-dz/d*1.5}}
+ pt.yaw=Math.atan2(dx,dz);const pad=Math.sin(pt.t*(sp?13:6))*.9;pt.m.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?pad:-pad));if(pt.m.tail)pt.m.tail.rotation.z=Math.sin(pt.t*10)*.4;
+ g.position.set(pt.p.x,-.32+Math.sin(pt.t*4)*.04,pt.p.z);g.rotation.y=pt.yaw;g.rotation.x=0;PETT.x=pt.p.x;PETT.z=pt.p.z;PETT.y=0;pt.p.y=0;
+ if(!DRIP){DRIP=RIP.clone();DRIP.material=RIP.material.clone();S.add(DRIP)}DRIP.visible=true;const ph=(pt.t*.6)%1;DRIP.position.set(pt.p.x,.15,pt.p.z);DRIP.scale.setScalar(.6+ph);DRIP.material.opacity=.6*(1-ph);return true}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';

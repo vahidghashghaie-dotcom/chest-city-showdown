@@ -88,7 +88,7 @@ Controls: arrow keys or WASD, Space/Enter = A, Backspace = back to the game list
 - **Money ($):** you start with $25. Earn more from chests, knocking people out, selling stuff, and stealing from the money jar in each house (stealing is a crime, so the police will come!).
 - **Your bag:** items from chests and houses (toy robots, gems, gold watches...) go in your bag. Aim at an innocent townsperson and right-click to sell them something. Each person buys one thing and pays their own price.
 - **Theme park food:** the three stalls are SNACKS, SWEETS and DRINKS. Right-click a stall to buy food that restores health.
-- **Pet shop:** north-west of the city. Buy a dog, cat, bunny or turtle at the counter. Your pet follows you, stays close, and you can right-click it to pet it.
+- **Pet shop:** north-west of the city. Buy a dog, cat, bunny or turtle at the counter. Your pet follows you, stays close, and you can right-click it to pet it. If you have a dog, it jumps into the pool (or river or oasis) after you and swims along with you.
 
 ## More animals
 Bears, pandas and rhinos now live in the jungle. Bears attack you if you get close, and some rhinos (the darker ones with angry red eyebrows) charge at you, but they never leave the jungle. Fighting back against an animal that attacked you first is self-defence, not a crime.
