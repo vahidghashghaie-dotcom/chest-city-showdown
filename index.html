@@ -1474,7 +1474,7 @@ function copDest(c){const lx=LANES.reduce((a,b)=>Math.abs(b-c.p.x)<Math.abs(a-c.
 function updCops(dt){updTomb(dt);crimeCool-=dt;for(const c of COPS)c.rh=(c.rh||0)-dt;if(wanted){wantT-=dt;if(wantT<=0){wanted=0;copLethal=false;toast('POLICE: OK, you can go. Be kind to animals!','#4cc9f0')}}
  for(const c of COPS){const dx=P.p.x-c.p.x,dz=P.p.z-c.p.z,d=Math.hypot(dx,dz)||1;let vx=0,vz=0,sp=3;
   let crimE=null,cd=90;for(const e of foes)if(e.crim){const q=flat(e.p,c.p);if(q<cd){cd=q;crimE=e}}const chaseP=wanted&&d<110&&!P.ride&&!P.jail&&!P.hide;
-  if(crimE&&(!chaseP||cd<d)){c.yaw=Math.atan2(crimE.p.x-c.p.x,crimE.p.z-c.p.z);vx=Math.sin(c.yaw);vz=Math.cos(c.yaw);sp=6.4;if(cd<1.9){jailFoe(crimE);if(crimE.intruder)toast('POLICE: We caught the intruder in your house!','#4cc9f0');else if(crimE.trespass&&flat(crimE.p,P.p)<70)toast("POLICE: We arrested the person who went into someone else's house!",'#4cc9f0');continue}
+  if(crimE&&(!chaseP||cd<d)){c.yaw=Math.atan2(crimE.p.x-c.p.x,crimE.p.z-c.p.z);vx=Math.sin(c.yaw);vz=Math.cos(c.yaw);sp=6.4;if(cd<1.9){jailFoe(crimE);if(crimE.intruder)toast('POLICE: We caught the intruder in your house!','#4cc9f0');else if(crimE.poachCaught)toast(foes.some(f=>f.poachCaught)?'POLICE: We caught a poacher!':'POLICE: We caught all the poachers! The animals are safe now.','#4cc9f0');else if(crimE.trespass&&flat(crimE.p,P.p)<70)toast("POLICE: We arrested the person who went into someone else's house!",'#4cc9f0');continue}
    const hh=MYH;if(hh&&Math.abs(crimE.p.x-hh.x)<4.2&&Math.abs(crimE.p.z-hh.z)<4.2&&!(Math.abs(c.p.x-hh.x)<4&&Math.abs(c.p.z-hh.z)<4)){const front=Math.sign(c.p.x-hh.x)===hh.f&&Math.abs(c.p.z-hh.z)<1.1,tx=hh.x+hh.f*(front?2:6.2),ex=tx-c.p.x,ez=hh.z-c.p.z,el=Math.hypot(ex,ez)||1;vx=ex/el;vz=ez/el;c.yaw=Math.atan2(vx,vz)}}
   else if(T<polCallT&&!chaseP&&d>5){c.yaw=Math.atan2(dx,dz);vx=dx/d;vz=dz/d;sp=6.2}
   else if(chaseP){if(!copLethal&&d<1.9&&P.p.y<1.5&&!P.drive){arrestPlayer();continue}c.yaw=Math.atan2(dx,dz);if(d>(copLethal?10:1.4)){vx=dx/d;vz=dz/d;sp=6.2}
@@ -1851,13 +1851,17 @@ function phCall(num){const who=BUILTIN.concat(PH.contacts).find(c=>c.num===num);
   if(num==='000'||num==='911'||num==='112'){st.textContent='👮 Police: "Police here, what is your emergency?"';
    const o=(t,fn)=>{const x=pel('button','phItem',undefined,b);pel('b',undefined,t,x);x.onclick=fn};
    o('Someone is attacking me!',()=>{phPolice('"Hold on, officers are on their way to you now!"',true)});o('Someone broke into my house!',()=>{phPolice(foes.some(e=>e.intruder)?'"We\'re sending officers to your house right away!"':'"We\'ll send someone to check your house."',true)});
-   o('I just wanted to say hi',()=>{phPolice(wanted?'"Hi... wait, you\'re the one we\'re looking for! Turn yourself in!"':'"Hi! Please only call this number for emergencies though."',false)});return}
+   o('Poachers are attacking the animals!',()=>{phPoachers()});o('I just wanted to say hi',()=>{phPolice(wanted?'"Hi... wait, you\'re the one we\'re looking for! Turn yourself in!"':'"Hi! Please only call this number for emergencies though."',false)});return}
   if(num==='555-7492'){st.textContent='🍕 Pizza Palace: "Want a pizza delivered? It\'s $8."';const x=pel('button','phItem',undefined,b);pel('b',undefined,'Yes please! ($8)',x);x.onclick=()=>{if((P.coins|0)<8)return toast("You don't have $8.",'#e63946');if(P.food.length>=12)return toast('Your food bag is full!','#fff');
     P.coins-=8;st.textContent='🍕 "Thanks! Your pizza is on its way!"';x.remove();setTimeout(()=>{P.food.push('Pizza');toast('🍕 Your pizza was delivered! Press X to eat it.','#06d6a0')},5000)};return}
   if(!who){st.textContent=pick(['No one answers...','"Sorry, wrong number!" *click*','This number is not in service.']);return}
   const e=foes.find(f=>f.num===num);if(!e){st.textContent=who.n+" doesn't answer. Maybe they went home for the day.";return}
   st.textContent=who.n+' answered!';setTimeout(()=>{phClose();e.onCall=true;openChat(e)},500)},1500)}
 let polCallT=0;
+function phPoachers(){const b=$('phScr').querySelector('.phBody');b.innerHTML='';const po=foes.filter(e=>e.poach&&foes.includes(e));
+ if(!po.length){pel('div','phCalling','👮 "We checked the jungle and the zoo, but we couldn\'t find any poachers right now. Thanks for looking out for the animals!"',b);return}
+ for(const e of po){e.crim=true;e.poachCaught=1}let n=0;for(const e of po){if(COPS.length>=10)break;if(!COPS.some(c=>flat(c.p,e.p)<40)){for(let k=0;k<20;k++){const a=Math.random()*6.28,q=V(e.p.x+Math.cos(a)*28,e.p.z+Math.sin(a)*28);if(free(q,.8)){spawnCop(q);n++;break}}}}
+ pel('div','phCalling','👮 "Thank you! We\'re sending officers to stop '+(po.length>1?'the '+po.length+' poachers':'the poacher')+' and protect the animals!"',b);toast('Police are on their way to stop the poachers!','#4cc9f0');sfx('siren')}
 function phPolice(msg,send){const b=$('phScr').querySelector('.phBody');b.innerHTML='';pel('div','phCalling','👮 '+msg,b);if(send&&!wanted){polCallT=T+45;let n=0;while(COPS.length<10&&n<2){const a=Math.random()*6.28;spawnCop(V(P.p.x+Math.cos(a)*38,P.p.z+Math.sin(a)*38));n++}toast('Police are on their way to you!','#4cc9f0')}}
 // --- app store
 function phStore(){const b=phScreen('App Store',phHome);for(const id in GAMESAPP){const a=GAMESAPP[id],r=pel('div','phStoreRow',undefined,b);pel('span','phIc',a.ic,r).style.background=a.c;const t=pel('div','phStoreTxt',undefined,r);pel('b',undefined,a.n,t);pel('small',undefined,a.d,t);

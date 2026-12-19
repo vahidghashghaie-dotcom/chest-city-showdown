@@ -120,7 +120,7 @@ People answer what you actually ask. Ask for money ("can you give me some money?
 - **Doors:** every building and house has a door that swings open when you (or anyone else) walk up, and closes again after. The cinema, aquarium and pet shop have big double doors.
 
 ## Phone (press P)
-- **Phone app:** dial any number. **000** calls the police (they come to you if you're in trouble). **555-7492** is Pizza Palace: order a pizza for $8 and it's delivered to your food bag. Ask people in chat for their number ("what's your phone number?") and they're added to your **Contacts**; call them and ask them to come to you.
+- **Phone app:** dial any number. **000** calls the police (they come to you if you're in trouble, and if you tell them poachers are attacking the animals, they go and arrest the poachers). **555-7492** is Pizza Palace: order a pizza for $8 and it's delivered to your food bag. Ask people in chat for their number ("what's your phone number?") and they're added to your **Contacts**; call them and ask them to come to you.
 - **Messages:** text anyone whose number you have (tap 💬 next to them in Contacts, or open Messages). They text back, and you can ask them to come and find you. Your contacts sometimes text you too.
 - **App Store:** download three games:
   - **Dig Deep:** dig down, find coal, iron, gold, diamonds and rubies, sell them at the top and buy better pickaxes.
