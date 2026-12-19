@@ -105,6 +105,8 @@ In the suburbs, a friendly neighbour sometimes walks up to invite you over (look
 ## Chat
 Look at anyone (townspeople, neighbours, police officers, even fighters) and right-click them, or press **T**, to chat. (If you have stuff in your bag, right-click a townsperson to sell instead, and use T to chat.) Type a message and press Enter; Esc says bye. People answer from built-in replies. Ask a neighbour if you can come to their house: if they say yes, you're invited (follow the green arrow) and the police won't come. Ask someone to come with you ("can you go to the pool with me?", "follow me") and if they say yes they'll follow you for a while; say "stop following me" to let them go. They also know where every place is, and answer questions like "do you like the zoo?" or "what's your favourite animal?". About half of the innocent people are girls.
 
+People answer what you actually ask. Ask for money ("can you give me some money?") and they say yes or no; if they say yes, they give you a few dollars (friends who are following you are more generous). Ask for food when you're hungry and they might give you something for your food bag. You can also ask where they live, their favourite things, and more. You can ask the same things by text message.
+
 ## Zoo and jumping castle
 - **Zoo:** in the north-east (take the trail north from the east side of the city). Eight enclosures: elephants, giraffes, zebras, lions, pandas, bears, rhinos and penguins (with their own pool). The zoo animals wander their enclosures safely behind the fences. There are benches to sit on.
 - **Jumping castle:** in the south-east (trail south from the east side of the city). Climb in and you bounce automatically; hold Space for a super bounce! Some kids are bouncing there too.

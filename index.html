@@ -1648,6 +1648,27 @@ const PLACES=[['pool',['pool','swim'],'the swimming pool','north of the city, ne
 function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',has=(...w)=>w.some(x=>q.includes(x));let r='',inv=false,fol=0,num=0;
  const pl=PLACES.find(p=>p[1].some(w=>q.includes(w))),ask=has('?',' can you',' could you',' will you',' would you',' do you',' are you',' wanna',' want to',' lets ',' shall we',' should we');
  if(e.hostile&&!e.cop)return{reply:pick(["I'm not here to chat!","You'll never beat me!","Ha! Nice try.","Talk is cheap. Let's battle!"]),invite:false};
+ const begs=has('give me','can i have','could i have','can i get','lend me','borrow','spare','can you give','could you give','will you give','would you give','pay me','i need','gimme','share');
+ if(begs&&has('money','cash','dollar','coin','$','bucks')){let g=0;
+  if(e.cop)r="Sorry, police can't hand out money! Try opening chests, they often have cash inside.";
+  else if(e.noT&&T-e.noT<40)r=pick(["I already said no, sorry!","Still no, sorry!","Asking again won't change my answer!"]);
+  else if(e.gaveT&&T-e.gaveT<120)r=pick(["I already gave you some money! Ask me again later.","Hey, I just gave you some! I need the rest.","No more, sorry! I only have a little left."]);
+  else{const friendly=e.follow>T||(P.invite&&e.res&&P.invite.h===e.res.h),yes=Math.random()<(wanted?.15:friendly?.8:.55);
+   if(yes){g=(friendly?5:2)+(Math.random()*(friendly?11:7)|0);if(has('lot','100','1000','million','all'))g=Math.min(g+3,15);P.coins=(P.coins|0)+g;e.gaveT=T;sfx('chest');
+    r=pick(["Sure! Here's $"+g+".","Okay, you can have $"+g+". Spend it wisely!","Here you go, $"+g+"! That's all I can spare.","Of course! Take $"+g+"."])}
+   else{e.noT=T;r=wanted?"No way! The police are looking for you.":pick(["Sorry, I don't have any money to spare.","No, sorry! I'm saving up for something.","Hmm, no. Why don't you open some chests?","Sorry, I spent all mine at the theme park!"])}}
+  return{reply:r,invite:false,follow:0,num:0,coins:g}}
+ if(begs&&has('food','snack','eat','hungry','apple','sandwich','pizza','donut','bread','cake','drink','juice')||has('im hungry','i am hungry')){let f='';
+  if(e.cop)r="I don't have any food on me. Try the Food Mart in the south-east!";
+  else if(e.nofT&&T-e.nofT<40)r="Sorry, I still don't have any food!";
+  else if(e.fedT&&T-e.fedT<120)r="I already gave you something! The Food Mart has lots more.";
+  else if((P.food||[]).length>=12)r="Your food bag looks full already!";
+  else if(Math.random()<.6){f=pick(['Apple','Sandwich','Donut','Bread','Juice']);if(!FOODHP[f])f='Apple';P.food.push(f);e.fedT=T;sfx('chest');r=pick(["Here, have my "+f.toLowerCase()+"!","Sure! You can have this "+f.toLowerCase()+".","Okay! Take this "+f.toLowerCase()+". Press X to eat it."])}
+  else{e.nofT=T;r=pick(["Sorry, I already ate my lunch!","I don't have any food, sorry. The Food Mart sells lots!","No, sorry, I'm hungry too!"])}
+  return{reply:r,invite:false,follow:0,num:0,food:f}}
+ if(has('favourite','favorite'))return{reply:has('food')?pick(["Pizza, for sure!","Ice cream from the theme park!","Hot dogs!"]):has('animal')?pick(["Pandas! They're so cute.","Penguins!","Giraffes, they're so tall!"]):has('colour','color')?pick(['Blue!','Pink!','Green!','Purple!']):has('game')?pick(["Tag!","Hide and seek!","Turbo Dash on the NOVA console!"]):has('place')?pick(["The theme park!","The aquarium!","The zoo!"]):pick(["Hmm, hard to choose!","Ooh, I have lots of favourites!"]),invite:false,follow:0,num:0};
+ if(has('do you have money','do you have any money','are you rich','how much money'))return{reply:e.cop?"Just my police pay!":pick(["Just a little bit!","Enough for an ice cream!","Not much, I'm saving up."]),invite:false,follow:0,num:0};
+ if(has('where do you live','wheres your house','where is your house','where your house'))return{reply:e.cop?"I live at the police station! Well, almost.":e.res?pick(["I live in the suburbs! Want to come over sometime?","In a house in the suburbs. Ask me to come over and maybe I'll invite you!"]):pick(["I don't live around here, I'm just visiting!","Far away! I'm just visiting the city today."]),invite:false,follow:0,num:0};
  if(has('stop following','go away','go home','leave me','stay here','wait here','dont follow')){fol=-1;r=e.follow>T?pick(["Okay, see you later!","Alright, I'll stay here.","No problem, bye for now!"]):"Okay!"}
  else if(has('house','home','come over','your place','invite')&&!pl)
   {if(P.invite&&e.res&&P.invite.h===e.res.h)r="You're already invited! Follow the green arrow.";else if(e.cop)r="I'm on duty, sorry! But please only go into houses when you're invited.";else if(!e.res)r="I don't live around here, sorry! Try asking someone in the suburbs.";else if(wanted)r="Hmm, the police are after you... maybe another time!";
@@ -1668,7 +1689,6 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
  else if(pl&&has('like','love','fun','good','cool'))r=pick(["Yes! I love "+pl[2]+"!","I think "+pl[2]+" is really fun!","It's one of my favourite places!"]);
  else if(pl&&ask)r=has('swim')?pick(["Yes! I love swimming. Want to go to the pool together?","I can swim like a fish! Let's go to the pool sometime."]):pick(["Yes! Want to go to "+pl[2]+" together?","Sure! I love "+pl[2]+"."]);
  else if(pl)r=pick([pl[2].replace(/^./,c=>c.toUpperCase())+" is "+pl[3]+". Want to go together?","Oh, "+pl[2]+"! That place is great."]);
- else if(has('favourite','favorite'))r=has('food')?pick(["Pizza, for sure!","Ice cream from the theme park!","Hot dogs!"]):has('animal')?pick(["Pandas! They're so cute.","Penguins!","Giraffes, they're so tall!"]):has('colour','color')?pick(['Blue!','Pink!','Green!','Purple!']):has('game')?pick(["Tag!","Hide and seek!","Turbo Dash on the NOVA console!"]):pick(["Hmm, hard to choose!","Ooh, I have lots of favourites!"]);
  else if(has('how old','your age'))r="Old enough to ride the roller coaster!";
  else if(has('what are you doing','what you doing','whatcha doing','what are you up to'))r=e.cop?"Keeping the city safe!":pick(["Just going for a walk.","Looking for my friend.","Heading to the theme park later!","Enjoying the sunshine!"]);
  else if(has('friend'))r=pick(["Of course we can be friends!","Yes! Friends forever!","I'd like that!"]);
@@ -1679,20 +1699,21 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
  else if(has('bye','see you','later','goodbye'))r=pick(['Bye! See you around!','Goodbye!','Take care!']);
  else if(has(' pet',' dog',' cat',' bunny'))r="I love pets! You can get one at the pet shop.";
  else if(has('do you like','do you love'))r=pick(["Yes, I really do!","Hmm, it's okay.","I love it!","Not really, to be honest."]);
+ else if(/^\s*(what|why|how|who|when|which)\b/.test(q))r=has('why')?pick(["Hmm, good question! I'm not sure why.","I don't know, it's just how it is!","No idea, to be honest!"]):pick(["Hmm, I'm not sure!","Good question! I don't really know.","I don't know, sorry! Maybe ask someone else?"]);
  else if(ask)r=pick(["Yes, sure!","Hmm, I don't think so.","Maybe! Why not?","Of course!","Not right now, sorry.","I'm not sure, what do you think?"]);
  else if(has('thank'))r=pick(["You're welcome!","Any time!","No problem!"]);
  else r=pick(["Cool!","Oh really? Tell me more!","Ha, that's fun!","Nice!","That sounds great!"]);
  return{reply:r,invite:inv,follow:fol,num}}
 async function chatSend(t){const c=CHAT;if(!c||c.busy)return;t=t.trim().slice(0,160);if(!t)return;const e=c.e;e.chat.push({who:'me',t});chatLine('me',t);c.busy=true;const ty=chatLine('them typing','...');
  let out=null;
- if(SAMPLE){try{const hist=e.chat.slice(-10).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n');
+ if(SAMPLE&&!/money|cash|dollar|coin|\$|bucks|food|snack|hungry|eat/i.test(t)){try{const hist=e.chat.slice(-10).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n');
    const prompt='You are '+e.nm+', a '+roleOf(e)+' in "City Gun Battle", a cartoon video game played by a kid. Stay in character. Reply in 1-2 short sentences, friendly and fun, suitable for children (no swearing, nothing scary, never ask for or share real personal information).'+
     (e.hostile&&!e.cop?' You are a cheeky rival who wants to battle the player, but keep it playful.':'')+(e.cop?' As police, you keep the peace; the player is '+(wanted?'currently WANTED by police, so tell them to behave and turn themselves in':'not in trouble')+'.':'')+
     ' Game world: '+chatFacts()+'. '+(e.res?'You live in a house in the suburbs. If the player asks to visit or come to your house, you may say yes or no as you like'+(wanted?' (but say no, since police are after them)':'')+'.':'You do not have a house the player can visit.')+
     '\nConversation so far:\n'+hist+'\nRespond as JSON only: {"reply": string, "invite": boolean}. Set invite true ONLY if you are a suburbs resident and you agree right now that the player can come to your house.';
    const v=await SAMPLE.json(prompt,{modelTier:'quick',cache:false});if(v&&typeof v.reply==='string')out={reply:v.reply.slice(0,300),invite:!!v.invite}}catch(x){if(x&&x.code==='not_granted')SAMPLE=null}}
  if(!out){await new Promise(r=>setTimeout(r,450+Math.random()*500));out=ruleReply(e,t)}
- ty.remove();if(CHAT!==c){c.busy=false;return}e.chat.push({who:'them',t:out.reply});chatLine('them',out.reply);c.busy=false;
+ ty.remove();if(CHAT!==c){c.busy=false;return}e.chat.push({who:'them',t:out.reply});chatLine('them',out.reply);c.busy=false;if(out.coins)chatLine('sys','💵 '+e.nm+' gave you $'+out.coins+'!');if(out.food)chatLine('sys','🍎 '+e.nm+' gave you a '+out.food.toLowerCase()+'! It\'s in your food bag.');
  if(out.num&&e.num&&!PH.contacts.some(c=>c.num===e.num)){PH.contacts.push({n:e.nm,num:e.num});savePH();chatLine('sys','📱 '+e.nm+' ('+e.num+') was added to your phone contacts!')}
  if(out.follow===1&&!e.cop&&foes.includes(e)){e.follow=T+150;if(e.onCall&&flat(e.p,P.p)>45){for(let k=0;k<30;k++){const a=Math.random()*6.28,q=V(P.p.x+Math.cos(a)*30,P.p.z+Math.sin(a)*30);if(free(q,.8)){e.p.copy(q);e.home=null;break}}}chatLine('sys',e.onCall?'🚶 '+e.nm+' is coming to find you!':'👣 '+e.nm+' is following you!')}else if(out.follow===-1)e.follow=0;
  if(out.invite&&e.res&&!wanted&&!e.hostile&&foes.includes(e)&&!(P.invite&&P.invite.h===e.res.h)){INV.e=e;acceptInvite();chatLine('sys','🏠 '+e.nm+' invited you over! Follow the green arrow to their house.')}}
@@ -1983,13 +2004,13 @@ function phThread(num){const who=PH.contacts.find(c=>c.num===num);if(!who)return
  const send=()=>{const t=inp.value.trim();if(!t||PHS.typing)return;inp.value='';txAdd(num,'me',t);draw();sfx('tick');PHS.typing=1;const ty=pel('div','tx them','...',box);box.scrollTop=1e6;
   setTimeout(()=>{PHS.typing=0;const out=txReply(num,who,t);txAdd(num,'them',out.reply);if(out.sys)txAdd(num,'sys',out.sys);if(PHS.thread===num&&document.body.contains(box))draw();else{ty.remove();toast('💬 '+who.n+': '+out.reply,'#2ec4b6')}},900+Math.random()*1200)};
  go.onclick=send;PHS.sendTxt=send;PHS.thread=num;setTimeout(()=>{try{inp.focus()}catch(x){}},50)}
-function txReply(num,who,t){let e=foes.find(f=>f.num===num);const live=!!e;if(!e)e={nm:who.n,num,p:V(0,0,0),onCall:true};const was=e.onCall;e.onCall=true;let out=ruleReply(e,t);e.onCall=was;let sys='';
+function txReply(num,who,t){let e=foes.find(f=>f.num===num);const live=!!e;if(!e){e=TXGHOST[num]||(TXGHOST[num]={nm:who.n,num,p:V(0,0,0)})}const was=e.onCall;e.onCall=true;let out=ruleReply(e,t);e.onCall=was;let sys=out.coins?'💵 '+who.n+' sent you $'+out.coins+'!':out.food?'🍎 '+who.n+' had a '+out.food.toLowerCase()+' delivered to your food bag!':'';
  if(out.follow===1){if(!live)out.reply=pick(["I'm busy at home today, sorry! Maybe next time.","I can't come right now, sorry!"]);else if(!e.cop){e.follow=T+150;if(flat(e.p,P.p)>45){for(let k=0;k<30;k++){const a=Math.random()*6.28,q=V(P.p.x+Math.cos(a)*30,P.p.z+Math.sin(a)*30);if(free(q,.8)){e.p.copy(q);e.home=null;break}}}sys='🚶 '+who.n+' is coming to find you!'}}
  else if(out.follow===-1&&live)e.follow=0;
  if(out.invite&&live&&e.res&&!wanted&&!(P.invite&&P.invite.h===e.res.h)){INV.e=e;acceptInvite();sys='🏠 '+who.n+' invited you over! Follow the green arrow.'}else if(out.invite)out.reply="Sorry, I'm not home right now!";
  return{reply:out.reply,sys}}
 // your contacts text you now and then
-const TXIN={t:120+Math.random()*120};
+const TXGHOST={};const TXIN={t:120+Math.random()*120};
 function updTexts(dt){if(!PH.contacts.length||(TXIN.t-=dt)>0)return;TXIN.t=150+Math.random()*150;const c=pick(PH.contacts);
  const t=pick(["Hey! What are you up to?","Want to go to the theme park later?","Have you been to the zoo yet? The pandas are so cute!","I just got a new high score on Turbo Dash!","Hi! Hope you're having a fun day!","Did you see the new movie at the cinema?","Want to hang out at the pool?","The bakery has fresh donuts today!","Be careful, I saw police near the city!"]);
  txAdd(c.num,'them',t);if(state==='phone'&&PHS.thread===c.num&&!PHS.pc){phThread(c.num)}else toast('💬 New text from '+c.n+': '+t,'#2ec4b6');sfx('tick')}
