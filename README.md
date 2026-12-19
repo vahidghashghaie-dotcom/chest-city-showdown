@@ -107,6 +107,8 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 
 People answer what you actually ask. Ask for money ("can you give me some money?") and they say yes or no; if they say yes, they give you a few dollars (friends who are following you are more generous). Ask for food when you're hungry and they might give you something for your food bag. You can also ask where they live, their favourite things, and more. You can ask the same things by text message.
 
+People reply to what you actually say: tell them how you feel, what you like, what you have or what you did, and they answer to match. They remember what they just asked you (like "How about you?" or "What's your name?") and understand your answer, and they'll remember your name.
+
 ## Zoo and jumping castle
 - **Zoo:** in the north-east (take the trail north from the east side of the city). Eight enclosures: elephants, giraffes, zebras, lions, pandas, bears, rhinos and penguins (with their own pool). The zoo animals wander their enclosures safely behind the fences. There are benches to sit on.
 - **Jumping castle:** in the south-east (trail south from the east side of the city). Climb in and you bounce automatically; hold Space for a super bounce! Some kids are bouncing there too.
@@ -147,6 +149,9 @@ Neighbours inside their houses sit on their beds and sofas, sit on the floor to 
 
 ## People talking to each other
 Townspeople stop and chat with each other (you'll see speech bubbles), sometimes swap phone numbers, and then call or text each other later.
+
+## Driving accidents
+Bumping into people, animals or walls with a car is an accident, so you don't become wanted. But if the police find you, an officer walks over and gives you a fine ($5 for crashing, $10 for hitting someone or an animal, $20 for hitting a police officer).
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.

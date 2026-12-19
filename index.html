@@ -1050,7 +1050,7 @@ function updZoo(dt){if(!P)return;const zn=P.p.x>70&&P.p.z<-100,bn=P.p.x>75&&P.p.
  if(bn&&!KIDS.length)makeKids();for(const k of KIDS){k.g.visible=bn;if(!bn)continue;k.ph+=dt;const h=Math.abs(Math.sin(k.ph*2.6))*2.2;k.g.position.y=.6+h;k.g.rotation.y+=dt*.6}}
 const PSG=[];for(const[k,px,pz]of PSHOW)for(let n=0;n<2;n++){const m=petModel(k);m.g.position.set(px+(n?.8:-.8),0,pz+(n?.5:-.4));m.g.rotation.y=rnd(0,6.28);S.add(m.g);PSG.push({m,ph:RNG()*7,k})}
 function animalAt(p){for(const a of ANIM)if(a.fly?p.distanceTo(a.p)<.9:(flat(p,a.p)<a.r*.75&&p.y<a.ht))return a;return null}
-function hurtA(a,d,src){if(!ANIM.includes(a))return;const byP=!src,selfDef=byP&&a.charged;if(byP&&!selfDef)crime(1);if(selfDef&&!a.sdMsg){a.sdMsg=1;toast('The '+a.kind+' attacked you first, so fighting back is self-defence.','#4cc9f0')}else if(!src.crim){src.crim=true;if(T-crimMsgT>8){crimMsgT=T;toast('Someone is hurting the animals! Police are on the way.','#4cc9f0')}}a.hp-=d;if(byP)a.angry=20;a.hitT=.12;if(!a.bar)a.bar=hpBar();sfx('tick');
+function hurtA(a,d,src){if(!ANIM.includes(a))return;const byP=!src&&!CARHIT,selfDef=byP&&a.charged;if(byP&&!selfDef)crime(1);if(selfDef&&!a.sdMsg){a.sdMsg=1;toast('The '+a.kind+' attacked you first, so fighting back is self-defence.','#4cc9f0')}else if(!src.crim){src.crim=true;if(T-crimMsgT>8){crimMsgT=T;toast('Someone is hurting the animals! Police are on the way.','#4cc9f0')}}a.hp-=d;if(byP)a.angry=20;a.hitT=.12;if(!a.bar)a.bar=hpBar();sfx('tick');
  if(a.hp<=0){ANIM.splice(ANIM.indexOf(a),1);S.remove(a.g);S.remove(a.bar.g);sfx('pop');if(byP){score+=50;if(!selfDef&&(state==='play'||state==='phone')&&!P.jail){wanted=3;wantT=30;copLethal=true;crimeCool=1.5;toast('POLICE: You killed an animal! Officers are drawing real guns!','#e63946');sfx('siren')}}const c=a.p.clone();if(!a.fly)c.y=1.5;
   for(let k=0;k<22;k++)part(CG,pick(['#ffe066','#ffffff','#7bd36b','#ff9f1c','#4ee6ff']),c,rv(6,4),1.1,1,1,18);
   for(let k=0;k<6;k++)part(PG,0xffffff,c,rv(2,1),.5,.5,1.8,0,.8);const k=a.kind;if(state==='play'||state==='phone')later.push({t:30,f:()=>spawnAnimal(k)})}}
@@ -1217,7 +1217,7 @@ function boom(p,rad,dmg,byFoe){shake=Math.max(shake,byFoe?.25:.35);sfx('boom',by
 let hmT=0;
 function hurt(t,d,byFoe,head){if(t===P){if(state!=='play'||P.ride||P.jail)return;P.hp-=d;$('hurt').style.opacity=.9;setTimeout(()=>$('hurt').style.opacity=0,120);sfx('ouch');
   if(P.hp<=0){P.hp=0;gameOver()}return}
- if(!byFoe&&!t.shot&&!t.hitByPlayer&&!t.crim)crime(1,t.calm?'You attacked a peaceful person!':'You attacked first!');if(!byFoe){t.hitByPlayer=true;if(t.calm)t.fleeT=8;else t.hostile=true;t.bar.f.material.color.set('#ff4d6d')}t.hp-=d;t.hitT=.12;$('ret').classList.add('hit');clearTimeout(hmT);hmT=setTimeout(()=>$('ret').classList.remove('hit'),110);sfx('tick');
+ if(!byFoe&&!CARHIT&&!t.shot&&!t.hitByPlayer&&!t.crim)crime(1,t.calm?'You attacked a peaceful person!':'You attacked first!');if(!byFoe&&CARHIT&&!t.hostile){t.fleeT=3}else if(!byFoe){t.hitByPlayer=true;if(t.calm)t.fleeT=8;else t.hostile=true;t.bar.f.material.color.set('#ff4d6d')}t.hp-=d;t.hitT=.12;$('ret').classList.add('hit');clearTimeout(hmT);hmT=setTimeout(()=>$('ret').classList.remove('hit'),110);sfx('tick');
  if(head){$('hm').style.opacity=1;setTimeout(()=>$('hm').style.opacity=0,500)}
  if(t.hp<=0)kill(t,head)}
 function kill(e,head){const i=foes.indexOf(e);if(i<0)return;foes.splice(i,1);S.remove(e.g);S.remove(e.bar.g);sfx('pop');
@@ -1453,6 +1453,12 @@ function rideUpdate(dt){const o=P.ride.step(dt);cam.position.set(o.x,o.y,o.z);ca
 // ---------- police
 const COPS=[];let wanted=0,wantT=0,crimeCool=0;
 let crimMsgT=-99,copLethal=false;
+let CARHIT=false,CRASHT=0;
+function ticket(amt,why){if(wanted||P.jail||!P)return;const first=!P.ticket;if(first)P.ticket={amt:0,why,until:0,cop:null};const t=P.ticket;t.amt=Math.min(50,t.amt+amt);t.why=why;t.until=T+150;
+ if(first)toast(COPS.some(c=>flat(c.p,P.p)<70)?'🚔 A police officer saw that! They\'re coming to give you a fine.':'Careful! If the police find you, you\'ll get a fine.','#4cc9f0')}
+function updTicket(dt){const t=P&&P.ticket;if(!t)return;if(wanted||P.jail||T>t.until){P.ticket=null;return}let best=null,bd=70;for(const c of COPS){if(c===TOMB.c)continue;const q=flat(c.p,P.p);if(q<bd){bd=q;best=c}}t.cop=best}
+function payTicket(){const t=P.ticket;if(!t)return;P.ticket=null;const m=Math.min(P.coins|0,t.amt);P.coins=(P.coins|0)-m;sfx('tick');
+ toast('🚔 POLICE: '+t.why+' That\'s a $'+t.amt+' fine'+(m<t.amt?' (you only had $'+m+')':'')+'. Drive carefully!','#4cc9f0')}
 function crime(n,why){if(state!=='play'||P.jail)return;if(crimeCool>0&&n<2)return;crimeCool=1.5;const was=wanted;wanted=Math.min(3,wanted+n);wantT=25;
  if(!was){toast(why?'POLICE: '+why+' Stop right there!':'POLICE: Stop right there!','#4cc9f0');sfx('siren')}}
 function copSpot(){for(let k=0;k<40;k++){const p=V(pick(LANES)+rnd(-3,3),rnd(-H+8,H-8));if(Math.random()<.5){const t=p.x;p.x=p.z;p.z=t}if(free(p,1)&&(!P||flat(p,P.p)>20))return p}return V(lane(1),lane(1))}
@@ -1477,11 +1483,12 @@ function hurtCop(c,d){if(!COPS.includes(c))return;crime(2);c.hp-=d;c.hitT=.12;sf
 const hurtN=(x,d)=>x.cop?hurtCop(x,d):hurtA(x,d);
 function copDest(c){const lx=LANES.reduce((a,b)=>Math.abs(b-c.p.x)<Math.abs(a-c.p.x)?b:a),lz=LANES.reduce((a,b)=>Math.abs(b-c.p.z)<Math.abs(a-c.p.z)?b:a),cl=v=>Math.max(-H+6,Math.min(H-6,v));
  c.dest=Math.abs(c.p.x-lx)<Math.abs(c.p.z-lz)?V(lx+rnd(-3,3),cl(c.p.z+pick([-1,1])*rnd(15,34))):V(cl(c.p.x+pick([-1,1])*rnd(15,34)),lz+rnd(-3,3))}
-function updCops(dt){updTomb(dt);crimeCool-=dt;for(const c of COPS)c.rh=(c.rh||0)-dt;if(wanted){wantT-=dt;if(wantT<=0){wanted=0;copLethal=false;toast('POLICE: OK, you can go. Be kind to animals!','#4cc9f0')}}
+function updCops(dt){updTomb(dt);updTicket(dt);crimeCool-=dt;for(const c of COPS)c.rh=(c.rh||0)-dt;if(wanted){wantT-=dt;if(wantT<=0){wanted=0;copLethal=false;toast('POLICE: OK, you can go. Be kind to animals!','#4cc9f0')}}
  for(const c of COPS){const dx=P.p.x-c.p.x,dz=P.p.z-c.p.z,d=Math.hypot(dx,dz)||1;let vx=0,vz=0,sp=3;
   let crimE=null,cd=90;for(const e of foes)if(e.crim){const q=flat(e.p,c.p);if(q<cd){cd=q;crimE=e}}const chaseP=wanted&&d<110&&!P.ride&&!P.jail&&!P.hide;
   if(crimE&&(!chaseP||cd<d)){c.yaw=Math.atan2(crimE.p.x-c.p.x,crimE.p.z-c.p.z);vx=Math.sin(c.yaw);vz=Math.cos(c.yaw);sp=6.4;if(cd<1.9){jailFoe(crimE);if(crimE.intruder)toast('POLICE: We caught the intruder in your house!','#4cc9f0');else if(crimE.poachCaught)toast(foes.some(f=>f.poachCaught)?'POLICE: We caught a poacher!':'POLICE: We caught all the poachers! The animals are safe now.','#4cc9f0');else if(crimE.trespass&&flat(crimE.p,P.p)<70)toast("POLICE: We arrested the person who went into someone else's house!",'#4cc9f0');continue}
    const hh=MYH;if(hh&&Math.abs(crimE.p.x-hh.x)<4.2&&Math.abs(crimE.p.z-hh.z)<4.2&&!(Math.abs(c.p.x-hh.x)<4&&Math.abs(c.p.z-hh.z)<4)){const front=Math.sign(c.p.x-hh.x)===hh.f&&Math.abs(c.p.z-hh.z)<1.1,tx=hh.x+hh.f*(front?2:6.2),ex=tx-c.p.x,ez=hh.z-c.p.z,el=Math.hypot(ex,ez)||1;vx=ex/el;vz=ez/el;c.yaw=Math.atan2(vx,vz)}}
+  else if(P.ticket&&P.ticket.cop===c&&!chaseP&&!P.jail){c.yaw=Math.atan2(dx,dz);if(d<3.6){payTicket()}else{vx=dx/d;vz=dz/d;sp=5.6}}
   else if(T<polCallT&&!chaseP&&d>5){c.yaw=Math.atan2(dx,dz);vx=dx/d;vz=dz/d;sp=6.2}
   else if(chaseP){if(!copLethal&&d<1.9&&P.p.y<1.5&&!P.drive){arrestPlayer();continue}c.yaw=Math.atan2(dx,dz);if(d>(copLethal?10:1.4)){vx=dx/d;vz=dz/d;sp=6.2}
    const hh=P.inHouse;if(hh&&!copLethal&&!(Math.abs(c.p.x-hh.x)<4&&Math.abs(c.p.z-hh.z)<4)){const front=Math.sign(c.p.x-hh.x)===hh.f&&Math.abs(c.p.z-hh.z)<1.1,tx=hh.x+hh.f*(front?2:6.2),ex=tx-c.p.x,ez=hh.z-c.p.z,el=Math.hypot(ex,ez)||1;vx=ex/el;vz=ez/el;c.yaw=Math.atan2(vx,vz);sp=6.2;c.det=0}
@@ -1723,9 +1730,84 @@ const PLACES=[['pool',['pool','swim'],'the swimming pool','north of the city, ne
  ['park',['theme park','park','ride','roller','ferris','food'],'the theme park','south of the city'],['pyramid',['pyramid','egypt','tomb'],'the pyramid','in the desert to the east'],
  ['river',['river','desert'],'the desert river','in the desert to the east'],['police',['police','jail'],'the police station','north of the city'],
  ['suburbs',['suburb','houses'],'the suburbs','west of the city'],['jungle',['jungle','forest'],'the jungle','all around the edge of the map']];
+// ---------- smarter chat: answers that fit what you said, and remembers what they just asked you
+const PNAME={n:''};try{PNAME.n=localStorage.getItem('ccs-pname')||''}catch(e){}
+const YES=/^\s*(yes|yeah|yep|yup|sure|ok|okay|of course|definitely|alright|sounds good|lets go|why not|ya|yea)\b/,NO=/^\s*(no|nope|nah|not really|no thanks|maybe later|not now)\b/;
+const GOODW=['good','great','fine','ok','okay','happy','awesome','amazing','well','alright','not bad','excellent','fantastic','super','cool'],BADW=['sad','bad','tired','sick','not good','not great','terrible','awful','upset','bored','angry','lonely','not well'];
+function cap(s){return s.replace(/^./,c=>c.toUpperCase())}
+function afterWord(q,words){for(const w of words){const i=q.indexOf(' '+w+' ');if(i>=0){const r=q.slice(i+w.length+2).trim().replace(/[?!.,]+$/,'').trim();if(r)return r}}return''}
+function ctxReply(e,q,has){const k=e.lastQ;e.lastQ=null;if(!k)return null;const t=q.trim();
+ if(k==='feel'){if(BADW.some(w=>q.includes(' '+w)))return pick(["Oh no! I hope you feel better soon.","Aww, sorry to hear that. Want to go to the theme park to cheer up?","Oh no! Maybe a donut from the bakery will help?"]);
+  if(GOODW.some(w=>q.includes(' '+w))||YES.test(t))return pick(["Glad to hear that!","Yay! That's great!","Awesome! It's a great day!"]);return null}
+ if(k==='name'){if(/\?/.test(q))return null;let n=afterWord(q,['my name is','im','i am','its','call me'])||t;n=n.split(/\s+/)[0].replace(/[^a-z\-]/gi,'');if(!n||n.length>14||YES.test(n)||NO.test(n))return null;n=cap(n);PNAME.n=n;try{localStorage.setItem('ccs-pname',n)}catch(x){}return pick(["Nice to meet you, "+n+"!","Hi "+n+"! That's a cool name.","Great to meet you, "+n+"! I'm "+e.nm+"."])}
+ if(k.startsWith('go:')){const where=k.slice(3);if(YES.test(t))return{r:pick(["Yay! Let's go to "+where+"! Lead the way.","Great! I'll follow you to "+where+"."]),fol:1};if(NO.test(t))return pick(["Okay, maybe another time!","No problem!"]);return null}
+ if(k==='come'){if(YES.test(t))return{r:pick(["Okay, I'm on my way!","Be right there!"]),fol:1};if(NO.test(t))return"Okay! Talk to you later.";return null}
+ if(k==='guess')return pick(["Wow, really?! That's amazing!","No way! That's so cool!","Haha, I didn't see that coming!"]);
+ if(k==='yn'){if(YES.test(t))return pick(["Awesome!","Cool!","Nice!"]);if(NO.test(t))return pick(["Oh, okay!","You should try it sometime!"]);return null}
+ return null}
+function smartTalk(e,q,has,t){const s=q.trim(),isQ=/\?/.test(t);const N=PNAME.n;
+ if(has('my name is','call me')||(/^\s*(im|i am) [a-z]+\s*$/.test(s)&&!GOODW.concat(BADW,['hungry','scared','lost','home','back','here','ready','fine','sorry','busy','rich','poor','strong','fast']).some(w=>s.endsWith(w)))){
+  let n=afterWord(q,['my name is','call me','im','i am']).split(/\s+/)[0].replace(/[^a-z\-]/gi,'');if(n&&n.length<15){n=cap(n);PNAME.n=n;try{localStorage.setItem('ccs-pname',n)}catch(x){}return pick(["Nice to meet you, "+n+"! I'm "+e.nm+".","Hi "+n+"! I'm "+e.nm+". Cool name!"])}}
+ if(has('whats my name','do you know my name','who am i'))return N?pick(["You're "+N+"!","Of course! You're "+N+"."]):"Hmm, you haven't told me yet! What's your name?";
+ if(has('i love you'))return pick(["Aww, thanks! You're a great friend!","That's sweet! You're a good friend too."]);
+ if(has('sorry'))return pick(["That's okay!","Don't worry about it!","No problem, it's all good."]);
+ if(has('good night','goodnight'))return pick(["Good night! Sleep well!","Night night! See you tomorrow."]);
+ if(has('good morning'))return pick(["Good morning! Did you sleep well?","Morning! It's a lovely day."]);
+ if(has('what time','whats the time'))return"It's "+clkText().replace(/^\S+ /,'').replace(' · ',' on ')+".";
+ if(has('is it night','is it day'))return isNight()?"It's night time! Watch out for thieves.":"It's day time! The sun is out.";
+ if(has('where am i'))return"You're in the "+({city:'city',park:'theme park',desert:'desert',suburb:'suburbs',jungle:'jungle'}[biomeOf(P.p.x,P.p.z)]||'city')+"! Press H if you want to go home.";
+ if(has('who are you','tell me about you','about yourself'))return"I'm "+e.nm+"! "+(e.cop?"I'm a police officer.":e.res?"I live in the suburbs and I love the theme park.":"I like walking around the city.");
+ if(has('guess what')){e.lastQ='guess';return pick(["What?! Tell me!","Ooh, what?"])}
+ if(has('do you have a pet','do you have pets','do you have a dog','do you have a cat'))return pick(["I have a goldfish called Bubbles!","No, but I really want a puppy!","I have a cat. She sleeps all day!"]);
+ if(has('are you married','do you have a wife','do you have a husband'))return pick(["Not yet!","No, I'm not married.","Haha, no! Not yet."]);
+ if(has('where do you work','do you have a job','whats your job','what do you do'))return e.cop?"I'm a police officer!":pick(["I don't have a job right now.","I'm looking for a job!","I'm on holiday at the moment!"]);
+ // feelings
+ if(/\b(im|i am|i feel|feeling)\b/.test(s)){
+  if(has(' sad',' upset',' lonely',' crying',' unhappy'))return pick(["Oh no, why are you sad? I hope you feel better soon.","Aww. Want to be friends? That might help!","Sorry you're feeling down. Want to go to the theme park?"]);
+  if(has(' happy',' excited',' great',' awesome',' good'))return pick(["Yay! That's great to hear!","Awesome! I'm happy too!","Nice! Good vibes!"]);
+  if(has(' bored'))return pick(["Bored? Try the roller coaster at the theme park!","You could go to the zoo! The pandas are fun.","Have you been to the cinema? There are some great movies!"]);
+  if(has(' tired',' sleepy'))return isNight()?"It's late! You should go home and sleep in your bed.":"Maybe have a rest! You can sleep in your bed at night.";
+  if(has(' scared',' afraid',' frightened'))return pick(["Don't worry, the police keep us safe!","It's okay! Stay close to me.","Just stay away from the jungle at night!"]);
+  if(has(' lost'))return"Look at the map in the corner! Press H to go home.";
+  if(has(' sick',' hurt'))return pick(["Oh no! Eating some food will make you feel better. Press X!","Get well soon! Try eating something."]);
+  if(has(' angry',' mad'))return pick(["Take a deep breath! It'll be okay.","Oh no, what happened?"]);}
+ if(has('how are you','how r u','hows it going','how are u','whats up')){e.lastQ='feel';return pick(["I'm great, thanks! How about you?","Pretty good! How are you?","A bit tired, but happy! How about you?"])}
+ // compliments and rude words
+ if(/\b(you are|youre|ur|you look)\b/.test(s)){
+  if(has('nice','cool','funny','kind','awesome','pretty','smart','best','great','amazing','cute','sweet','friendly'))return pick(["Aww, thank you! You're nice too!","Thanks! That made my day!","You're so kind! Thank you!"]);
+  if(has('dumb','stupid','ugly','mean','weird','annoying','idiot','bad','boring','silly'))return pick(["Hey, that's not very nice!","That's a bit mean...","Ouch! Let's be kind to each other."]);}
+ // things you like / have / did / will do
+ if(!isQ){let x=afterWord(q,['i really love','i love','i really like','i like','i enjoy']);if(x)return pick(["Me too! I love "+x+"!","Really? "+cap(x)+" is great!","Cool! I like "+x+" too.",cap(x)+"? Nice choice!"]);
+  x=afterWord(q,['i have a','i have an','i got a','i got an','i bought a','i bought an','i have']);if(x)return /dog|cat|bunny|turtle|pet|puppy|kitten/.test(x)?pick(["Aww, I love pets! What's its name?","A "+x+"? So cute!"]):pick(["Wow, a "+x+"? That's cool!","Lucky! I want a "+x+" too.","Nice, a "+x+"!"]);
+  x=afterWord(q,['i won','i beat']);if(x)return pick(["Congratulations! That's awesome!","Wow, you won? Well done!","Amazing! You're so good!"]);
+  x=afterWord(q,['i found']);if(x)return pick(["Wow, you found "+x+"? Lucky you!","Cool! Where did you find it?"]);
+  x=afterWord(q,['im going to','i am going to','im gonna','i will']);if(x)return pick(["Have fun!","Ooh, sounds fun! Good luck!","Nice! Tell me how it goes."]);
+  x=afterWord(q,['i want a','i want an','i want to','i want']);if(x)return pick(["I hope you get "+x+"!","Ooh, "+x+" sounds nice!","Me too!"]);
+  x=afterWord(q,['my favourite','my favorite']);if(x)return pick(["Ooh, good choice!","That's a great favourite!","Nice! Mine is pizza."]);
+  x=afterWord(q,['i live']);if(x)return"Cool! I've been near there.";
+  x=afterWord(q,['i made','i built']);if(x)return pick(["Wow, you made that? You're so creative!","Cool! Can I see it?"]);}
+ if(/^\s*(ok|okay|cool|nice|awesome|great|alright|k|sure)\s*[!.]*\s*$/.test(s))return pick(["😊","Yeah!","Cool cool.","Great!"]);
+ if(/^\s*(lol|haha+|hehe+|lmao)\b/.test(s))return pick(["Haha!","Hehe, that's funny!","😂"]);
+ if(YES.test(s)&&s.split(' ').length<4)return pick(["Okay!","Great!","Cool!"]);
+ if(NO.test(s)&&s.split(' ').length<4)return pick(["Oh, okay.","Alright then!","No problem!"]);
+ // topics
+ if(!isQ){if(has(' gun',' weapon',' shoot'))return"Be careful with that! The police don't like it when people get hurt.";
+  if(has(' police',' cop'))return e.cop?"That's me! Stay safe out there.":"The police are nice if you follow the rules!";
+  if(has(' car',' drive'))return"Cars are cool! Press F next to one to drive it.";
+  if(has(' chest'))return"Chests have weapons and money inside! Have you found any?";
+  if(has(' movie',' cinema'))return"The cinema has great movies! Have you seen the monster one?";
+  if(has(' school'))return"I liked school! Especially lunch time.";
+  if(has(' game',' console',' arcade'))return"I love games! Turbo Dash is my favourite.";
+  if(has(' monster',' godzilla'))return"Monsters are scary! But cool in movies.";
+  if(has(' dog',' cat',' pet',' bunny',' turtle'))return"Aww, I love animals! The pet shop has lots of cute ones.";
+  if(has(' weather',' sunny',' rain'))return"It's lovely weather today!";
+  if(has(' birthday'))return"Happy birthday! 🎂 The bakery has birthday cakes!";}
+ return''}
+function setLastQ(e,r){const keep=e.lastQ==='guess';e.lastQ=/how about you\?|how are you\?/i.test(r)?'feel':/what's your name\?/i.test(r)?'name':/want me to come to you\?/i.test(r)?'come':(r.match(/want to go to (.+?) together\?/i)||[])[1]?'go:'+r.match(/want to go to (.+?) together\?/i)[1]:/(have you|do you want|want to|are you)[^?]*\?$/i.test(r)?'yn':keep?'guess':null}
 function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',has=(...w)=>w.some(x=>q.includes(x));let r='',inv=false,fol=0,num=0;
  const pl=PLACES.find(p=>p[1].some(w=>q.includes(w))),ask=has('?',' can you',' could you',' will you',' would you',' do you',' are you',' wanna',' want to',' lets ',' shall we',' should we');
  if(e.hostile&&!e.cop)return{reply:pick(["I'm not here to chat!","You'll never beat me!","Ha! Nice try.","Talk is cheap. Let's battle!"]),invite:false};
+ if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);{const c=ctxReply(e,q,has);if(c){const o=typeof c==='string'?{r:c}:c;const out={reply:o.r,invite:false,follow:o.fol&&!e.cop&&!wanted?1:0,num:0};setLastQ(e,out.reply);return out}}
  const begs=has('give me','can i have','could i have','can i get','lend me','borrow','spare','can you give','could you give','will you give','would you give','pay me','i need','gimme','share');
  if(begs&&has('money','cash','dollar','coin','$','bucks')){let g=0;
   if(e.cop)r="Sorry, police can't hand out money! Try opening chests, they often have cash inside.";
@@ -1757,11 +1839,11 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
   if(Math.random()<.7)return{reply:pick(["Yes! A sleepover! I'll come with you.","Yay! Let's go to your house!","I'd love to! Lead the way!"]),invite:false,follow:1,sleepGuest:1,num:0};
   return{reply:pick(["My parents said no, sorry!","Not tonight, I'm too tired.","Maybe next time!"]),invite:false,follow:0,num:0}}
  if(has('stop following','go away','go home','leave me','stay here','wait here','dont follow')){fol=-1;r=e.follow>T?pick(["Okay, see you later!","Alright, I'll stay here.","No problem, bye for now!"]):"Okay!"}
- else if(has('house','home','come over','your place','invite')&&!pl)
+ else if(has('your house','your home','your place','come over','invite','visit you','come to yours','your hous')&&!pl)
   {if(P.invite&&e.res&&P.invite.h===e.res.h)r="You're already invited! Follow the green arrow.";else if(e.cop)r="I'm on duty, sorry! But please only go into houses when you're invited.";else if(!e.res)r="I don't live around here, sorry! Try asking someone in the suburbs.";else if(wanted)r="Hmm, the police are after you... maybe another time!";
    else if(Math.random()<.6){inv=true;r=pick(["Sure! Come on over, it's the house with the green arrow.","Yes, of course! I'll see you there.","I'd love that! Follow the green arrow to my house."])}else r=pick(["Not today, sorry! My house is a mess.","Maybe later! I'm busy right now.","Sorry, not right now!"])}
  else if(pl&&has('where','how do i get','how to get','find the','which way'))r=pick(['','Easy! '])+pl[2].replace(/^./,c=>c.toUpperCase())+' is '+pl[3]+'.';
- else if(has('follow me','come with me','come along','hang out','come too','with me')||(pl&&has(' go ',' going',' lets',' wanna',' want to',' come to',' take you',' visit',' together')))
+ else if(has('follow me','come with me','come along','hang out','come too','with me')||(pl&&has(' lets',' wanna',' want to',' come to',' take you',' visit',' together',' shall we',' should we',' with me')))
   {const where=pl?pl[2]:'';if(e.cop)r=pl?"I'm on duty, so I can't come to "+where+". Have fun!":"Sorry, I'm on patrol right now!";else if(wanted)r="Hmm, the police are looking for you. I'd better not!";
    else if(Math.random()<.75){fol=1;r=pl?pick(["Yes! I love "+where+". Lead the way!","Sure, let's go to "+where+"! I'll follow you.","Ooh, "+where+"? Count me in!"]):pick(["Sure, I'll come with you!","Okay, lead the way!","Let's go!"])}
    else r=pl?pick(["Sorry, I can't go to "+where+" right now.","Maybe another day! I'm busy.","Not today, I'm a bit tired."]):pick(["Sorry, I can't right now.","Maybe later!"])}
@@ -1769,6 +1851,7 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
  else if(e.onCall&&has('where are you'))r="I'm in the "+({city:'city',park:'theme park',desert:'desert',suburb:'suburbs',jungle:'jungle'}[biomeOf(e.p.x,e.p.z)]||'city')+"! Want me to come to you?";
  else if(e.onCall&&has('come here','come to me','come over','meet me'))
   {if(wanted)r="Hmm, I heard the police are after you. Not right now!";else if(Math.random()<.75){fol=1;r=pick(["Okay, I'm on my way!","Sure, I'll come find you!","Be right there!"])}else r="Sorry, I'm busy right now. Maybe later!"}
+ else if((r=smartTalk(e,q,has,t))){}
  else if(has('name'))r="I'm "+e.nm+"! What's your name?";
  else if(has('how are you','how r u','how are u','hows it going','whats up'))r=pick(["I'm great, thanks! How about you?","Pretty good! Lovely weather today.","A bit tired, but happy!"]);
  else if(has(' hello',' hi ',' hey',' hi!',' sup ',' yo ')||q.trim()==='hi')r=pick(['Hello!','Hi there!','Hey! How are you?']);
@@ -1790,7 +1873,7 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
  else if(ask)r=pick(["Yes, sure!","Hmm, I don't think so.","Maybe! Why not?","Of course!","Not right now, sorry.","I'm not sure, what do you think?"]);
  else if(has('thank'))r=pick(["You're welcome!","Any time!","No problem!"]);
  else r=pick(["Cool!","Oh really? Tell me more!","Ha, that's fun!","Nice!","That sounds great!"]);
- return{reply:r,invite:inv,follow:fol,num}}
+ setLastQ(e,r);return{reply:r,invite:inv,follow:fol,num}}
 async function chatSend(t){const c=CHAT;if(!c||c.busy)return;t=t.trim().slice(0,160);if(!t)return;const e=c.e;e.chat.push({who:'me',t});chatLine('me',t);c.busy=true;const ty=chatLine('them typing','...');
  let out=null;
  if(SAMPLE&&!/money|cash|dollar|coin|\$|bucks|food|snack|hungry|eat/i.test(t)){try{const hist=e.chat.slice(-10).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n');
@@ -2253,12 +2336,13 @@ function drive(dt){const c=P.drive;let th=(keys.KeyW||keys.ArrowUp?1:0)-(keys.Ke
  const acc=th>0?(c.spd<0?30:15):th<0?(c.spd>0?-30:-10):0;c.spd+=acc*Math.abs(th)*dt;c.spd*=1-(th?.25:1.1)*dt;if(keys.Space)c.spd*=1-4*dt;
  c.spd=Math.max(-11,Math.min(28,c.spd));if(Math.abs(c.spd)<.05&&!th)c.spd=0;
  const ny=c.yaw+sv*dt*2.1*Math.max(-1,Math.min(1,c.spd/7)),nx=c.p.x+Math.sin(ny)*c.spd*dt,nz=c.p.z+Math.cos(ny)*c.spd*dt;
- if(carBlocked(c,nx,nz,ny)){if(Math.abs(c.spd)>8){shake=Math.max(shake,.3);sfx('heavy',.5)}c.spd*=-.3}else{c.p.x=nx;c.p.z=nz;c.yaw=ny}
+ if(carBlocked(c,nx,nz,ny)){if(Math.abs(c.spd)>8){shake=Math.max(shake,.3);sfx('heavy',.5);if(T>CRASHT){CRASHT=T+3;ticket(5,'Careless driving! You crashed your car.')}}c.spd*=-.3}else{c.p.x=nx;c.p.z=nz;c.yaw=ny}
  c.g.rotation.y=c.yaw;c.st+=(sv*.5-c.st)*Math.min(1,dt*8);c.wheels.forEach((w,i)=>{w.rotation.x+=c.spd*dt/.45;if(i<2)w.rotation.y=c.st});
  if(Math.abs(c.spd)>5)for(const e of foes.slice())if(!(e.rh>0)&&inCar(e.p.x,e.p.z,c,.6)){e.rh=.6;const f=V(Math.sin(c.yaw),Math.cos(c.yaw));
-  e.p.addScaledVector(f,2*Math.sign(c.spd));hurt(e,Math.abs(c.spd)*7+20,false,false);shake=Math.max(shake,.25)}
- if(Math.abs(c.spd)>5)for(const c2 of COPS.slice())if(!(c2.rh>0)&&inCar(c2.p.x,c2.p.z,c,.6)){c2.rh=.6;hurtCop(c2,Math.abs(c.spd)*7+20)}
- if(Math.abs(c.spd)>5)for(const a of ANIM.slice())if(!a.fly&&!(a.rh>0)&&inCar(a.p.x,a.p.z,c,.4+a.r*.4)){a.rh=.6;hurtA(a,Math.abs(c.spd)*7+20);shake=Math.max(shake,.3)}
+  e.p.addScaledVector(f,2*Math.sign(c.spd));const dm=Math.abs(c.spd)*7+20;CARHIT=true;hurt(e,e.hostile?dm:Math.min(dm,Math.max(0,e.hp-8)),false,false);CARHIT=false;shake=Math.max(shake,.25);
+  if(!e.hostile&&!e.crim){if(e.g)bubble&&flat(e.p,P.p)<40&&bubble(e,pick(['Ouch! Watch out!','Hey! Be careful!','Ow! Slow down!']));setTimeout(()=>{if(e.bub&&!e.talk&&!e.ph)bubble(e,null)},2500);ticket(10,'You hit someone with your car.')}}
+ if(Math.abs(c.spd)>5)for(const c2 of COPS.slice())if(!(c2.rh>0)&&inCar(c2.p.x,c2.p.z,c,.6)){c2.rh=.6;c2.hp=Math.max(10,c2.hp-15);c2.hitT=.12;sfx('tick');ticket(20,'You hit a police officer with your car!')}
+ if(Math.abs(c.spd)>5)for(const a of ANIM.slice())if(!a.fly&&!(a.rh>0)&&inCar(a.p.x,a.p.z,c,.4+a.r*.4)){a.rh=.6;CARHIT=true;hurtA(a,Math.min(Math.abs(c.spd)*7+20,Math.max(0,a.hp-6)));CARHIT=false;shake=Math.max(shake,.3);ticket(10,'You hit an animal with your car.')}
  P.p.set(c.p.x,0,c.p.z);P.yaw=c.yaw;
  const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw);tv.set(c.p.x-fx*9.5,4.6,c.p.z-fz*9.5);cam.position.lerp(tv,1-Math.exp(-dt*5));
  if(shake>0){cam.position.x+=rnd(-1,1)*shake*.3;shake=Math.max(0,shake-dt*2)}cam.lookAt(c.p.x+fx*5,1.4,c.p.z+fz*5);
