@@ -123,6 +123,7 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
   - **Sword Clash:** sword battles; win money to buy better swords (up to the Fire Sword). ▼ blocks.
   - **Deep Dive:** dive for treasure, avoid jellyfish, sharks and eels, and get back to the surface before your air runs out. Treasure only counts once you're back at the surface.
 - **Camera:** click to take a photo of the game world; see them in **Photos** (up to 12 are kept).
+- You can keep walking with the phone out: WASD to walk, arrow keys to turn (not while playing a phone game). The world keeps going too, so watch out!
 - Your apps, contacts, game progress and photos are kept between games.
 
 ## Piano

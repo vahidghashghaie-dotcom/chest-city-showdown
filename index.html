@@ -1036,10 +1036,10 @@ function updZoo(dt){if(!P)return;const zn=P.p.x>70&&P.p.z<-100,bn=P.p.x>75&&P.p.
 const PSG=[];for(const[k,px,pz]of PSHOW)for(let n=0;n<2;n++){const m=petModel(k);m.g.position.set(px+(n?.8:-.8),0,pz+(n?.5:-.4));m.g.rotation.y=rnd(0,6.28);S.add(m.g);PSG.push({m,ph:RNG()*7,k})}
 function animalAt(p){for(const a of ANIM)if(a.fly?p.distanceTo(a.p)<.9:(flat(p,a.p)<a.r*.75&&p.y<a.ht))return a;return null}
 function hurtA(a,d,src){if(!ANIM.includes(a))return;const byP=!src,selfDef=byP&&a.charged;if(byP&&!selfDef)crime(1);if(selfDef&&!a.sdMsg){a.sdMsg=1;toast('The '+a.kind+' attacked you first, so fighting back is self-defence.','#4cc9f0')}else if(!src.crim){src.crim=true;if(T-crimMsgT>8){crimMsgT=T;toast('Someone is hurting the animals! Police are on the way.','#4cc9f0')}}a.hp-=d;if(byP)a.angry=20;a.hitT=.12;if(!a.bar)a.bar=hpBar();sfx('tick');
- if(a.hp<=0){ANIM.splice(ANIM.indexOf(a),1);S.remove(a.g);S.remove(a.bar.g);sfx('pop');if(byP){score+=50;if(!selfDef&&state==='play'&&!P.jail){wanted=3;wantT=30;copLethal=true;crimeCool=1.5;toast('POLICE: You killed an animal! Officers are drawing real guns!','#e63946');sfx('siren')}}const c=a.p.clone();if(!a.fly)c.y=1.5;
+ if(a.hp<=0){ANIM.splice(ANIM.indexOf(a),1);S.remove(a.g);S.remove(a.bar.g);sfx('pop');if(byP){score+=50;if(!selfDef&&(state==='play'||state==='phone')&&!P.jail){wanted=3;wantT=30;copLethal=true;crimeCool=1.5;toast('POLICE: You killed an animal! Officers are drawing real guns!','#e63946');sfx('siren')}}const c=a.p.clone();if(!a.fly)c.y=1.5;
   for(let k=0;k<22;k++)part(CG,pick(['#ffe066','#ffffff','#7bd36b','#ff9f1c','#4ee6ff']),c,rv(6,4),1.1,1,1,18);
-  for(let k=0;k<6;k++)part(PG,0xffffff,c,rv(2,1),.5,.5,1.8,0,.8);const k=a.kind;if(state==='play')later.push({t:30,f:()=>spawnAnimal(k)})}}
-function updAnimals(dt){const live=P&&state==='play';if(live)updTrips(dt);for(const a of ANIM.slice()){a.t+=dt;a.cool-=dt;a.hitT=(a.hitT||0)-dt;a.rh=(a.rh||0)-dt;
+  for(let k=0;k<6;k++)part(PG,0xffffff,c,rv(2,1),.5,.5,1.8,0,.8);const k=a.kind;if(state==='play'||state==='phone')later.push({t:30,f:()=>spawnAnimal(k)})}}
+function updAnimals(dt){const live=P&&(state==='play'||state==='phone');if(live)updTrips(dt);for(const a of ANIM.slice()){a.t+=dt;a.cool-=dt;a.hitT=(a.hitT||0)-dt;a.rh=(a.rh||0)-dt;
  if(a.trip&&!(a.angry>0)){tripStep(a,dt);continue}if(a.trip){a.g.rotation.x=0;a.sw=0}
  const d=live?flat(a.p,P.p):99;if(a.aggro&&live&&!(a.angry>0)&&d<(a.arng||15)&&!P.drive&&!P.ride&&!P.hide&&!P.swim&&!P.jail&&P.p.y<1.5&&biomeOf(P.p.x,P.p.z)==='jungle'){a.angry=10;a.charged=true;if(T-(a.snT||-9)>6){a.snT=T;sfx('roar');if(d<12)toast(a.kind==='bear'?'A bear is attacking you!':'A rhino is charging at you!','#e63946')}}
  if(a.angry>0){a.angry-=dt;if(!live||d>45||(a.aggro&&biomeOf(P.p.x,P.p.z)!=='jungle'))a.angry=0}const mad=a.angry>0;
@@ -1252,7 +1252,7 @@ function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidt
 function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.innerHTML='WANTED <b>'+'★'.repeat(wanted)+'☆'.repeat(3-wanted)+'</b>'}else wv.style.display='none';$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'linear-gradient(#ff8a9b,#ff4d6d)':'';$('hpn').textContent=Math.ceil(P.hp);
  $('sc').textContent='Score '+score;$('wv').textContent='Wave '+wave;$('fo').textContent='Enemies '+(foes.filter(e=>e.fighter).length+toSpawn);$('kl').textContent='KOs '+kills;$('cn').textContent='$'+(P.coins|0);$('fd').textContent='Food '+(P.food?P.food.length:0)+(P.food&&P.food.length?' (X)':'');$('bg').textContent='Bag '+(P.bag?P.bag.length:0);$('ptn').textContent=PET?'Pet: '+PET.name:'';
  const a=P.ammo[P.cur];$('ammo').textContent=GUNS[P.cur].n+'  '+(a===Infinity?'∞':a);
- $('hint').style.display=!touch&&!locked&&!noLock?'block':'none';drawMap()}
+ $('hint').style.display=!touch&&!locked&&!noLock&&state!=='phone'?'block':'none';drawMap()}
 
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:(P.hide||P.swim||P.dive)?0:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
@@ -1285,7 +1285,7 @@ confirmBtn($('menuRestart'),'Restart game (clears saved progress)',fullRestart);
 let rsT=0;$('restart').onclick=()=>{const b=$('restart');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to restart';clearTimeout(rsT);
  rsT=setTimeout(()=>{delete b.dataset.ok;b.textContent='Restart'},3000);return}delete b.dataset.ok;b.textContent='Restart';fullRestart()};
 $('pauseB').onclick=()=>{try{document.exitPointerLock()}catch(e){}pause()};
-function gameOver(){state='over';firing=false;if(eng){try{eng.o.stop()}catch(e){}eng=null}clearSave();try{document.exitPointerLock()}catch(e){}let best=0;
+function gameOver(){if(state==='phone'){phStopGame();$('phone').style.display='none'}state='over';firing=false;if(eng){try{eng.o.stop()}catch(e){}eng=null}clearSave();try{document.exitPointerLock()}catch(e){}let best=0;
  try{best=+localStorage.getItem('ccs-best')||0;if(score>best){best=score;localStorage.setItem('ccs-best',score)}}catch(e){}
  setTimeout(()=>{$('fs').textContent=score;$('fd').textContent=`You reached wave ${wave} with ${kills} KOs and the ${GUNS[P.own.lastIndexOf(1)].n}. Best score: ${best}.`;
   $('over').style.display='grid';$('hud').style.display='none';$('ret').style.display='none';VM.visible=false;SL.el.style.display='none'},900)}
@@ -1784,7 +1784,7 @@ function phHome(){PHS.scr='home';phStopGame();const s=$('phScr');s.innerHTML='';
  const g=pel('div','phGrid',undefined,s);const app=(ic,n,c,fn)=>{const b=pel('button','phApp',undefined,g);pel('span','phIc',ic,b).style.background=c;pel('span','phNm',n,b);b.onclick=fn};
  app('📞','Phone','#06d6a0',phDial);app('👥','Contacts','#4cc9f0',phContacts);app('🛍️','App Store','#3a86ff',phStore);app('📷','Camera','#6c757d',camOn);app('🖼️','Photos','#ff70a6',phPhotos);
  for(const id of PH.apps)if(GAMESAPP[id])app(GAMESAPP[id].ic,GAMESAPP[id].n,GAMESAPP[id].c,()=>phGame(id));
- pel('div','phHint','Esc or P to put the phone away',s)}
+ pel('div','phHint','WASD walk · arrows turn · Esc or P put it away',s)}
 // --- calls
 function phDial(){const b=phScreen('Phone',phHome);const disp=pel('div','phDisp','',b);let num='';const upd=()=>disp.textContent=num||'Enter a number';upd();
  const pad=pel('div','phPad',undefined,b);for(const k of['1','2','3','4','5','6','7','8','9','*','0','#']){const x=pel('button','phKey',k,pad);x.onclick=()=>{if(num.length<10){num+=k;if(num.length===3&&num!=='000'&&!num.includes('-'))num+='-';upd();sfx('tick')}}}
@@ -1820,13 +1820,14 @@ function phPhotos(){const b=phScreen('Photos',phHome);if(!PHOTOS.length){pel('p'
 function phStopGame(){if(PHS.raf)cancelAnimationFrame(PHS.raf);PHS.raf=0;PHS.game=null;PHS.dialKey=null}
 function phGame(id){const b=phScreen(GAMESAPP[id].n,phHome);const cv=pel('canvas','phCanvas',undefined,b);cv.width=260;cv.height=380;const info=pel('div','phInfo','',b);const pad=pel('div','phPadG',undefined,b);
  const btns=[['L','◀'],['U','▲'],['D','▼'],['R','▶'],['A','A']];for(const[k,t]of btns){const x=pel('button','phGK',t,pad);x.addEventListener('pointerdown',e=>{e.preventDefault();phK[k]=1});for(const ev of['pointerup','pointerleave','pointercancel'])x.addEventListener(ev,()=>phK[k]=0)}
- const G={id,cv,cx:cv.getContext('2d'),info,b,t:0,prev:{}};PHS.game=G;({dig:digInit,sword:swInit,dive:dvInit})[id](G);let last=performance.now();
+ for(const k of PHWALK)keys[k]=false;const G={id,cv,cx:cv.getContext('2d'),info,b,t:0,prev:{}};PHS.game=G;({dig:digInit,sword:swInit,dive:dvInit})[id](G);let last=performance.now();
  const loop=now=>{if(PHS.game!==G)return;const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;({dig:digStep,sword:swStep,dive:dvStep})[id](G,dt);for(const k in phK)G.prev[k]=phK[k];PHS.raf=requestAnimationFrame(loop)};PHS.raf=requestAnimationFrame(loop)}
 const tap=(G,k)=>phK[k]&&!G.prev[k];
+const PHWALK=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Space']);
 const PHKEY={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',Space:'A',Enter:'A'};
 addEventListener('keydown',e=>{if(state!=='phone')return;if(e.code==='Escape'||e.code==='KeyP'&&!PHS.dialKey){phClose();e.preventDefault();e.stopPropagation();return}
  if(PHS.dialKey&&(/^Digit/.test(e.code)||e.code==='Backspace'||e.code==='Enter')){PHS.dialKey(e.code);e.preventDefault();e.stopPropagation();return}
- if(PHS.game&&PHKEY[e.code]){phK[PHKEY[e.code]]=1;e.preventDefault()}e.stopPropagation()},true);
+ if(PHS.game&&PHKEY[e.code]){phK[PHKEY[e.code]]=1;e.preventDefault()}else if(!PHS.game&&PHWALK.has(e.code)){keys[e.code]=true;e.preventDefault()}e.stopPropagation()},true);
 addEventListener('keyup',e=>{if(PHKEY[e.code])phK[PHKEY[e.code]]=0});
 // Dig Deep
 const ORES=[null,{n:'Dirt',c:'#8d5524',h:1},{n:'Stone',c:'#8d99ae',h:3},{n:'Coal',c:'#343a40',h:2,v:2,dot:'#111'},{n:'Iron',c:'#8d99ae',h:4,v:5,dot:'#e9c46a'},{n:'Gold',c:'#8d99ae',h:6,v:12,dot:'#ffd23f'},{n:'Diamond',c:'#6c757d',h:9,v:30,dot:'#4cc9f0'},{n:'Ruby',c:'#495057',h:12,v:60,dot:'#e63946'}];
@@ -2162,8 +2163,8 @@ function common(dt){updCops(dt);updJail(dt);
   s.m.position.copy(s.p);if(s.spin)s.m.rotation.y+=dt*28;
   if(s.wv){s.sm-=dt;if(s.sm<=0){s.sm=.03;part(PG,pick([0xc77dff,0x4ee6ff,0xffffff]),s.p,rv(1,.5),.4,.18,.02,0)}}
   if(s.rk){if(s.home)s.m.lookAt(tv.copy(s.p).add(s.v));s.sm-=dt;if(s.sm<=0){s.sm=.03;part(PG,0xeeeeee,s.p,rv(.5,.5),.6,.25,.8,0,.7)}}
-  if(hit){if(s.rk){s.p.addScaledVector(s.v,-.02);boom(s.p,s.rad,s.dmg,s.foe)}else{if(tgt===P&&s.cop){if(!P.jail&&state==='play'&&!P.ride){P.hp=Math.max(5,P.hp-s.dmg);$('hurt').style.opacity=.6;setTimeout(()=>$('hurt').style.opacity=0,120);if(P.hp<=25)arrestPlayer()}}else if(tgt)hurt(tgt,s.dmg*(head?2:1),s.foe,head);if(tgtA)hurtN(tgtA,s.dmg);if(tgtX)hurtA(tgtX,s.dmg*3,s.src);if(tgt||tgtA||s.life>0)spark(s.p,s.foe?0xff3355:0xffffff)}
-   S.remove(s.m);shots.splice(i,1);if(state!=='play')return}}
+  if(hit){if(s.rk){s.p.addScaledVector(s.v,-.02);boom(s.p,s.rad,s.dmg,s.foe)}else{if(tgt===P&&s.cop){if(!P.jail&&(state==='play'||state==='phone')&&!P.ride){P.hp=Math.max(5,P.hp-s.dmg);$('hurt').style.opacity=.6;setTimeout(()=>$('hurt').style.opacity=0,120);if(P.hp<=25)arrestPlayer()}}else if(tgt)hurt(tgt,s.dmg*(head?2:1),s.foe,head);if(tgtA)hurtN(tgtA,s.dmg);if(tgtX)hurtA(tgtX,s.dmg*3,s.src);if(tgt||tgtA||s.life>0)spark(s.p,s.foe?0xff3355:0xffffff)}
+   S.remove(s.m);shots.splice(i,1);if(state!=='play'&&state!=='phone')return}}
  for(let i=chests.length-1;i>=0;i--){const c=chests[i];c.star.rotation.y+=dt*2.5;c.star.position.y=(c.inside?2.4:3)+Math.sin(T*3+i)*.25;
   if(!c.open&&flat(P.p,c.p)<1.9&&Math.abs(P.p.y-c.p.y)<1.4)openChest(c);
   if(c.open){c.open+=dt;c.lid.rotation.x=-Math.min(1,c.open*3)*1.9;c.beam.visible=c.star.visible=false;if(c.open>1.6){S.remove(c.g);chests.splice(i,1)}}}
@@ -2187,7 +2188,7 @@ function adapt(ms){if(document.hidden)return;fAvg+=(ms-fAvg)*.1;fN++;
  else if(fAvg<20&&T-lastQ>4){lastQ=T;if(!shadowsOn&&PR>=1){shadowsOn=true;sun.castShadow=true}else if(PR<Math.min(devicePixelRatio,1.25)){PR=Math.min(Math.min(devicePixelRatio,1.25),PR/.8);R.setPixelRatio(PR);size()}fN=0}}
 let camFar=125,lastFT=performance.now();
 function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adapt(nowFT-lastFT);lastFT=nowFT;const dt=Math.min(.05,clock.getDelta());T+=dt;
- if(state==='play')update(dt);else if(state==='cinema')updCinema(dt);else if(state==='games')updGames(dt);updAqua(dt);updParts(dt);if(state==='play'||state==='menu'){updAnimals(dt);updRides(dt)}
+ if(state==='play'||state==='phone')update(dt);else if(state==='cinema')updCinema(dt);else if(state==='games')updGames(dt);updAqua(dt);updParts(dt);if(state==='play'||state==='phone'||state==='menu'){updAnimals(dt);updRides(dt)}
  S.fog.near=state==='menu'?70:Math.min(30,camFar*.25);S.fog.far=state==='menu'?200:camFar;cam.far=state==='menu'?300:camFar+10;cam.updateProjectionMatrix();
  if(state==='menu'){const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
  R.render(S,cam)}
