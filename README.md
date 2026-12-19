@@ -153,6 +153,12 @@ Townspeople stop and chat with each other (you'll see speech bubbles), sometimes
 ## Driving accidents
 Bumping into people, animals or walls with a car is an accident, so you don't become wanted. But if the police find you, an officer walks over and gives you a fine ($5 for crashing, $10 for hitting someone or an animal, $20 for hitting a police officer).
 
+## Town life
+- **Chapel** (south-west, next to the furniture store): once a day, two townspeople walk down the aisle and get married. Watch the vows and the confetti. Married couples sometimes have a baby (you'll see the parent carrying it), and a couple of days later the baby grows up and starts school.
+- **School** (south-east, next to the jumping castle): kids walk to school in the morning, sit at their desks with a teacher at the front, walk home at 3 PM and play outside until bedtime.
+- **Jobs:** many neighbours have jobs at the **office** (north-west), the school, the furniture store or the food mart. They walk to work in the morning, work until 5 PM (shopkeepers stand behind the counters) and then go home.
+- Ask people "are you married?", "do you have kids?" or "where do you work?".
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

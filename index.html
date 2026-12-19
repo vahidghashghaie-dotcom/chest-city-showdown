@@ -413,7 +413,9 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
 
 // ---------- jungle
 let MYH=null;
-const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},ZOO={x1:84,x2:153,z1:-155,z2:-114},BCL={x1:90,x2:120,z1:116,z2:150},JC={x1:98,x2:112,z1:124,z2:138},FST={x1:-116,x2:-88,z1:120,z2:144,h:6},FSLOT={x1:-120,x2:-84,z1:116,z2:148},FURNK={x:-95,z:124.5,y:0,furnshop:1},FMS={x1:126,x2:152,z1:120,z2:144,h:6},FMLOT={x1:122,x2:156,z1:116,z2:148},BAKK={x:132,z:124.5,y:0,mart:'bakery'},GROK={x:146,z:124.5,y:0,mart:'grocery'},LOTS=[CN,PLOT,AQLOT,PSLOT,ZOO,BCL,FSLOT,FMLOT],PETK={x:-63,z:-125.5,y:0,petshop:1},
+const SCSEATS=[],OFSEATS=[];for(const z of[127,130.5,134])for(const x of[67,70.5,77.5,81])SCSEATS.push({x,z,yaw:0});for(const z of[-150.5,-147,-143.5])for(const x of[-140,-135,-125,-120])OFSEATS.push({x,z,yaw:Math.PI});
+const CN={x1:22,x2:46,z1:-144,z2:-118,h:8},PLOT={x1:52,x2:84,z1:-146,z2:-118},AQ={x1:-49,x2:-19,z1:-150,z2:-120,h:7},AQLOT={x1:-53,x2:-15,z1:-154,z2:-116},PSH={x1:-84,x2:-56,z1:-144,z2:-122,h:6},PSLOT={x1:-88,x2:-52,z1:-148,z2:-118},ZOO={x1:84,x2:153,z1:-155,z2:-114},BCL={x1:90,x2:120,z1:116,z2:150},JC={x1:98,x2:112,z1:124,z2:138},FST={x1:-116,x2:-88,z1:120,z2:144,h:6},FSLOT={x1:-120,x2:-84,z1:116,z2:148},FURNK={x:-95,z:124.5,y:0,furnshop:1},FMS={x1:126,x2:152,z1:120,z2:144,h:6},FMLOT={x1:122,x2:156,z1:116,z2:148},BAKK={x:132,z:124.5,y:0,mart:'bakery'},GROK={x:146,z:124.5,y:0,mart:'grocery'},CHB={x1:-81,x2:-63,z1:121,z2:141,h:6,floor:'#f8edeb'},CHLOT={x1:-85,x2:-62.5,z1:116,z2:146},SCB={x1:63,x2:85,z1:121,z2:143,h:6,floor:'#cde7f0'},SCLOT={x1:62.5,x2:88,z1:116,z2:148},OFB={x1:-144,x2:-116,z1:-154,z2:-137,h:7,floor:'#e9ecef'},OFLOT={x1:-150,x2:-108,z1:-157,z2:-133.5},
+ LOTS=[CN,PLOT,AQLOT,PSLOT,ZOO,BCL,FSLOT,FMLOT,CHLOT,SCLOT,OFLOT],PETK={x:-63,z:-125.5,y:0,petshop:1},
  inCineA=(x,z,m=0)=>LOTS.some(a=>x>a.x1-m&&x<a.x2+m&&z>a.z1-m&&z<a.z2+m),
  RX1=112,RX2=156,RZ=x=>51+3.5*Math.sin(x*.13),inRiver=(x,z,m=0)=>x>RX1-m&&x<RX2+m&&Math.abs(z-RZ(x))<2.6+m,PL={x1:59,x2:77,z1:-139,z2:-127},
  TRAP={x:134,z:-3.6,y:0,trap:1},DIVEB={x:59-1.6,z:-133,y:0,dive:1},CRY={x:136,y:-12,z:0},CINEK={x:27.5,z:-120.6,y:0,cine:1};
@@ -839,6 +841,32 @@ addDoor('x',-104,120,2,4,-103,120);{const g2=addDoor('x',-100,120,2,4,-101,120);
  fridge(150.8,140.5,0,-1);fridge(150.8,138.5,0,-1);
  flush();sign('FOOD MART','#e63946',Xd,5.2,FMS.z1-.85,Math.PI,6.4);sign('BAKERY','#f4a261',133,3,FMS.z2-.3,Math.PI,4);sign('GROCERIES','#2a9d8f',145,3,FMS.z2-.3,Math.PI,4.6)}
 addDoor('x',137,120,2,4,138,120);{const g2=addDoor('x',141,120,2,4,140,120);g2.children[0].geometry=new THREE.BoxGeometry(1.96,3.94,.1).translate(-1,1.97,0);g2.children.slice(1).forEach(k=>k.position.x=-1.7);DOORS[DOORS.length-1].flip=true}
+// chapel, school and office
+function dblDoor(cx,cz){addDoor('x',cx-2,cz,2,4,cx-1,cz);const g2=addDoor('x',cx+2,cz,2,4,cx+1,cz);g2.children[0].geometry=new THREE.BoxGeometry(1.96,3.94,.1).translate(-1,1.97,0);g2.children.slice(1).forEach(k=>k.position.x=-1.7);DOORS[DOORS.length-1].flip=true}
+function hall(B,Xd,wall,roof,doorSouth){const m=mat(wall);pb(B.floor,(B.x1+B.x2)/2,-.04,(B.z1+B.z2)/2,B.x2-B.x1,.06,B.z2-B.z1);
+ slab(B.x1-.2,B.z1,B.x1+.2,B.z2,0,B.h,m);slab(B.x2-.2,B.z1,B.x2+.2,B.z2,0,B.h,m);const dz=doorSouth?B.z2:B.z1,oz=doorSouth?B.z1:B.z2;
+ slab(B.x1,oz-.2,B.x2,oz+.2,0,B.h,m);slab(B.x1,dz-.2,Xd-2,dz+.2,0,B.h,m);slab(Xd+2,dz-.2,B.x2,dz+.2,0,B.h,m);slab(Xd-2,dz-.2,Xd+2,dz+.2,4,B.h,m);
+ slab(B.x1-.6,B.z1-.6,B.x2+.6,B.z2+.6,B.h,B.h+.4,mat(roof),false)}
+{BUCK=new Map();
+ // chapel
+ const C=CHB;hall(C,-72,'#fdfcf7','#ff8fab',false);pb('#e63946',-72,.0,131,1.8,.03,19);
+ for(const z of[125,131,137])for(const x of[C.x1-.24,C.x2+.24])pb('#ffc8dd',x,1.6,z,.06,2.2,1.4);
+ slab(C.x1-3,C.z1-3,C.x1+.6,C.z1+.6,0,10,mat('#fdfcf7'));BK(mat('#ff8fab'),new THREE.ConeGeometry(2.7,3.6,4).rotateY(Math.PI/4).translate(C.x1-1.2,11.8,C.z1-1.2));BK(mat('#ffd166'),new THREE.BoxGeometry(.25,1.4,.25).translate(C.x1-1.2,14.2,C.z1-1.2));BK(mat('#ffd166'),new THREE.BoxGeometry(.9,.25,.25).translate(C.x1-1.2,14.3,C.z1-1.2));
+ for(let z=125;z<=135;z+=2.5)for(const x of[-77,-67]){pb('#8b5a2b',x,0,z,6,.5,.8);pb('#8b5a2b',x,.5,z+.36,6,.6,.12);addBox(x-3,z-.4,x+3,z+.45,1)}
+ pb('#ffffff',-72,0,139.4,3,1,1);pb('#ffd166',-72,1,139.4,3.1,.06,1.1);addBox(-73.5,138.9,-70.5,139.9,1.1);
+ for(const s of[-1,1])pb('#ffffff',-72+s*1.9,0,138.4,.25,1.3,.25);BK(mat('#ff70a6'),new THREE.TorusGeometry(1.9,.16,6,20,Math.PI).translate(-72,1.3,138.4));
+ for(let i=0;i<9;i++){const a=i/8*Math.PI;BK(mat(['#ffffff','#ffafcc','#ffd166'][i%3]),new THREE.SphereGeometry(.22,8,6).translate(-72+Math.cos(a)*1.9,1.3+Math.sin(a)*1.9,138.25))}
+ // school
+ const Sc=SCB;hall(Sc,74,'#ffe8a3','#e63946',false);for(const wx of[66.5,70,78,81.5])pb('#a9dcff',wx,1.5,Sc.z1-.25,2.4,1.6,.06);
+ pb('#2d6a4f',74,1.1,Sc.z2-.3,7,2.2,.1);pb('#8b5a2b',74,1,Sc.z2-.32,7.3,.12,.16);pb('#8b5a2b',74,0,139.2,2.4,.8,1);addBox(72.8,138.7,75.2,139.7,.9);
+ for(const s of SCSEATS){pb('#d4a373',s.x,0,s.z+.62,1.1,.72,.65);pb('#457b9d',s.x,0,s.z,.6,.45,.55);pb('#457b9d',s.x,.45,s.z-.3,.6,.55,.08)}
+ for(const[x,z,c]of[[66,145.5,'#06d6a0'],[82,145.5,'#ff4d6d']]){pb('#adb5bd',x-.8,0,z,.12,1.6,.12);pb('#adb5bd',x+.8,0,z,.12,1.6,.12);pb(c,x,1.5,z,1.8,.12,.12)}
+ // office
+ const O=OFB;hall(O,-130,'#cfd8e3','#3d5a80',true);for(const wx of[-140,-136,-124,-120])pb('#a9dcff',wx,1.6,O.z2+.25,2.6,1.8,.06);for(const wx of[-140,-134,-128,-122])pb('#a9dcff',wx,1.6,O.z1-.25,2.6,1.8,.06);
+ for(const s of OFSEATS){pb('#e9ecef',s.x,0,s.z-.75,1.6,.74,.8);pb('#1b1b2f',s.x,.74,s.z-.95,.8,.5,.06);pb(bmat('#4cc9f0'),s.x,.79,s.z-.91,.7,.4,.02);pb('#3d405b',s.x,0,s.z,.6,.45,.6);addBox(s.x-.8,s.z-1.15,s.x+.8,s.z-.35,.8)}
+ pb('#8b5a2b',-130,0,O.z2-3.2,3,1.1,1);pb('#ffd166',-130,1.1,O.z2-3.2,3,.08,1);addBox(-131.5,O.z2-3.7,-128.5,O.z2-2.7,1.2);
+ flush();sign('CHAPEL','#ff70a6',-72,5,C.z1-.3,Math.PI,5);sign('SCHOOL','#3a86ff',74,5,Sc.z1-.3,Math.PI,5);sign('OFFICE','#457b9d',-130,5.5,O.z2+.3,0,5)}
+dblDoor(-72,CHB.z1);dblDoor(74,SCB.z1);dblDoor(-130,OFB.z2);
 const AQF=[],AQG=new THREE.Group(),AQC=V((AQ.x1+AQ.x2)/2,(AQ.z1+AQ.z2)/2);S.add(AQG);
 {BUCK=new Map();
  // swimming pool
@@ -1279,7 +1307,7 @@ function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').st
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
 function start(cont){try{startInner(cont)}catch(e){if(cont){clearSave();try{startInner(false);toast('Your old save could not load, so here is a new game','#fff');return}catch(e2){showErr(e2.message);return}}showErr(e.message)}}
 function validSave(sv){return sv&&typeof sv==='object'&&Array.isArray(sv.own)&&Array.isArray(sv.ammo)&&isFinite(sv.wave)&&sv.wave>=1}
-function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();NIGHT.on=null;if(!cont){CLK.m=8*60;CLK.day=1;saveClk()}P=newPlayer();
+function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();NIGHT.on=null;if(!cont){CLK.m=8*60;CLK.day=1;saveClk();TOWN.reset=true;TOWN.day=0;WED.day=0;WED.cur=null}P=newPlayer();
  let sv=cont?loadSave():null;if(sv&&!validSave(sv))sv=null;wave=0;score=0;kills=0;toSpawn=0;between=0;
  if(sv){wave=Math.floor(sv.wave)-1;score=+sv.score||0;kills=+sv.kills||0;P.hp=isFinite(sv.hp)&&sv.hp>0?Math.min(100,sv.hp):100;const am=sv.ammo.map(a=>a<0?Infinity:a);
   if(sv.v===3){GUNS.forEach((g,i)=>{P.own[i]=sv.own[i]?1:i?0:1;P.ammo[i]=isFinite(am[i])||am[i]===Infinity?am[i]:g.ammo});P.cur=P.own[sv.cur]?sv.cur:0;if(inJailA(sv.x,sv.z)){sv.x=0;sv.z=JS.z2+2.5}
@@ -1548,7 +1576,7 @@ function dogSwim(pt,dt){const g=pt.m.g,w=P.swim;
  g.position.set(pt.p.x,-.32+Math.sin(pt.t*4)*.04,pt.p.z);g.rotation.y=pt.yaw;g.rotation.x=0;PETT.x=pt.p.x;PETT.z=pt.p.z;PETT.y=0;pt.p.y=0;
  if(!DRIP){DRIP=RIP.clone();DRIP.material=RIP.material.clone();S.add(DRIP)}DRIP.visible=true;const ph=(pt.t*.6)%1;DRIP.position.set(pt.p.x,.15,pt.p.z);DRIP.scale.setScalar(.6+ph);DRIP.material.opacity=.6*(1-ph);return true}
 // anyone who goes into a house that isn't theirs is arrested (unless they were invited)
-function houseCheck(e,dt){if(e.cop||e.crim||e.shopper)return;if((e.htT=(e.htT||0)-dt)>0)return;e.htT=.3;
+function houseCheck(e,dt){if(e.cop||e.crim||e.shopper||e.wk||e.wed)return;if((e.htT=(e.htT||0)-dt)>0)return;e.htT=.3;
  for(const h of HOUSES){if(h===MYH||!h.in)continue;const b=h.in;if(e.p.x>b.x1-.3&&e.p.x<b.x2+.3&&e.p.z>b.z1-.3&&e.p.z<b.z2+.3){
   if(e.res&&e.res.h===h)return;if(e.follow>T&&P.invite&&P.invite.h===h)return;
   e.crim=true;e.trespass=true;e.follow=0;if(flat(e.p,P.p)<70){toast((e.nm||'Someone')+" went into a house that isn't theirs! The police are coming.",'#4cc9f0');sfx('siren')}
@@ -1591,7 +1619,7 @@ function doSleep(iv){state='sleep';firing=false;const ov=$('sleepOv');ov.style.d
 // ---------- people talk to each other, swap numbers, call and text each other
 const MING={t:3,pt:6};const PHONEG=new THREE.BoxGeometry(.12,.34,.05);
 function nameOf(e){if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);return e.nm}
-function canMingle(e){return e.kind==='calm'&&!e.hostile&&!e.crim&&!(e.fleeT>0)&&!e.hitByPlayer&&!(e.follow>T)&&!e.act&&!e.pool&&!e.burg&&!e.shopper&&!e.talk&&!e.ph&&!e.sleepover&&!(e.res&&e.res.inside)&&INV.e!==e&&!(CHAT&&CHAT.e===e)}
+function canMingle(e){return e.kind==='calm'&&!e.wk&&!e.wed&&!e.hostile&&!e.crim&&!(e.fleeT>0)&&!e.hitByPlayer&&!(e.follow>T)&&!e.act&&!e.pool&&!e.burg&&!e.shopper&&!e.talk&&!e.ph&&!e.sleepover&&!(e.res&&e.res.inside)&&INV.e!==e&&!(CHAT&&CHAT.e===e)}
 function bubble(e,txt){if(e.bub){e.g.remove(e.bub);e.bub.material.map.dispose();e.bub.material.dispose();e.bub=null}if(!txt)return;
  const c=document.createElement('canvas'),x=c.getContext('2d'),fs=30;x.font='bold '+fs+'px Nunito, sans-serif';const w=Math.min(560,Math.ceil(x.measureText(txt).width)+36);c.width=w;c.height=64;
  x.fillStyle='#fff';x.strokeStyle='#1b1b2f';x.lineWidth=4;x.beginPath();x.roundRect?x.roundRect(2,2,w-4,52,18):x.rect(2,2,w-4,52);x.fill();x.stroke();x.beginPath();x.moveTo(w/2-10,54);x.lineTo(w/2,63);x.lineTo(w/2+10,54);x.fill();
@@ -1625,6 +1653,79 @@ function canMingleBusy(e){return!e.hostile&&!e.crim&&!(e.fleeT>0)&&!e.hitByPlaye
 // when the mouse isn't locked, pushing it to the edge of the screen still turns you
 function edgeTurn(dt){if(locked||touch||!noLock||MP.x<0||P.drive||P.watch)return;const fx=MP.x/innerWidth,fy=MP.y/innerHeight,E=.1;
  if(fx<E)P.yaw+=dt*2.6*(1-fx/E);else if(fx>1-E)P.yaw-=dt*2.6*(1-(1-fx)/E);if(fy<E)P.pitch=Math.min(1.35,P.pitch+dt*1.6*(1-fy/E));else if(fy>1-E)P.pitch=Math.max(-1.35,P.pitch-dt*1.6*(1-(1-fy)/E))}
+// ---------- town life: jobs, school, weddings and babies
+const WORKS=[{n:'office',label:'the office',out:V(-130,-134),in:V(-130,-139.5),sit:true,spots:OFSEATS},
+ {n:'school',label:'the school. I\'m a teacher',out:V(74,117.5),in:V(74,123.5),sit:false,spots:[{x:74,z:140.6,yaw:Math.PI}]},
+ {n:'furn',label:'the furniture store',out:V(-102,116.5),in:V(-102,122),sit:false,spots:[{x:-95,z:125.7,yaw:Math.PI}]},
+ {n:'mart',label:'the food mart',out:V(139,116.5),in:V(139,122),sit:false,spots:[{x:132,z:125.7,yaw:Math.PI},{x:146,z:125.7,yaw:Math.PI}]}];
+const CHAP={out:V(-72,117.5),in:V(-72,123),alt:[V(-72.8,137.6),V(-71.2,137.6)]},SCHL={out:V(74,117.5),in:V(74,123.5)};
+function travelStep(o,dt,sp){const t=o.route[0];if(!t)return true;if(flat(o.p,P.p)>60&&flat(t,P.p)>60&&flat(o.p,cam.position)>60){o.p.x=t.x;o.p.z=t.z;o.route.shift();return!o.route.length}
+ const dx=t.x-o.p.x,dz=t.z-o.p.z,d=Math.hypot(dx,dz);if(d<.35){o.route.shift();return!o.route.length}
+ o.yaw=Math.atan2(dx,dz);const m=Math.min(d,sp*dt),ox=o.p.x,oz=o.p.z;o.p.x+=dx/d*m;o.p.z+=dz/d*m;
+ if(!(o.ghost>T)&&o.route.length>1){solve(o.p,.35,0);if(Math.hypot(o.p.x-ox,o.p.z-oz)<m*.3){o.stk=(o.stk||0)+dt;if(o.stk>.7){o.ghost=T+1.5;o.stk=0}}else o.stk=0}
+ o.walk=(o.walk||0)+dt*9;const s2=Math.sin(o.walk)*.7;o.lL.rotation.x=s2;o.lR.rotation.x=-s2;return false}
+function hOut(h){return V(h.x+h.f*6.2,h.z)}function hIn(h){return V(h.x+h.f*2.4,h.z)}
+// --- jobs (people who live in the suburbs)
+function assignJob(e){e.job=null;if(Math.random()<.3)return;const used=new Set(foes.filter(f=>f.job).map(f=>f.job.s));const free=[];for(const w of WORKS)for(const s of w.spots)if(!used.has(s))free.push({w,s});if(free.length)e.job=pick(free)}
+function workBusy(e){return e.hostile||e.fleeT>0||e.hitByPlayer||e.crim||e.follow>T||e.sleepover||e.talk||e.ph||e.wed||(CHAT&&CHAT.e===e)||INV.e===e||(P.invite&&P.invite.h===e.res.h)}
+function workStep(e,dt){if(workBusy(e)){if(e.wk){e.wk=null;e.lL.rotation.x=e.lR.rotation.x=0}return false}
+ if(e.job===undefined)assignJob(e);if(!e.job)return false;const h=hourNow(),work=h>=8.5&&h<17,W=e.job.w,s=e.job.s,r=e.res,hs=r.h;
+ if(work&&!e.wk){if(e.act)endAct(e);e.wk={ph:'go',};e.route=(r.inside?[hIn(hs),hOut(hs)]:[hOut(hs)]).concat([W.out,W.in,V(s.x,s.z)]);r.wp=[];r.inside=false;e.home=null}
+ else if(!work&&e.wk&&e.wk.ph!=='back'){e.wk.ph='back';e.route=[W.in,W.out,hOut(hs),hIn(hs),V(hs.x+rnd(-1.2,1.2),hs.z+rnd(-1.2,1.2))];e.lL.rotation.x=e.lR.rotation.x=0}
+ if(!e.wk)return false;const k=e.wk;e.bar.g.visible=false;e.g.visible=flat(e.p,cam.position)<105;
+ if(k.ph==='at'){e.p.set(s.x,0,s.z);e.yaw=s.yaw;e.g.position.set(s.x,W.sit?-.4:0,s.z);e.g.rotation.y=s.yaw;e.lL.rotation.x=e.lR.rotation.x=W.sit?-1.45:0;return true}
+ const done=travelStep(e,dt,3.3);e.g.position.set(e.p.x,0,e.p.z);e.g.rotation.y=e.yaw;
+ if(done){if(k.ph==='go')k.ph='at';else{e.wk=null;r.inside=true;r.wp=[];r.t=rnd(20,40);r.next=hs.in;e.home=hs.in;e.lL.rotation.x=e.lR.rotation.x=0}}return true}
+// --- kids who go to school
+const TOWN={kids:[],ready:false,day:0,reset:false};
+const KSHIRT=['#ff6b6b','#4cc9f0','#ffd23f','#06d6a0','#9b5de5','#ff9f1c'];
+function kidModel(girl){const v=person(pick(KSHIRT),pick(SKINS),girl?null:(Math.random()<.4?pick(['#e63946','#3a86ff']):null));if(girl){const hc=pick(['#3d2314','#6f4518','#e9c46a','#1b1b2f']);v.g.add(mesh(new THREE.SphereGeometry(.56,12,8,0,Math.PI*2,0,Math.PI/2.1).rotateX(-.45),hc,0,2.6,-.05,1.04,false),mesh(new THREE.BoxGeometry(.95,.9,.24),hc,0,2.2,-.34,1.04,false))}
+ v.g.scale.setScalar(.6);S.add(v.g);return v}
+function addKid(n,girl,h,saveIt){const v=kidModel(girl);const k=Object.assign(v,{n,girl,h,p:hIn(h),route:[],at:'home',goal:'home',seat:SCSEATS[TOWN.kids.length%SCSEATS.length],yaw:0});k.p.y=0;k.g.visible=false;TOWN.kids.push(k);if(saveIt)saveTown();return k}
+function saveTown(){try{localStorage.setItem('ccs-town',JSON.stringify({kids:TOWN.kids.map(k=>({n:k.n,girl:k.girl,hi:HOUSES.indexOf(k.h)}))}))}catch(e){}}
+function townHouses(){return HOUSES.filter(h=>h!==MYH&&!h.mine)}
+function initTown(){for(const k of TOWN.kids)S.remove(k.g);TOWN.kids=[];let d=null;if(!TOWN.reset){try{d=JSON.parse(localStorage.getItem('ccs-town')||'null')}catch(e){}}TOWN.reset=false;
+ if(d&&d.kids&&d.kids.length){for(const o of d.kids){const h=HOUSES[o.hi];if(h&&h!==MYH)addKid(o.n,o.girl,h,false)}}
+ else{const hs=townHouses();for(let i=0;i<6&&hs.length;i++){const girl=Math.random()<.5;addKid(pick(girl?GNAMES:BNAMES),girl,hs.splice(Math.random()*hs.length|0,1)[0],false)}saveTown()}TOWN.ready=true}
+function kidGoal(h){return h<7.4||h>=19.5?'home':h<15?'school':'play'}
+function updKid(k,dt){const want=kidGoal(hourNow()),h=k.h;
+ if(k.goal!==want){const from=k.at==='school'?[SCHL.in,SCHL.out]:k.at==='home'?[hIn(h),hOut(h)]:[];k.goal=want;k.at=null;
+  k.route=from.concat(want==='school'?[SCHL.out,SCHL.in,V(k.seat.x,k.seat.z)]:want==='play'?[hOut(h)]:[hOut(h),hIn(h)]);k.lL.rotation.x=k.lR.rotation.x=0}
+ if(k.route.length){if(travelStep(k,dt,3.4)){k.at=want;k.lL.rotation.x=k.lR.rotation.x=0}}
+ else if(k.at==='play'&&!(k.wt>T)){k.wt=T+rnd(2,6);const o=hOut(h);k.route=[V(o.x+h.f*rnd(-1,4),o.z+rnd(-4,4))];k.at='play'}
+ const sch=k.at==='school'&&!k.route.length;if(sch){k.yaw=k.seat.yaw;k.lL.rotation.x=k.lR.rotation.x=-1.45}else if(!k.route.length&&k.at!=='play')k.lL.rotation.x=k.lR.rotation.x=0;
+ k.g.position.set(k.p.x,sch?-.06:0,k.p.z);k.g.rotation.y=k.yaw;k.g.visible=k.at!=='home'&&flat(k.p,cam.position)<100}
+// --- weddings at the chapel, and babies
+const WED={day:0,at:rnd(10,14),cur:null};let OFFIC=null;
+function startWedding(){WED.day=CLK.day;const c=foes.filter(e=>e.kind==='calm'&&!e.res&&!e.spouse&&canMingle(e));if(c.length<2)return;
+ let a=c.find(e=>e.girl)||c[0],b=c.find(e=>e!==a&&!!e.girl!==!!a.girl)||c.find(e=>e!==a);const w={a,b,ph:'walk',t:0,said:0};WED.cur=w;
+ [a,b].forEach((e,i)=>{nameOf(e);e.wed=w;e.home=null;if(flat(e.p,CHAP.out)>40&&flat(e.p,P.p)>60)e.p.set(CHAP.out.x+(i?2:-2),0,CHAP.out.z-4);e.route=[CHAP.out,CHAP.in,CHAP.alt[i]]});
+ toast('💍 '+a.nm+' and '+b.nm+' are getting married at the chapel (next to the furniture store)!','#ff70a6')}
+function cancelWedding(w){for(const e of[w.a,w.b]){e.wed=null;bubble(e,null);e.lL.rotation.x=e.lR.rotation.x=0}if(OFFIC)bubble(OFFIC,null);WED.cur=null}
+function wedStep(e,dt){const w=e.wed;if(e.hostile||e.fleeT>0||e.hitByPlayer||e.crim||!foes.includes(w.a)||!foes.includes(w.b)){cancelWedding(w);return false}
+ e.bar.g.visible=false;e.g.visible=flat(e.p,cam.position)<105;if(e.route.length){travelStep(e,dt,3)}else{e.lL.rotation.x=e.lR.rotation.x=0;if(w.ph!=='out')e.yaw=0}
+ e.g.position.set(e.p.x,0,e.p.z);e.g.rotation.y=e.yaw;return true}
+function updWedding(dt){const w=WED.cur;if(!w)return;const near=flat(P.p,V(-72,131))<45;
+ if(w.ph==='walk'&&!w.a.route.length&&!w.b.route.length){w.ph='vows';w.t=0}
+ if(w.ph==='vows'){w.t+=dt;const say=(who,txt,at)=>{if(w.said<at&&w.t>=at){w.said=at;if(near)bubble(who,txt)}};
+  say(OFFIC,'Do you promise to be best friends forever?',.5);say(w.a,'I do!',3.5);say(w.b,'I do!',5.5);say(OFFIC,'You are now married! 💍',7.5);
+  if(w.t>=7.5&&!w.cheer){w.cheer=1;sfx('chest');const c=V(-72,137.6);c.y=2.2;for(let k=0;k<30;k++)part(CG,pick(['#ff4d6d','#ffafcc','#ffd166','#ffffff']),c,rv(3,3),1.6,.35,.2,2);toast('💒 '+w.a.nm+' and '+w.b.nm+' are now married!','#ff70a6')}
+  if(w.t>=10.5){w.ph='out';for(const e of[w.a,w.b]){bubble(e,null);e.route=[CHAP.in,CHAP.out,V(CHAP.out.x+rnd(-5,5),CHAP.out.z-8)]}bubble(OFFIC,null);if(near)bubble(w.a,'Yay! 🎉')}}
+ if(w.ph==='out'&&!w.a.route.length&&!w.b.route.length){w.a.spouse=w.b;w.b.spouse=w.a;w.a.wed=w.b.wed=null;bubble(w.a,null);WED.cur=null}}
+const BABYG=new THREE.SphereGeometry(1,10,8);
+function giveBaby(m,o){const girl=Math.random()<.5,b={n:pick(girl?GNAMES:BNAMES),girl,born:CLK.day};m.baby=b;const g=new THREE.Group();
+ g.add(mesh(BABYG,girl?'#ffafcc':'#a9dcff',0,0,0,0,false),mesh(BABYG,pick(SKINS),0,.12,.28,0,false));g.children[0].scale.set(.26,.22,.38);g.children[1].scale.setScalar(.16);g.position.set(0,1.5,.55);m.g.add(g);b.m=g;
+ toast('👶 '+m.nm+' and '+o.nm+' had a baby '+(girl?'girl':'boy')+' named '+b.n+'!','#ffafcc')}
+function newTownDay(){const done=new Set();for(const e of foes){const o=e.spouse;if(!o||done.has(e)||!foes.includes(o))continue;done.add(e);done.add(o);const m=e.girl?e:o.girl?o:e,f=m===e?o:e;
+  if(!m.baby&&!m.kidName&&Math.random()<.5)giveBaby(m,f)}
+ for(const e of foes){const b=e.baby;if(!b||CLK.day-b.born<2)continue;e.g.remove(b.m);e.baby=null;e.kidName=b.n;const hs=townHouses();if(TOWN.kids.length<14&&hs.length){addKid(b.n,b.girl,(e.res&&e.res.h)||(e.spouse&&e.spouse.res&&e.spouse.res.h)||pick(hs),true);toast('🎒 '+b.n+' has grown up and is going to school now!','#3a86ff')}}
+ WED.at=rnd(10,14)}
+function updTown(dt){if(!TOWN.ready||TOWN.reset)initTown();if(!OFFIC){const v=person('#1b1b2f','#e0ac69');v.g.position.set(-72,0,140.3);v.g.rotation.y=Math.PI;S.add(v.g);OFFIC=v}
+ if(TOWN.day!==CLK.day){if(TOWN.day)newTownDay();TOWN.day=CLK.day}
+ for(const k of TOWN.kids)updKid(k,dt);
+ {if(!TOWN.teach){const v=person('#6d597a','#c68642');v.g.position.set(74,0,140.6);v.g.rotation.y=Math.PI;S.add(v.g);TOWN.teach=v}const h=hourNow(),sp=WORKS[1].spots[0];
+  TOWN.teach.g.visible=h>=8.5&&h<15&&!foes.some(e=>e.job&&e.job.s===sp&&e.wk&&e.wk.ph==='at')&&flat(TOWN.teach.g.position,cam.position)<90;if(TOWN.teach.g.visible)TOWN.teach.g.rotation.y=Math.PI+Math.sin(T*.7)*.5}
+ if(!WED.cur&&WED.day!==CLK.day&&hourNow()>=WED.at&&hourNow()<16)startWedding();updWedding(dt)}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -1759,8 +1860,10 @@ function smartTalk(e,q,has,t){const s=q.trim(),isQ=/\?/.test(t);const N=PNAME.n;
  if(has('who are you','tell me about you','about yourself'))return"I'm "+e.nm+"! "+(e.cop?"I'm a police officer.":e.res?"I live in the suburbs and I love the theme park.":"I like walking around the city.");
  if(has('guess what')){e.lastQ='guess';return pick(["What?! Tell me!","Ooh, what?"])}
  if(has('do you have a pet','do you have pets','do you have a dog','do you have a cat'))return pick(["I have a goldfish called Bubbles!","No, but I really want a puppy!","I have a cat. She sleeps all day!"]);
- if(has('are you married','do you have a wife','do you have a husband'))return pick(["Not yet!","No, I'm not married.","Haha, no! Not yet."]);
- if(has('where do you work','do you have a job','whats your job','what do you do'))return e.cop?"I'm a police officer!":pick(["I don't have a job right now.","I'm looking for a job!","I'm on holiday at the moment!"]);
+ if(has('are you married','do you have a wife','do you have a husband','who did you marry'))return e.spouse?"Yes! I married "+nameOf(e.spouse)+" at the chapel! 💍":e.wed?"I'm getting married today! 💍":pick(["Not yet!","No, I'm not married.","Haha, no! Not yet."]);
+ if(has('do you have kids','do you have a baby','do you have children','do you have a kid','your baby')){const bb=e.baby||(e.spouse&&e.spouse.baby),kn=e.kidName||(e.spouse&&e.spouse.kidName);if(bb)return"Yes! A baby "+(bb.girl?'girl':'boy')+" named "+bb.n+"! 👶";if(kn)return"Yes! "+kn+" goes to the school now.";}return e.spouse?"Not yet, but maybe one day!":"No, not yet!";
+if(has('what are you doing','where are you going')&&e.wk)return e.wk.ph==='at'?"I'm at work!":e.wk.ph==='go'?"I'm going to work!":"I'm going home from work!";
+ if(has('where do you work','do you have a job','whats your job','what do you do'))return e.job?"I work at "+e.job.w.label+"!":e.cop?"I'm a police officer!":pick(["I don't have a job right now.","I'm looking for a job!","I'm on holiday at the moment!"]);
  // feelings
  if(/\b(im|i am|i feel|feeling)\b/.test(s)){
   if(has(' sad',' upset',' lonely',' crying',' unhappy'))return pick(["Oh no, why are you sad? I hope you feel better soon.","Aww. Want to be friends? That might help!","Sorry you're feeling down. Want to go to the theme park?"]);
@@ -2356,7 +2459,7 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- edgeTurn(dt);updDay(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ edgeTurn(dt);updDay(dt);updTown(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
@@ -2391,7 +2494,7 @@ function common(dt){updCops(dt);updJail(dt);
  if(between){between-=dt;if(between<=0){between=0;nextWave()}}
  updPoolPeople(dt);updBurglar(dt);updShopper(dt);updTexts(dt);updMingle(dt);for(const e of foes.slice()){if(e.act&&(e.hitByPlayer||e.fleeT>0||e.hostile||(e.res&&!e.res.inside)||(e.act.on&&T>e.act.until&&!e.shopper))){endAct(e)}
   if(e.shopper&&!e.hitByPlayer&&!(e.fleeT>0)){shopperStep(e,dt);continue}if(e.shopper){e.shopper=null;if(e.act)endAct(e)}
-  if(e.act&&e.act.on){actPose(e,dt);continue}if((e.talk||e.ph)&&mingleStep(e,dt))continue;houseCheck(e,dt);if(MYH&&!e.crim&&!(e.follow>T)&&!e.sleepover&&e.p.x>MYH.in.x1-.5&&e.p.x<MYH.in.x2+.5&&e.p.z>MYH.in.z1-.5&&e.p.z<MYH.in.z2+.5){e.crim=true;e.intruder=true;if(e.burg)e.burg.ph='inside';toast((e.burg?'A burglar':'Someone')+' broke into YOUR house! The police are on the way.','#e63946');sfx('siren')}
+  if(e.act&&e.act.on){actPose(e,dt);continue}if(e.wed&&wedStep(e,dt))continue;if(e.res&&!e.talk&&!e.ph&&workStep(e,dt))continue;if((e.talk||e.ph)&&mingleStep(e,dt))continue;houseCheck(e,dt);if(MYH&&!e.crim&&!(e.follow>T)&&!e.sleepover&&!e.wk&&!e.wed&&e.p.x>MYH.in.x1-.5&&e.p.x<MYH.in.x2+.5&&e.p.z>MYH.in.z1-.5&&e.p.z<MYH.in.z2+.5){e.crim=true;e.intruder=true;if(e.burg)e.burg.ph='inside';toast((e.burg?'A burglar':'Someone')+' broke into YOUR house! The police are on the way.','#e63946');sfx('siren')}
   if(e.burg&&!e.hitByPlayer){burgStep(e,dt);continue}if(e.pool){if(e.hitByPlayer||e.fleeT>0){if(WATERS[2].d(e.p.x,e.p.z)>-.6){const o=poolEdge();e.p.copy(o.edge)}e.pool=null;e.sw=0;if(e.gun)e.gun.visible=true}else{poolStep(e,dt);continue}}
   const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,d=Math.hypot(dx,dz)||1;let vx,vz;const sees=d<42&&!P.jail&&!P.hide&&e.hostile;e.fleeT=(e.fleeT||0)-dt;if(e.res)resTick(e,dt);
   if(sees){const ux=dx/d,uz=dz/d;e.yaw=Math.atan2(dx,dz);
