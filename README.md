@@ -107,7 +107,7 @@ Look at anyone (townspeople, neighbours, police officers, even fighters) and rig
 
 People answer what you actually ask. Ask for money ("can you give me some money?") and they say yes or no; if they say yes, they give you a few dollars (friends who are following you are more generous). Ask for food when you're hungry and they might give you something for your food bag. You can also ask where they live, their favourite things, and more. You can ask the same things by text message.
 
-People reply to what you actually say: tell them how you feel, what you like, what you have or what you did, and they answer to match. They remember what they just asked you (like "How about you?" or "What's your name?") and understand your answer, and they'll remember your name.
+People reply to what you actually say: tell them how you feel, what you like, what you have or what you did, and they answer to match. They remember what they just asked you (like "How about you?" or "What's your name?") and understand your answer, and they'll remember your name. Their first words fit the moment (good morning, it's late, welcome to my shop, the police are after you...). Threaten to tell the police and innocent people beg "No, please don't! I didn't do anything!" while bad guys plead with you (a poacher might even pay you to keep quiet). They also react sensibly if you say you're going to jail, threaten them, or plan to steal.
 
 ## Zoo and jumping castle
 - **Zoo:** in the north-east (take the trail north from the east side of the city). Eight enclosures: elephants, giraffes, zebras, lions, pandas, bears, rhinos and penguins (with their own pool). The zoo animals wander their enclosures safely behind the fences. There are benches to sit on.

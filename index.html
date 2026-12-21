@@ -1944,7 +1944,7 @@ function openChat(e){if(state!=='play'||!e)return;if(e.talk||e.ph)stopMingle(e);
  CHAT={e,busy:false};state='chat';firing=false;try{document.exitPointerLock()}catch(x){}
  $('chName').textContent=(e.onCall?'📞 ':'')+e.nm;$('chRole').textContent=e.cop?'Police officer':e.kind==='egypt'?'Pyramid guard':e.kind==='bandit'?'Bandit':e.kind==='poacher'?'Poacher':e.fighter?'Fighter':e.res?'Neighbour':'Townsperson';if(!e.cop){e.yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);e.g.rotation.y=e.yaw}$('chLog').innerHTML='';
  for(const m of e.chat.slice(-12))chatLine(m.who==='me'?'me':'them',m.t);
- if(!e.chat.length){const hi=e.hostile?pick(["What do YOU want?","Hmph. Make it quick!"]):e.cop?pick(["Hello there! How can I help?","Officer "+e.nm+" here. Everything OK?"]):pick(["Hi there!","Oh, hello!","Hey! Nice day, isn't it?"]);e.chat.push({who:'them',t:hi});chatLine('them',hi)}
+ if(!e.chat.length){const hi=chatOpener(e);setLastQ(e,hi);e.chat.push({who:'them',t:hi});chatLine('them',hi)}
  $('chatBox').style.display='block';setTimeout(()=>$('chIn').focus(),30)}
 function closeChat(){if(CHAT&&CHAT.e)CHAT.e.onCall=false;$('chatBox').style.display='none';CHAT=null;if(state==='chat'){state='play';lockReq()}}
 function chatFacts(){return['cinema, pool, aquarium and pet shop are north of the city','theme park with food stalls is south','desert with the pyramid and river is east','suburbs with houses are west','jungle with animals all around'].join('; ')}
@@ -1966,6 +1966,8 @@ function ctxReply(e,q,has){const k=e.lastQ;e.lastQ=null;if(!k)return null;const 
  if(k==='name'){if(/\?/.test(q))return null;let n=afterWord(q,['my name is','im','i am','its','call me'])||t;n=n.split(/\s+/)[0].replace(/[^a-z\-]/gi,'');if(!n||n.length>14||YES.test(n)||NO.test(n))return null;n=cap(n);PNAME.n=n;try{localStorage.setItem('ccs-pname',n)}catch(x){}return pick(["Nice to meet you, "+n+"!","Hi "+n+"! That's a cool name.","Great to meet you, "+n+"! I'm "+e.nm+"."])}
  if(k.startsWith('go:')){const where=k.slice(3);if(YES.test(t))return{r:pick(["Yay! Let's go to "+where+"! Lead the way.","Great! I'll follow you to "+where+"."]),fol:1};if(NO.test(t))return pick(["Okay, maybe another time!","No problem!"]);return null}
  if(k==='come'){if(YES.test(t))return{r:pick(["Okay, I'm on my way!","Be right there!"]),fol:1};if(NO.test(t))return"Okay! Talk to you later.";return null}
+ if(k==='why'){if(YES.test(t)||NO.test(t))return pick(["Hmm, okay...","Well, I hope everything is okay."]);return pick(["Oh, I see. I hope you're okay now!","Hmm, that's not good. Please be careful!","Oh no... well, I'm glad you told me."])}
+ if(k==='help'){if(NO.test(t)||/nothing|never ?mind|im fine|all good|just saying hi/.test(t))return pick(["Okay! Let me know if you need anything.","No problem!"]);return null}
  if(k==='guess')return pick(["Wow, really?! That's amazing!","No way! That's so cool!","Haha, I didn't see that coming!"]);
  if(k==='yn'){if(YES.test(t))return pick(["Awesome!","Cool!","Nice!"]);if(NO.test(t))return pick(["Oh, okay!","You should try it sometime!"]);return null}
  return null}
@@ -2030,9 +2032,56 @@ if(has('what are you doing','where are you going')&&e.wk)return e.wk.ph==='at'?"
   if(has(' weather',' sunny',' rain'))return"It's lovely weather today!";
   if(has(' birthday'))return"Happy birthday! 🎂 The bakery has birthday cakes!";}
  return''}
-function setLastQ(e,r){const keep=e.lastQ==='guess';e.lastQ=/how about you\?|how are you\?/i.test(r)?'feel':/what's your name\?/i.test(r)?'name':/want me to come to you\?/i.test(r)?'come':(r.match(/want to go to (.+?) together\?/i)||[])[1]?'go:'+r.match(/want to go to (.+?) together\?/i)[1]:/(have you|do you want|want to|are you)[^?]*\?$/i.test(r)?'yn':keep?'guess':null}
+function setLastQ(e,r){const keep=e.lastQ==='guess';e.lastQ=/how about you\?|how are you\?/i.test(r)?'feel':/what's your name\?/i.test(r)?'name':/want me to come to you\?/i.test(r)?'come':(r.match(/want to go to (.+?) together\?/i)||[])[1]?'go:'+r.match(/want to go to (.+?) together\?/i)[1]:/(how can i help|whats up|what's up|what do you need|what's wrong|whats wrong|what happened|what's going on)\?/i.test(r)?'help':/(have you|do you want|want to|are you|isn't it|isnt it)[^?]*\?$/i.test(r)?'yn':keep?'guess':null}
+// ---------- replies to threats, police, jail and other serious things
+function badTalk(e,q,has){const bad=e.hostile||e.crim||e.thief||e.kind==='bandit'||e.kind==='poacher'||e.burg,R=x=>({reply:x,invite:false,follow:0,num:0});
+ // telling on them / threatening to call the police
+ if(has('tell the police','call the police','call the cops','tell the cops','report you','get you arrested','send you to jail','put you in jail','youre going to jail','you are going to jail','you will go to jail','ill call 000','snitch','tell on you','dob you in')){
+  if(e.cop)return R(pick(["I AM the police! What happened?","You're talking to a police officer. What's going on?"]));
+  if(bad){if(!e.bribed&&!e.hostile){e.bribed=1;P.coins=(P.coins|0)+5;sfx('chest');return R("No, please don't! Here, take $5 and keep quiet! 🤫")}return R(pick(["No, please don't! I'll stop, I promise!","Please don't tell them! I don't want to go to jail!","No no no! I'll be good from now on!"]))}
+  e.lastQ='why';return R(pick(["No, please don't! I didn't do anything wrong!","What? Why? I haven't done anything bad!","Please don't! I'm a good person, I promise!"]))}
+ // accusing them
+ if(has('you stole','youre a thief','you are a thief','you did something bad','youre bad','you are bad','youre a criminal','you are a criminal','you broke','youre a bad guy','you are a bad guy','are you a bad guy','are you a thief','did you steal')){
+  if(e.cop)return R("Hey! I'm a police officer, I catch the bad guys!");if(bad)return R(pick(["Shh! Don't tell anyone!","Maybe... but please don't tell the police!","I... I don't know what you're talking about!"]));
+  return R(pick(["What? No I didn't! I would never do that!","That's not true! I'm a good person.","No way! I've never stolen anything."]))}
+ // the player pretending to arrest them
+ if(has('youre under arrest','you are under arrest','im arresting you','i arrest you','hands up','freeze'))return R(e.cop?"Haha, nice try! I'm the one who arrests people.":bad?"Uh oh! Please let me go!":pick(["Haha, you're not a police officer!","What? I didn't do anything!"]));
+ if(has('im a police','im a cop','i am a police','i am a cop','im the police'))return R(e.cop?"Oh really? I haven't seen you at the station!":pick(["Really? You don't look like one!","Hmm, where's your badge then?"]));
+ // jail
+ if(has('im going to jail','i am going to jail','im going to prison','i went to jail','i was in jail','i got arrested','i was arrested','i just got out of jail')){e.lastQ='why';return R(has('went','was','got','out of')?pick(["Oh no! What did you do?","Jail?! Why did they arrest you?"]):pick(["Oh no! What did you do?","Jail?! Why, what happened?"]))}
+ // threats
+ if(has('im going to shoot you','ill shoot you','im gonna shoot you','im going to kill you','ill kill you','im gonna kill you','im going to hurt you','ill hurt you','im going to punch you','ill punch you','im going to beat you','ill beat you up','im going to attack you','ill attack you')){
+  if(e.cop)return R("Threatening a police officer is a really bad idea. Calm down!");if(e.hostile)return R("Ha! Try it!");
+  e.fleeT=6;return R(pick(["No, please don't hurt me! Help!","Aaah! Please don't! I'm leaving!","Please, no! I didn't do anything to you!"]))}
+ if(has('give me your money or','your money or','this is a robbery','im robbing you','im going to rob you','hand over your')){if(e.cop)return R("Robbing a police officer? You must be joking!");e.fleeT=6;return R(pick(["No way! Help! Police!","Please don't! I'm calling the police!"]))}
+ // plans to do something bad
+ if(has('im going to steal','i am going to steal','im gonna steal','im going to rob','im going to break into','im going to break in','ill steal'))return R(e.cop?"Not on my watch! Don't even think about it.":pick(["No, don't do that! You'll get arrested!","Please don't! The police will catch you.","That's a bad idea. Stealing is wrong!"]));
+ if(has('i stole','i robbed','i broke into','i killed','i shot'))return R(e.cop?"You did WHAT? I'm keeping my eye on you!":pick(["What?! That's really bad! You should say sorry.","Oh no... the police will be looking for you!","That's not okay! Please don't do that again."]));
+ // going somewhere (so it isn't mistaken for 'stop following me')
+ if(has('im going home','i am going home','im going to go home','i have to go home','i need to go home'))return R(pick(["Okay, see you later!","Bye! Get home safe.","Okay! See you around."]));
+ if(has('im scared of you','you scare me','youre scary','you are scary'))return R(e.hostile?"Good!":pick(["Don't be scared! I'm friendly.","Aww, I won't hurt you, I promise!"]));
+ if(has('help me','i need help','help!','save me'))return R(e.cop?"I'm here to help! What's wrong?":wanted?"Uh oh, the police are after you... I can't help with that!":pick(["Of course! What do you need?","Sure! What's wrong?"]));
+ return null}
+// what they say first when you start talking to them
+function chatOpener(e){const nm=PNAME.n?' '+PNAME.n:'',hr=hourNow();
+ if(e.hostile)return pick(["What do YOU want?","Hmph. Make it quick!"]);
+ if(e.cop)return wanted?pick(["You! Stop right there!","I know you're in trouble. What do you want?"]):P.ticket?"Ah, you're the one who crashed. Drive carefully!":pick(["Hello"+nm+"! How can I help?","Officer "+e.nm+" here. Everything OK?"]);
+ if(e.fleeT>0||e.hitByPlayer)return pick(["Stay away from me!","Please don't hurt me!","Leave me alone!"]);
+ if(wanted)return pick(["Uh oh... the police are looking for you!","Eek! Aren't you the one the police are chasing?"]);
+ if(e.wed)return"I'm getting married today! 💍 I'm so excited!";
+ if(e.baby)return"Hi"+nm+"! Shh, the baby is sleeping. 👶";
+ if(e.wk&&e.wk.ph==='at')return e.job.w.n==='mart'?"Hi"+nm+"! Welcome to the food mart!":e.job.w.n==='furn'?"Welcome to the furniture store! Want to buy something?":e.job.w.n==='school'?"Hello! I'm the teacher here.":"Hi! I'm a bit busy working, but what's up?";
+ if(e.wk&&e.wk.ph==='go')return"Hi"+nm+"! I'm on my way to work.";
+ if(e.sleepover)return"I'm so excited for our sleepover! 🛏️";
+ if(e.follow>T)return"I'm right behind you"+nm+"! Where are we going?";
+ if(P.invite&&e.res&&P.invite.h===e.res.h)return"Welcome to my house"+nm+"! Make yourself at home.";
+ const sg=newsHot()?sportsGreet():'';if(sg)return("Hi"+nm+"!"+sg).trim();
+ if(hr>=20||hr<5)return pick(["Oh! It's late, what are you doing out?","Hi"+nm+"! It's dark, be careful out here."]);
+ if(hr<11)return pick(["Good morning"+nm+"!","Morning"+nm+"! Lovely day, isn't it?"]);
+ return pick(["Hi"+nm+"!","Oh, hello"+nm+"!","Hey"+nm+"! Nice day, isn't it?","Hi there"+nm+"! How are you?"])}
 function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',has=(...w)=>w.some(x=>q.includes(x));let r='',inv=false,fol=0,num=0;
  const pl=PLACES.find(p=>p[1].some(w=>q.includes(w))),ask=has('?',' can you',' could you',' will you',' would you',' do you',' are you',' wanna',' want to',' lets ',' shall we',' should we');
+ if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);{const b=badTalk(e,q,has);if(b){if(!e.lastQ)setLastQ(e,b.reply);return b}}
  if(e.hostile&&!e.cop)return{reply:pick(["I'm not here to chat!","You'll never beat me!","Ha! Nice try.","Talk is cheap. Let's battle!"]),invite:false};
  if(!e.nm)e.nm=pick(e.girl?GNAMES:BNAMES);{const c=ctxReply(e,q,has);if(c){const o=typeof c==='string'?{r:c}:c;const out={reply:o.r,invite:false,follow:o.fol&&!e.cop&&!wanted?1:0,num:0};setLastQ(e,out.reply);return out}}
  const begs=has('give me','can i have','could i have','can i get','lend me','borrow','spare','can you give','could you give','will you give','would you give','pay me','i need','gimme','share');
