@@ -947,7 +947,10 @@ function initField3(F){const per=F.sport==='basket'?3:4,G=simNew(F.sport,640,640
 function drawField3(F,G,dt){G.pl.forEach((p,i)=>{const m=G.ms[i];if(!m)return;const[x,z]=fieldWorld(F,p.x,p.y,G);const mv=Math.hypot(x-m.g.position.x,z-m.g.position.z);m.g.position.set(x,0,z);m.g.rotation.y=Math.atan2(p.fx,p.fy);m.walk=(m.walk||0)+mv*3;const s2=Math.sin(m.walk)*.7;m.lL.rotation.x=s2;m.lR.rotation.x=-s2});
  const b=G.b,[bx,bz]=fieldWorld(F,b.x,b.y,G),hd=b.h;let y=.22;if(hd)y=G.sport==='soccer'?.22:G.sport==='basket'?.3+Math.abs(Math.sin(T*7))*.65:1.05;if(b.air>0)y=1.1+(b.z||0)/40*2.4;G.ballM.position.set(bx,y,bz);if(G.sport==='soccer'&&!hd)G.ballM.rotation.x+=Math.hypot(b.vx,b.vy)*dt*.02}
 function updFields(dt){if(!SPF3.length)for(const F of SPFIELDS)initField3(F);
- for(const{F,G}of SPF3){const busy=MATCH&&MATCH.F===F,near=!busy&&flat(cam.position,V((F.x1+F.x2)/2,(F.z1+F.z2)/2))<85;G.ms.forEach(m=>m&&(m.g.visible=near));G.ballM.visible=near;if(!near)continue;simStep(G,dt,null);drawField3(F,G,dt)}
+ for(const{F,G}of SPF3){const busy=MATCH&&MATCH.F===F,near=!busy&&flat(cam.position,V((F.x1+F.x2)/2,(F.z1+F.z2)/2))<85;G.ms.forEach(m=>m&&(m.g.visible=near));G.ballM.visible=near;
+  if(!busy&&!MATCH&&state==='play'&&!P.jail&&P.p.x>F.x1+.2&&P.p.x<F.x2-.2&&P.p.z>F.z1+.2&&P.p.z<F.z2-.2){if(!F.inv){F.inv=1;crime(1,'You ran onto the field in the middle of a match!');toast('📣 The crowd: "Get off the field!"','#ff6b6b');
+    if(COPS.length<14&&!COPS.some(c=>flat(c.p,P.p)<50)){spawnCop(V(F.k.x-6,F.k.z))}}}else if(F.inv&&(P.p.x<F.x1-1||P.p.x>F.x2+1||P.p.z<F.z1-1||P.p.z>F.z2+1))F.inv=0;
+  if(!near)continue;simStep(G,dt,null);drawField3(F,G,dt)}
  if(MATCH)updMatch(dt)}
 // --- you play the match in first person
 let MATCH=null;
@@ -972,7 +975,7 @@ function updMatch(dt){const{F,G}=MATCH,me=G.pl.find(p=>p.human);if(G.done)return
 function matchOver(){const G=MATCH.G;sportResult();G.done=true;$('mtMsg').style.display='none';state='mtend';firing=false;try{document.exitPointerLock()}catch(e){}
  $('mtEndT').textContent=G.endTxt;$('mtEndS').textContent='Argentina '+G.sc[0]+' - '+G.sc[1]+' '+G.opp+(G.cup?' · The '+SPORTS[G.sport].cup+' trophy is at your house!':' · You were on TV!');$('mtEndT').style.color=G.cup?'#ffd166':G.sc[0]>G.sc[1]?'#06d6a0':'#ff6b6b';$('mtEnd').style.display='grid'}
 function endMatch(left){if(!MATCH)return;const{F,G}=MATCH;dropModels(G);MATCH=null;SG=null;$('mtHud').style.display='none';$('mtMsg').style.display='none';$('mtEnd').style.display='none';
- VM.visible=true;if(left)toast('You left the match.','#fff');if(state==='mtend'){state='play';P.p.set(F.k.x-1.5,0,F.k.z);P.yaw=-Math.PI/2;lockReq()}}
+ VM.visible=true;if(left)toast('You left the match.','#fff');const onF=P.p.x>F.x1-1&&P.p.x<F.x2+1&&P.p.z>F.z1-1&&P.p.z<F.z2+1;if(onF||state==='mtend'){P.p.set(F.k.x-1.5,0,F.k.z);P.yaw=-Math.PI/2}if(state==='mtend'){state='play';lockReq()}}
 
 // --- your match
 let SG=null;

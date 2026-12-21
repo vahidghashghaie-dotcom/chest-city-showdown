@@ -163,6 +163,7 @@ Bumping into people, animals or walls with a car is an accident, so you don't be
 - Three stadiums, each with four steps of seats all the way round, full of fans: **soccer** (desert, north of the pyramid), **rugby** (desert, south of the river) and **basketball** (in the jungle, north of the city between the aquarium and the cinema). Teams are always playing in them.
 - Walk in through the gap in the west stand, or right-click the blue booth outside to play for **Argentina** for **$10**. Win and you get **$15**; lose and you get nothing.
 - You play **in first person** on the real field with your teammates: walk/run with WASD and the mouse, and **click** to kick the ball where you're looking (soccer), shoot at the hoop (basketball) or pass back (rugby, where you score a try by running into the end zone). Press **L** to leave a match.
+- Don't run onto a field while a match is being played (unless it's your own match): the crowd shouts "Get off the field!" and you become wanted.
 - Each sport has 4 rounds: Group match, Quarter-final, Semi-final and the FINAL. Win all four in a row to win that sport's **World Cup**, and the trophy appears in your house. If you lose, you start again from the group match.
 - Your matches are on **Sports TV** (live while you play), and everyone in town talks about how you did.
 
