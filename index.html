@@ -892,6 +892,9 @@ function simReset(G,kick){G.rn=(G.rn||0)+1;for(const p of G.pl){p.x=p.team?G.W*(
 const hoopOf=(G,t)=>({x:t===0?G.W-G.W*.045:G.W*.045,y:G.H/2});
 function simScore(G,t,pts,txt){G.sc[t]+=pts;G.msg=txt;G.msgT=1.6;if(G.onScore)G.onScore(t,pts);simReset(G,1-t)}
 function simAct(G,p,aim){const b=G.b;if(b.h!==p)return;const dir=p.team?-1:1;
+ if(p.human&&!aim){let best=null,ba=Math.cos(.42);for(const q of G.pl){if(q.team!==p.team||q===p)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<5||d>G.W*.75)continue;const c=(dx*p.fx+dy*p.fy)/d;if(c>ba){ba=c;best=q}}
+  if(best){if(G.sport==='rugby'&&(best.x-p.x)*dir>G.W*.01){let o=null,od=1e9;for(const q of G.pl)if(q.team!==p.team){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<od){od=d;o=q}}b.h=o;o.cool=.8;p.cool=.8;G.msg='FORWARD PASS! Their ball';G.msgT=1.6;G.pause=.6;sfx('tick');return}
+   const dx=best.x-p.x,dy=best.y-p.y,l=Math.hypot(dx,dy);b.h=null;b.air=0;b.vx=dx/l*G.W*.75;b.vy=dy/l*G.W*.75;b.last=p;b.lt=.35;G.msg='Pass!';G.msgT=.5;sfx('tick');return}}
  if(G.sport==='soccer'){let ax=p.fx,ay=p.fy;if(aim){ax=(p.team?0:G.W)-p.x;ay=G.H/2+rnd(-G.gw*.45,G.gw*.45)-p.y}const l=Math.hypot(ax,ay)||1;b.h=null;b.vx=ax/l*G.W*.7;b.vy=ay/l*G.W*.7;b.last=p;b.lt=.35;sfx('tick')}
  else if(G.sport==='basket'){const hp=hoopOf(G,p.team),d=Math.hypot(hp.x-p.x,hp.y-p.y);let ch=Math.max(.12,Math.min(.88,1-d/(G.W*.75)));if(G.pl.some(q=>q.team!==p.team&&Math.hypot(q.x-p.x,q.y-p.y)<G.W*.04))ch-=.2;
   b.h=null;b.air=.7;b.ax=p.x;b.ay=p.y;b.at=0;b.ok=Math.random()<ch;b.pts=d>G.W*.36?3:2;b.st=p.team;b.last=p;sfx('tick')}
@@ -960,7 +963,7 @@ function startMatch(sp){const F=SPFIELDS.find(f=>f.sport===sp),R=SPR[sp],opp=SPO
  makeTeamModels(G,F,TEAMS.Argentina,TEAMS[opp]);SG=G;MATCH={F,G,sp,rn:-1,act:0};G.rnN=0;const old=G.onScore;
  for(const e of foes)if(e.hostile&&flat(e.p,V((F.x1+F.x2)/2,(F.z1+F.z2)/2))<70){e.p.x+=e.p.x>0?60:-60}
  VM.visible=false;firing=false;placeMe();$('mtHud').style.display='block';$('mtTitle').textContent=SPORTS[sp].ic+' '+ROUNDS[R.r]+' · 🇦🇷 Argentina vs '+opp;
- $('mtHelp').textContent=(sp==='soccer'?'Click: kick the ball where you look':sp==='basket'?'Click: shoot at the hoop':'Run into the end zone to score · Click: pass back')+' · L: leave';sfx('chest');toast('Kick-off! You play for Argentina 🇦🇷','#75aadb')}
+ $('mtHelp').textContent=(sp==='soccer'?'Look at a teammate + click: pass · else click: kick':sp==='basket'?'Look at a teammate + click: pass · else click: shoot':'Run into the end zone · click a teammate behind you to pass (forward pass = their ball!)')+' · L: leave';sfx('chest');toast('Kick-off! You play for Argentina 🇦🇷','#75aadb')}
 function placeMe(){const{F,G}=MATCH,me=G.pl.find(p=>p.human),[x,z]=fieldWorld(F,me.x,me.y,G);P.p.set(x,0,z);P.vy=0;P.yaw=Math.PI/2;P.pitch=-.15}
 function updMatch(dt){const{F,G}=MATCH,me=G.pl.find(p=>p.human);if(G.done)return;
  if(P.p.x<F.x1-6||P.p.x>F.x2+6||P.p.z<F.z1-6||P.p.z>F.z2+6||P.jail||P.drive){endMatch(true);return}
