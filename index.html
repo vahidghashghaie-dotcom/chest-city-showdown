@@ -900,11 +900,20 @@ function simAct(G,p,aim){const b=G.b;if(b.h!==p)return;const dir=p.team?-1:1;
   b.h=null;b.air=.7;b.ax=p.x;b.ay=p.y;b.at=0;b.ok=Math.random()<ch;b.pts=d>G.W*.36?3:2;b.st=p.team;b.last=p;sfx('tick')}
  else{let best=null,bd=1e9;for(const q of G.pl)if(q.team===p.team&&q!==p&&(q.x-p.x)*dir<G.W*.02){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}
   if(!best)return;const l=bd||1;b.h=null;b.vx=(best.x-p.x)/l*G.W*.6;b.vy=(best.y-p.y)/l*G.W*.6;b.last=p;b.lt=.3;sfx('tick')}}
+// teammates pass: to you when you're in a good spot, and sometimes to each other
+function simFeedMe(G,p,dt,dir){const W=G.W,press=G.pl.some(q=>q.team!==p.team&&Math.hypot(q.x-p.x,q.y-p.y)<W*.07);let tot=0;const opts=[];
+ for(const q of G.pl){if(q.team!==p.team||q===p)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<W*.05||d>W*.55)continue;
+  if(G.sport==='rugby'?dx*dir>-W*.01:dx*dir<-W*(q.human?.3:.08))continue;
+  if(G.pl.some(o=>{if(o.team===p.team)return false;const t=((o.x-p.x)*dx+(o.y-p.y)*dy)/(d*d);return t>.15&&t<.85&&Math.hypot(p.x+dx*t-o.x,p.y+dy*t-o.y)<W*.025}))continue;
+  const open=!G.pl.some(o=>o.team!==p.team&&Math.hypot(o.x-q.x,o.y-q.y)<W*.06);const w=(q.human?2.6:.45)*(open?1:.35)*(press?2.5:1)*(G.sport==='basket'?1:1.6);tot+=w;opts.push([q,w,dx,dy,d])}
+ if(!opts.length||Math.random()>=dt*tot)return false;let r=Math.random()*tot,c=opts[0];for(const o of opts){r-=o[1];if(r<=0){c=o;break}}
+ const[q,,dx,dy,d]=c,b=G.b,s=W*.75;b.h=null;b.air=0;b.vx=dx/d*s;b.vy=dy/d*s;b.last=p;b.lt=.4;p.cool=.5;if(q.human){G.msg='Your ball!';G.msgT=.9}else if(G.pl.some(h=>h.human)){G.msg='Pass!';G.msgT=.4}if(G.pl.some(h=>h.human))sfx('tick');return true}
 function simStep(G,dt,ctl){if(G.msgT>0)G.msgT-=dt;if(G.pause>0){G.pause-=dt;return}const b=G.b,W=G.W,H=G.H,R=W*.022,end=W*.06;
  for(const p of G.pl){p.cool-=dt;let tx=p.x,ty=p.y,sp=p.sp;const dir=p.team?-1:1,gx=p.team?0:W;
   if(p.human&&ctl&&ctl.ext){if(ctl.act){ctl.act=0;simAct(G,p,false)}}
   else if(p.human&&ctl){const l=Math.hypot(ctl.x,ctl.y);if(l>.1){p.x+=ctl.x/l*sp*dt;p.y+=ctl.y/l*sp*dt;p.fx=ctl.x/l;p.fy=ctl.y/l}if(ctl.act){ctl.act=0;simAct(G,p,false)}}
-  else{if(b.h===p){tx=gx;ty=H/2+Math.sin(T*1.3+p.i)*H*.2;const d=Math.abs(gx-p.x);
+  else{if(b.h===p&&p.cool<=0&&simFeedMe(G,p,dt,dir)){}
+   else if(b.h===p){tx=gx;ty=H/2+Math.sin(T*1.3+p.i)*H*.2;const d=Math.abs(gx-p.x);
      if(G.sport==='soccer'&&d<W*.3&&Math.random()<dt*2.2)simAct(G,p,true);else if(G.sport==='basket'&&d<W*.3&&Math.random()<dt*1.6)simAct(G,p,true);
      else if(G.sport==='rugby'&&G.pl.some(q=>q.team!==p.team&&(q.x-p.x)*dir>0&&(q.x-p.x)*dir<W*.07&&Math.abs(q.y-p.y)<W*.05)&&Math.random()<dt*3)simAct(G,p,true)}
    else if(b.h&&b.h.team===p.team){tx=b.h.x+dir*W*.12;ty=p.hy}
