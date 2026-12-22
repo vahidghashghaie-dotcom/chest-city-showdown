@@ -1914,8 +1914,22 @@ const MP={room:null,peers:new Map(),me:{n:'',c:'#ffd166'},sent:0,last:'',msgId:0
 try{MP.me.n=localStorage.getItem('ccs-pname')||''}catch(e){}if(!MP.me.n)MP.me.n='Player'+(100+Math.random()*900|0);MP.me.c=pick(['#ff6b6b','#ffd166','#06d6a0','#ff70a6','#9b5de5','#f77f00']);
 setTimeout(()=>{try{if(window.claude&&typeof claude.use==='function')claude.use('room').then(r=>{if(!r)return;MP.room=r;MP.on=true;r.onPeers(c=>mpPeers(c.peers),()=>{MP.on=false});},()=>{})}catch(e){}},0);
 const mpClean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,60);
-function mpPeers(list){const seen=new Set();for(const p of list){if(p.sameTab||p.kind!=='viewer')continue;seen.add(p.peer);const s=p.presence||{};let o=MP.peers.get(p.peer);
-  if(!o){o={peer:p.peer,g:null,st:{},seenMsg:s.mt||-1,guest:p.guest};MP.peers.set(p.peer,o)}o.st=s;
+// --- shooting other players, and one shared clock
+MP.hits={};MP.ko=0;MP.kb='';MP.myPeer='';MP.tsync=0;
+function mpShotAt(p){for(const o of MP.peers.values()){if(!o.g||!o.g.visible)continue;const g=o.g.position;if(Math.hypot(p.x-g.x,p.z-g.z)<.75&&p.y>g.y&&p.y<g.y+3.05)return o}return null}
+function mpHit(o,d,head){const k='p_'+o.peer.replace(/[^A-Za-z0-9_-]/g,'');MP.hits[k]=(MP.hits[k]||0)+Math.max(1,Math.round(d*.35));MP.last='';{const q=o.g.position.clone();q.y+=1.5;spark(q,0xffd166)};sfx('tick');
+ if(head)toast('🎯 Headshot on '+(mpClean(o.st.n)||'a player')+'!','#ffd166')}
+function mpDamaged(d,o){if(P.jail||MATCH||(state!=='play'&&state!=='phone'))return;P.hp-=d;$('hurt').style.opacity=.6;setTimeout(()=>$('hurt').style.opacity=0,120);
+ if(P.hp<=0){P.hp=100;MP.ko++;MP.kb=o.peer;MP.last='';if(P.drive)try{toggleCar()}catch(e){}if(state==='phone')phClose();
+  if(MYH)P.p.set(MYH.x+MYH.f*2.4,0,MYH.z);else P.p.set(0,0,0);P.vy=0;toast('💥 '+(mpClean(o.st.n)||'A player')+' knocked you out! You woke up at home.','#ff6b6b')}}
+function mpPvp(o,s){const mine=s.h&&typeof s.h==='object'?+s.h['p_'+MP.myPeer.replace(/[^A-Za-z0-9_-]/g,'')]||0:0;
+ if(o.hseen===undefined)o.hseen=mine;else if(mine>o.hseen){const d=mine-o.hseen;o.hseen=mine;mpDamaged(Math.min(d,100),o)}
+ const ko=+s.ko||0;if(o.koSeen===undefined)o.koSeen=ko;else if(ko>o.koSeen){o.koSeen=ko;if(s.kb===MP.myPeer)toast('🏆 You knocked out '+(mpClean(s.n)||'a player')+'!','#ffd166');else toast('💥 '+(mpClean(s.n)||'A player')+' was knocked out!','#fff')}}
+function mpClock(){if(!MP.room)return;let best=CLK.day*1440+CLK.m;const now=Date.now();
+ for(const o of MP.peers.values()){const s=o.st;if(!s.s||s.s==='menu'||!isFinite(s.t))continue;const t=+s.t+Math.min(30,(now-(o.ut||now))/1000)*2;if(t>best+3)best=t}
+ if(best>CLK.day*1440+CLK.m+3){const d=Math.floor(best/1440);if(d!==CLK.day&&CLK.day)toast('🕒 The clock moved to match the other players.','#fff');CLK.day=Math.max(1,d);CLK.m=best-d*1440}}
+function mpPeers(list){const seen=new Set();for(const p of list){if(p.isMe&&p.sameTab){MP.myPeer=p.peer;continue}if(p.sameTab||p.kind!=='viewer')continue;seen.add(p.peer);const s=p.presence||{};let o=MP.peers.get(p.peer);
+  if(!o){o={peer:p.peer,g:null,st:{},seenMsg:s.mt||-1,guest:p.guest};MP.peers.set(p.peer,o)}o.st=s;o.ut=p.updatedAt;mpPvp(o,s);
   if(s.mt&&s.mt!==o.seenMsg&&s.m){o.seenMsg=s.mt;mpHeard(o,mpClean(s.n)||'Someone',String(s.m).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,120))}
   if(!o.named&&s.n&&s.s&&s.s!=='menu'){o.named=1;toast('👋 '+mpClean(s.n)+' joined your game!','#06d6a0')}}
  for(const[k,o]of MP.peers)if(!seen.has(k)){if(o.g){S.remove(o.g);S.remove(o.tag)}if(o.named)toast('👋 '+(mpClean(o.st.n)||'A player')+' left the game.','#fff');MP.peers.delete(k)}mpList()}
@@ -1923,9 +1937,9 @@ function mpList(){const n=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='men
 function mpHeard(o,n,m){toast('💬 '+n+': '+m,'#06d6a0');if(o.g){bubble(o,m);clearTimeout(o.bt);o.bt=setTimeout(()=>bubble(o,null),5000)}}
 function mpTag(txt,col){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 30px Nunito, sans-serif';const w=Math.min(400,x.measureText(txt).width+28);c.width=w;c.height=44;x.fillStyle='rgba(27,27,47,.75)';x.beginPath();x.roundRect?x.roundRect(0,0,w,44,14):x.rect(0,0,w,44);x.fill();
  x.fillStyle=col;x.font='bold 30px Nunito, sans-serif';x.textBaseline='middle';x.fillText(txt,14,23);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(.42*w/44,.42,1);sp.renderOrder=8;return sp}
-function updMP(dt){if(!MP.room)return;
+function updMP(dt){if(!MP.room)return;if((MP.tsync-=dt)<=0){MP.tsync=1;mpClock()}
  if((MP.sent-=dt)<=0){MP.sent=.1;const s=state==='menu'||state==='over'?'menu':P.jail?'jail':P.drive?'drive':P.swim?'swim':P.sit?'sit':'play';
-  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0};if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
+  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0,t:Math.floor(CLK.day*1440+CLK.m),ko:MP.ko,kb:MP.kb,h:MP.hits};if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
   const k=JSON.stringify(pr);if(k!==MP.last){MP.last=k;MP.room.presence(pr).catch(()=>{})}}
  for(const o of MP.peers.values()){const s=o.st,show=s.s&&s.s!=='menu'&&isFinite(s.x)&&isFinite(s.z);
   if(show&&!o.g){const v=person(/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#ffd166',pick(SKINS));o.g=v.g;o.v=v;S.add(o.g);o.g.position.set(s.x,0,s.z);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
@@ -2795,7 +2809,7 @@ function common(dt){updCops(dt);updJail(dt);
    else{let te=null;for(const e of foes)if(!(s.hs&&s.hs.has(e))&&flat(s.p,e.p)<(s.wv?1.4:.75)&&s.p.y<3.05){te=e;break}
     if(te){const hd=s.p.y>2.05;if(s.pierce>0){s.pierce--;(s.hs||(s.hs=new Set())).add(te);spark(s.p,s.wv?0xc77dff:0xffffff);hurt(te,s.dmg*(hd?2:1),false,hd)}
      else{hit=true;tgt=te;head=hd}}
-    else{const ta=npcAt(s.p);if(ta&&!(s.hs&&s.hs.has(ta))){if(s.pierce>0){s.pierce--;(s.hs||(s.hs=new Set())).add(ta);spark(s.p,0xffffff);hurtN(ta,s.dmg)}else{hit=true;tgtA=ta}}}}}
+    else{const tp=MP.peers.size?mpShotAt(s.p):null;if(tp){hit=true;mpHit(tp,s.dmg,s.p.y-tp.g.position.y>2.05)}else{const ta=npcAt(s.p);if(ta&&!(s.hs&&s.hs.has(ta))){if(s.pierce>0){s.pierce--;(s.hs||(s.hs=new Set())).add(ta);spark(s.p,0xffffff);hurtN(ta,s.dmg)}else{hit=true;tgtA=ta}}}}}}
   s.m.position.copy(s.p);if(s.spin)s.m.rotation.y+=dt*28;
   if(s.wv){s.sm-=dt;if(s.sm<=0){s.sm=.03;part(PG,pick([0xc77dff,0x4ee6ff,0xffffff]),s.p,rv(1,.5),.4,.18,.02,0)}}
   if(s.rk){if(s.home)s.m.lookAt(tv.copy(s.p).add(s.v));s.sm-=dt;if(s.sm<=0){s.sm=.03;part(PG,0xeeeeee,s.p,rv(.5,.5),.6,.25,.8,0,.7)}}
