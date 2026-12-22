@@ -174,6 +174,12 @@ Bumping into people, animals or walls with a car is an accident, so you don't be
 - **Same time:** everyone playing together shares one clock. If one player sleeps through the night, it's morning for everybody.
 - Each player still has their own townspeople, police and chests.
 
+## Secret helicopter 🚁
+There's a secret: stand at your own bed, look at it and press **L**, then type the secret code (ask Rohan!). A helicopter appears outside your house and stays yours.
+- **F** next to it to get in or out (you have to be near the ground to get out).
+- **W/S** forward and back, **A/D** sideways, **Space** up, **Shift** down, and the mouse to steer.
+- **Right-click** fires missiles. Other players see you flying in your helicopter too.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
