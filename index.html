@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
     <div class="row"><span id="cn" style="color:#2a9d3f">$25</span><span id="bg">Bag 0</span></div>
     <div class="row"><span id="ptn"></span><span id="fd">Food 0</span></div>
     <button id="pauseB" class="sv alt2">Pause</button><button id="hudRestart" class="sv alt2">Restart game</button><div class="svr"><button id="homeB" class="sv" style="background:#06d6a0;color:#1b1b2f">Go home (H)</button><button id="phoneB" class="sv" style="background:#9b5de5;color:#fff">Phone (P)</button></div></div>
-  <div id="mpChip" class="card" style="display:none;position:absolute;left:50%;top:52px;transform:translateX(-50%);padding:3px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis"></div><div id="laserChip" class="card" style="display:none;position:absolute;left:50%;bottom:162px;transform:translateX(-50%);padding:3px 12px;font-weight:900;font-size:13px;background:#ff1744;color:#fff">👀 Laser eyes · right-click</div><div id="clk" class="card">☀️ 8:00 AM · Day 1</div><div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
+  <div id="mpChip" class="card" style="display:none;position:absolute;left:50%;top:52px;transform:translateX(-50%);padding:3px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis"></div><div id="laserChip" class="card" style="display:none;position:absolute;left:50%;bottom:162px;transform:translateX(-50%);padding:3px 12px;font-weight:900;font-size:13px;background:#ff1744;color:#fff">👀 Laser eyes · hold right-click</div><div id="clk" class="card">☀️ 8:00 AM · Day 1</div><div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
   <div id="toast" class="card disp"></div>
@@ -1537,8 +1537,8 @@ document.addEventListener('pointerlockerror',()=>{lockFail()});
 const MOUSEP={x:-1,y:-1};addEventListener('mousemove',e=>{MOUSEP.x=e.clientX;MOUSEP.y=e.clientY});document.addEventListener('mouseleave',()=>{MOUSEP.x=-1});
 addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive||P.watch)return;if(P.ride){P.rYaw=Math.max(-2.6,Math.min(2.6,P.rYaw-e.movementX*SENS));P.rPitch=Math.max(-1,Math.min(1,P.rPitch-e.movementY*SENS));return}P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
 host.addEventListener('contextmenu',e=>e.preventDefault());
-host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
-addEventListener('mouseup',()=>firing=false);
+host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){LASER.hold=true;interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
+addEventListener('mouseup',e=>{firing=false;if(e.button===2)LASER.hold=false});addEventListener('blur',()=>{LASER.hold=false});
 addEventListener('wheel',e=>{if(state==='play'&&!touch)cycle(Math.sign(e.deltaY))},{passive:true});
 function jump(){if(P&&P.ride)return;if(P&&P.sit)return stopAct();if(P&&P.gr){P.vy=7.2;P.gr=false}}
 const SL={id:null,x:0,y:0,el:$('sL')},LK={id:null};
@@ -1993,9 +1993,9 @@ const LASER={on:false,cool:0};try{LASER.on=localStorage.getItem('ccs-laser')==='
 const LASERG=new THREE.BoxGeometry(.07,.07,3);
 function atMyBed(){const o=lookTarget();return!!(o&&o.bed&&MYH&&inBox(o,MYH.in,.6))}
 function toggleLaser(){LASER.on=!LASER.on;try{localStorage.setItem('ccs-laser',LASER.on?'1':'0')}catch(e){}sfx('chest');
- toast(LASER.on?'👀🔴 LASER EYES! Right-click to shoot lasers from your eyes. (Press H at your bed again to turn them off.)':'Laser eyes turned off.','#ff1744');laserHud()}
+ toast(LASER.on?'👀🔴 LASER EYES! Hold right-click to shoot lasers from your eyes. (Press H at your bed again to turn them off.)':'Laser eyes turned off.','#ff1744');laserHud()}
 function laserHud(){const el=$('laserChip');if(el)el.style.display=LASER.on?'block':'none'}
-function fireLaser(){if(LASER.cool>0||P.jail||P.drive)return;LASER.cool=.22;const d=dirOf(P.yaw,P.pitch),rt=V(Math.cos(P.yaw),-Math.sin(P.yaw));
+function fireLaser(){if(LASER.cool>0||P.jail||P.drive)return;LASER.cool=.1;const d=dirOf(P.yaw,P.pitch),rt=V(Math.cos(P.yaw),-Math.sin(P.yaw));
  for(const s of[-1,1]){const q=cam.position.clone();q.x+=rt.x*.09*s+d.x*.4;q.z+=rt.z*.09*s+d.z*.4;q.y+=-.05+d.y*.4;const m=new THREE.Mesh(LASERG,bmat('#ff1744'));m.position.copy(q);m.lookAt(tv.copy(q).add(d));S.add(m);
   shots.push({m,p:q,v:d.clone().multiplyScalar(110),dmg:22,foe:false,life:.6,rk:0,rad:0,home:false,sm:0,spin:false,pierce:1,laser:1})}
  sfx('tick');$('hurt').style.background='radial-gradient(circle, transparent 55%, rgba(255,23,68,.35))';$('hurt').style.opacity=.5;setTimeout(()=>{$('hurt').style.opacity=0;setTimeout(()=>$('hurt').style.background='',150)},90)}
@@ -2782,7 +2782,7 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- edgeTurn(dt);LASER.cool-=dt;updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.heli)heliUpdate(dt);else if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ edgeTurn(dt);LASER.cool-=dt;if(LASER.on&&LASER.hold&&LASER.cool<=0&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&!lookTarget())fireLaser();updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.heli)heliUpdate(dt);else if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.heli||P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
