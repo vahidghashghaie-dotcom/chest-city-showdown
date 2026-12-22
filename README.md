@@ -191,6 +191,9 @@ Another secret: look at your own bed and press **H** to get laser eyes (press H 
 - **Skydiving:** you can now jump out of the helicopter high up (press F). Your glider opens by itself if you forget.
 - **Fall damage:** falling a long way without your glider hurts.
 
+## Graphics
+The game starts in **Realistic** graphics: smooth soft shading instead of flat cartoon bands, no black outlines, sharper shadows and warmer sunlight, a sky that fades from deep blue overhead to the horizon (with sunsets and night), big puffy clouds, and grass growing in the jungle. Prefer the original look, or is the game slow on your computer? Pause and press **Graphics: Realistic** to switch to **Cartoon** (the game remembers your choice).
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
