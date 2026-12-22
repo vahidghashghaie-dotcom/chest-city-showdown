@@ -183,6 +183,14 @@ There's a secret: stand at your own bed, look at it and press **L**, then type t
 ## Laser eyes 👀🔴
 Another secret: look at your own bed and press **H** to get laser eyes (press H at your bed again to turn them off). Hold right-click to keep firing red lasers from your eyes wherever you look. Laser eyes stay on (even after jail, knockouts, restarts and closing the game) until you turn them off. Right-click still opens doors and uses furniture when you're looking at them, and you can still chat with people using **T**.
 
+## Movement
+- **Shift** to sprint (the view widens a little as you speed up), **C** to crouch.
+- **Slide:** while sprinting, press **C** to slide along the ground. Jump at the end of a slide for a longer jump.
+- Movement has a bit of momentum now: you speed up and slow down smoothly, and you can steer a little in the air.
+- **Glider:** when you're falling from high up, press **Space** to open a glider and float down. Press Space again to close it.
+- **Skydiving:** you can now jump out of the helicopter high up (press F). Your glider opens by itself if you forget.
+- **Fall damage:** falling a long way without your glider hurts.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

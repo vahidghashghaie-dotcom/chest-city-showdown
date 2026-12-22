@@ -260,6 +260,7 @@ const R=new THREE.WebGLRenderer({antialias:!touch&&devicePixelRatio<1.5,powerPre
 let PR=Math.min(devicePixelRatio,1.25),shadowsOn=true;R.setPixelRatio(PR);R.shadowMap.enabled=true;host.appendChild(R.domElement);
 const SKY=0x8fd8ff,S=new THREE.Scene();S.background=new THREE.Color(SKY);S.fog=new THREE.Fog(SKY,30,125);
 const cam=new THREE.PerspectiveCamera(72,1,.08,300);cam.rotation.order='YXZ';S.add(cam);
+const GLIDER=(()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,6,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshBasicMaterial({color:0xff70a6,side:THREE.DoubleSide}));c.scale.set(1.4,.45,.9);g.add(c);const s=new THREE.Mesh(new THREE.SphereGeometry(1.62,16,6,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshBasicMaterial({color:0xffd166,side:THREE.DoubleSide,wireframe:true}));s.scale.copy(c.scale);g.add(s);g.position.set(0,.92,-.45);g.visible=false;cam.add(g);return g})();
 const HEMI=new THREE.HemisphereLight(0xffffff,0x8a9bb0,.95);S.add(HEMI);
 const sun=new THREE.DirectionalLight(0xffffff,.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:160});S.add(sun,sun.target);
@@ -1540,7 +1541,7 @@ host.addEventListener('contextmenu',e=>e.preventDefault());
 host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){LASER.hold=true;interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
 addEventListener('mouseup',e=>{firing=false;if(e.button===2)LASER.hold=false});addEventListener('blur',()=>{LASER.hold=false});
 addEventListener('wheel',e=>{if(state==='play'&&!touch)cycle(Math.sign(e.deltaY))},{passive:true});
-function jump(){if(P&&P.ride)return;if(P&&P.sit)return stopAct();if(P&&P.gr){P.vy=7.2;P.gr=false}}
+function jump(){if(P&&P.ride)return;if(P&&P.sit)return stopAct();if(P&&P.gr){P.vy=P.slideT>0?8.2:7.2;P.gr=false;P.slideT=0}else if(P&&!P.heli&&!P.drive&&P.p.y-groundAt(P.p.x,P.p.z,P.p.y)>4){P.glide=!P.glide;if(P.glide){sfx('swoosh');P.sky=false}}}
 const SL={id:null,x:0,y:0,el:$('sL')},LK={id:null};
 host.addEventListener('touchstart',e=>{if(state!=='play')return;e.preventDefault();for(const t of e.changedTouches){
  if(t.clientX<innerWidth/2&&SL.id===null){SL.id=t.identifier;SL.ox=t.clientX;SL.oy=t.clientY;SL.x=SL.y=0;Object.assign(SL.el.style,{display:'block',left:t.clientX+'px',top:t.clientY+'px'});SL.el.firstChild.style.transform=''}
@@ -1974,9 +1975,10 @@ function closeCode(){$('codeBox').style.display='none';if(state==='code'){state=
 function tryCode(){const v=$('codeIn').value.trim();if(v==='2592'){closeCode();try{localStorage.setItem(HELIK,'1')}catch(e){}spawnHeli();sfx('chest');toast('🚁 SECRET UNLOCKED! A helicopter is waiting outside your house. Press F next to it to fly!','#ffd166')}
  else{$('codeMsg').textContent='❌ Wrong code';$('codeIn').value='';sfx('tick')}}
 function nearHeli(){return HELI&&!P.heli&&HELI.alt<.5&&flat(P.p,HELI.p)<4.2}
-function enterHeli(){if(P.drive||P.sit||P.swim||P.jail||MATCH)return;P.heli=HELI;HELI.yaw=P.yaw;VM.visible=false;toast('🚁 W/S forward/back, A/D sideways, Space up, Shift down, mouse to steer, RIGHT-CLICK fires missiles, F to get out (near the ground).','#4cc9f0')}
-function exitHeli(){const h=P.heli;if(!h)return;if(h.alt>2.5){toast('Fly lower to get out!','#fff');return}h.alt=0;h.g.position.y=0;P.heli=null;P.p.set(h.p.x+Math.cos(h.yaw)*2.6,0,h.p.z-Math.sin(h.yaw)*2.6);P.vy=0;VM.visible=true}
+function enterHeli(){P.glide=false;P.sky=false;if(P.drive||P.sit||P.swim||P.jail||MATCH)return;P.heli=HELI;HELI.yaw=P.yaw;VM.visible=false;toast('🚁 W/S forward/back, A/D sideways, Space up, Shift down, mouse to steer, RIGHT-CLICK fires missiles, F to get out (near the ground).','#4cc9f0')}
+function exitHeli(){const h=P.heli;if(!h)return;if(h.alt>6){P.heli=null;VM.visible=true;P.p.set(h.p.x+Math.cos(h.yaw)*2.2,h.alt-1,h.p.z-Math.sin(h.yaw)*2.2);P.vy=0;P.vx=0;P.vz=0;P.sky=true;P.glide=false;toast('🪂 Skydiving! Press Space to open your glider (it opens by itself if you forget).','#4cc9f0');return}if(h.alt>2.5){toast('Fly lower to get out!','#fff');return}h.alt=0;h.g.position.y=0;P.heli=null;P.p.set(h.p.x+Math.cos(h.yaw)*2.6,0,h.p.z-Math.sin(h.yaw)*2.6);P.vy=0;VM.visible=true}
 function heliMissile(){const h=P.heli;if(!h||h.cool>0)return;h.cool=.45;const ti=GUNS.findIndex(g=>g.n==='Bazooka');const d=dirOf(P.yaw,P.pitch),o=V(h.p.x+d.x*3,h.p.z+d.z*3);o.y=h.alt+1.2+d.y*3;fire(o,P.yaw,P.pitch,ti<0?GUNS.length-1:ti,false);sfx('heavy',.5)}
+function heliIdle(dt){if(HELI&&!P.heli&&HELI.alt>0){HELI.alt=Math.max(0,HELI.alt-dt*7);HELI.g.position.y=HELI.alt;HELI.g.userData.rot.rotation.y+=dt*20;HELI.g.rotation.x=HELI.g.rotation.z=0}}
 function heliUpdate(dt){const h=P.heli,f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),sd=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),up=(keys.Space?1:0)-(keys.ShiftLeft||keys.ShiftRight||keys.KeyC?1:0);
  h.cool-=dt;firing=false;let dy=h.yaw-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));h.yaw-=dy*Math.min(1,dt*3);
  const fx=Math.sin(h.yaw),fz=Math.cos(h.yaw),rx=Math.cos(h.yaw),rz=-Math.sin(h.yaw),air=h.alt>.3;const ax=air?(fx*f+rx*sd)*26:0,az=air?(fz*f+rz*sd)*26:0;
@@ -2782,7 +2784,7 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- edgeTurn(dt);LASER.cool-=dt;if(LASER.on&&LASER.hold&&LASER.cool<=0&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&!lookTarget())fireLaser();updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.heli)heliUpdate(dt);else if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ edgeTurn(dt);heliIdle(dt);LASER.cool-=dt;if(LASER.on&&LASER.hold&&LASER.cool<=0&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&!lookTarget())fireLaser();updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.heli)heliUpdate(dt);else if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.heli||P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
@@ -2795,12 +2797,21 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  P.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.4*dt;
  if(SL.id!==null){fw=-SL.y;st=SL.x}if(P.sit)fw=st=0;
  const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let mx=sy*fw-cy*st,mz=cy*fw+sy*st;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
- const spd=keys.ShiftLeft||keys.ShiftRight?11.5:8;P.p.x+=mx*spd*dt;P.p.z+=mz*spd*dt;solve(P.p,.45,P.p.y);
+ const crouchK=keys.KeyC&&!P.sit,sprint=(keys.ShiftLeft||keys.ShiftRight)&&fw>0&&!crouchK&&!P.glide;
+ if(crouchK&&!P.cDown&&sprint===false&&(keys.ShiftLeft||keys.ShiftRight)&&P.gr&&Math.hypot(P.vx||0,P.vz||0)>9){P.slideT=.85;const l=Math.hypot(P.vx,P.vz)||1;P.vx=P.vx/l*16.5;P.vz=P.vz/l*16.5;sfx('swoosh',.6)}P.cDown=crouchK;
+ if(P.vx===undefined){P.vx=0;P.vz=0}let spd=P.glide?13:sprint?12:crouchK?4.2:8;
+ if(P.slideT>0){P.slideT-=dt;const f=Math.pow(.32,dt);P.vx*=f;P.vz*=f;P.vx+=mx*dt*6;P.vz+=mz*dt*6;if(Math.hypot(P.vx,P.vz)<5||!P.gr&&P.vy<-2)P.slideT=0}
+ else{const k=Math.min(1,dt*(P.glide?2.5:P.gr?14:4));P.vx+=(mx*spd-P.vx)*k;P.vz+=(mz*spd-P.vz)*k}
+ P.p.x+=P.vx*dt;P.p.z+=P.vz*dt;const ox=P.p.x,oz=P.p.z;solve(P.p,.45,P.p.y);if(Math.abs(P.p.x-ox)>.001)P.vx*=.5;if(Math.abs(P.p.z-oz)>.001)P.vz*=.5;
+ P.crouch=crouchK||P.slideT>0;
  if(P.p.y<1&&!P.sit)for(const a of ANIM)if(!a.fly){const dx=P.p.x-a.p.x,dz=P.p.z-a.p.z,dd=Math.hypot(dx,dz),m=a.r*.8+.45;if(dd>0&&dd<m){P.p.x=a.p.x+dx/dd*m;P.p.z=a.p.z+dz/dd*m}}
- const g=groundAt(P.p.x,P.p.z,P.p.y);P.vy-=20*dt;let ny=P.p.y+P.vy*dt;if(ny<=g||(P.vy<=0&&ny-g<.45)){ny=g;P.vy=0}P.p.y=ny;P.gr=ny===g;
+ const g=groundAt(P.p.x,P.p.z,P.p.y);const hAbove=P.p.y-g;if(P.sky&&!P.glide&&P.vy<-14&&hAbove<30){P.glide=true;P.sky=false;sfx('swoosh');toast('🪂 Glider open!','#4cc9f0')}
+ P.vy-=20*dt;if(P.glide)P.vy=Math.max(P.vy,-3.4)+(P.vy<-3.4?(-3.4-P.vy)*Math.min(1,dt*4):0);const vyHit=P.vy;let ny=P.p.y+P.vy*dt;if(ny<=g||(P.vy<=0&&ny-g<.45)){ny=g;P.vy=0}P.p.y=ny;const wasAir=!P.gr;P.gr=ny===g;
+ if(P.gr&&wasAir){if(P.glide){P.glide=false;sfx('tick')}else if(vyHit<-21&&!P.jail&&!(P.p.x>JC.x1&&P.p.x<JC.x2&&P.p.z>JC.z1&&P.p.z<JC.z2)){const d=Math.round((-vyHit-21)*4);P.hp-=d;shake=Math.max(shake,.4);sfx('heavy',.5);toast('Ouch! Fall damage -'+d,'#ff6b6b');if(P.hp<=0)gameOver()}P.sky=false}
+ GLIDER.visible=!!P.glide;{const tf=P.glide?84:P.slideT>0?82:sprint&&Math.hypot(P.vx,P.vz)>10?79:72;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}}
  if(P.gr&&!P.sit&&P.p.x>JC.x1+.6&&P.p.x<JC.x2-.6&&P.p.z>JC.z1+.6&&P.p.z<JC.z2-.6&&g>.5){P.vy=keys.Space?15:9;P.gr=false;if(keys.Space&&!P.sbT){P.sbT=1;toast('SUPER BOUNCE!','#ff4d6d')}sfx('tick')}else if(!keys.Space)P.sbT=0;
  if(ml>.1&&P.gr)P.bob+=dt*spd*1.4;
- const by=Math.sin(P.bob)*.06;cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:1.7)+by,P.p.z);
+ const by=Math.sin(P.bob)*(P.slideT>0?0:.06);P.eye=(P.eye||1.7)+(((P.slideT>0?.85:P.crouch?1.1:1.7))-(P.eye||1.7))*Math.min(1,dt*12);cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:P.eye)+by,P.p.z);
  if(P.sit&&P.sitT<1){P.sitT=Math.min(1,P.sitT+dt*2.2);const k=1-Math.pow(1-P.sitT,3);cam.position.lerpVectors(P.sitA,cam.position,k);
   let dy=P.sit.yaw-P.sitY0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw=P.sitY0+dy*k;P.pitch=P.sitP0+(-.05-P.sitP0)*k}
  if(shake>0){cam.position.x+=rnd(-1,1)*shake*.3;cam.position.y+=rnd(-1,1)*shake*.3;shake=Math.max(0,shake-dt*2)}
