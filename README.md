@@ -167,6 +167,11 @@ Bumping into people, animals or walls with a car is an accident, so you don't be
 - Each sport has 4 rounds: Group match, Quarter-final, Semi-final and the FINAL. Win all four in a row to win that sport's **World Cup**, and the trophy appears in your house. If you lose, you start again from the group match.
 - Your matches are on **Sports TV** (live while you play), and everyone in town talks about how you did.
 
+## Playing together
+- Everyone who opens the game from its shared link at the same time plays in the same city. You'll see each other walking, driving and swimming, with name tags (🌍 marks a guest from outside your organisation), and on the minimap as big yellow dots.
+- Type your name on the start screen. Press **Y** to say something to the other players (it pops up above your head and as a message for them), and **J** to jump straight to where your friend is.
+- Each player still has their own townspeople, police and chests, so you can explore and help each other. Players can't hurt each other.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

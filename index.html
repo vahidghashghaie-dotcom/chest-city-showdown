@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
     <div class="row"><span id="cn" style="color:#2a9d3f">$25</span><span id="bg">Bag 0</span></div>
     <div class="row"><span id="ptn"></span><span id="fd">Food 0</span></div>
     <button id="pauseB" class="sv alt2">Pause</button><button id="hudRestart" class="sv alt2">Restart game</button><div class="svr"><button id="homeB" class="sv" style="background:#06d6a0;color:#1b1b2f">Go home (H)</button><button id="phoneB" class="sv" style="background:#9b5de5;color:#fff">Phone (P)</button></div></div>
-  <div id="clk" class="card">☀️ 8:00 AM · Day 1</div><div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
+  <div id="mpChip" class="card" style="display:none;position:absolute;left:50%;top:52px;transform:translateX(-50%);padding:3px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis"></div><div id="clk" class="card">☀️ 8:00 AM · Day 1</div><div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
   <div id="ammo" class="card disp">∞</div>
   <div id="belt"></div>
   <div id="toast" class="card disp"></div>
@@ -115,10 +115,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 <style>#menu .panel{max-height:94vh;overflow-y:auto}</style>
 <div id="menu" class="over"><div class="panel card">
   <h1 class="disp">City Gun Battle</h1>
-  <p>Battle the fighters in red headbands, open chests for weapons, money and loot, and explore: the city, the theme park (south), the cinema, pool, aquarium, pet shop and zoo (north), a jumping castle (south-east), a furniture store (south-west), a food mart with a bakery (south-east), the desert pyramid and river (east) and the suburbs (west). Press P for your phone (calls, games, camera). Your own house is in the suburbs: look for the green H on the map, or press H to go home. Buy food, pets and furniture with money, sell stuff to townspeople, and look out for rhinos in the jungle. Police keep the peace: shoot first, hurt animals, break into houses or steal, and you go to jail.</p>
+  <p>Battle the fighters in red headbands, open chests for weapons, money and loot, and explore: the city, the theme park (south), the cinema, pool, aquarium, pet shop and zoo (north), a jumping castle (south-east), a furniture store (south-west), a food mart with a bakery (south-east), the desert pyramid and river (east) and the suburbs (west). Share the game link to play together with friends (J: go to them, Y: talk to them). Press P for your phone (calls, games, camera). Your own house is in the suburbs: look for the green H on the map, or press H to go home. Buy food, pets and furniture with money, sell stuff to townspeople, and look out for rhinos in the jungle. Police keep the peace: shoot first, hurt animals, break into houses or steal, and you go to jail.</p>
   <div class="ladder" id="ladder"></div>
   <div class="keys" id="keys">WASD move · Mouse look · Click shoot · Space jump · Shift run · Right-click (or R) to sit on chairs, sofas and beds, watch TV or read books · F drive · 1–9 or wheel switch weapons · Esc pause · M mute</div>
+  <div style="margin:6px 0 2px;font-weight:800">Your name: <input id="mpName" maxlength="16" style="border:2px solid #1b1b2f;border-radius:10px;padding:5px 9px;font:inherit;font-weight:800;width:150px"></div>
   <div class="btns"><button id="cont" class="disp" style="display:none">Continue</button><button id="play" class="disp">Play</button></div>
+  <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px"><claude-share></claude-share><claude-people></claude-people></div>
   <button id="menuRestart" class="rsb">Restart game (clears saved progress)</button>
   <p style="margin:12px 0 0;font-size:12px;opacity:.7;text-align:center">Made by Rohan · &copy; 2026 Rohan. All rights reserved. Not for reuse.</p>
 </div></div>
@@ -151,6 +153,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 <div id="mtHud" style="display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:4"><div id="mtTitle" style="font-weight:900;color:#fff;text-shadow:0 2px 0 #1b1b2f;font-size:14px"></div><div id="mtScore" class="card" style="font:900 22px Nunito,sans-serif;padding:4px 16px;margin-top:4px"></div><div id="mtHelp" style="font-weight:800;color:#fff;text-shadow:0 2px 0 #1b1b2f;font-size:13px;margin-top:4px"></div></div>
 <div id="mtMsg" style="display:none;position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font:900 64px 'Lilita One',Impact,sans-serif;color:#ffd166;-webkit-text-stroke:3px #1b1b2f;pointer-events:none;z-index:4"></div>
 <div id="mtEnd" class="over" style="display:none"><div class="card" style="padding:24px 30px;text-align:center;max-width:520px"><div id="mtEndT" class="disp" style="font-size:34px"></div><p id="mtEndS" style="font-weight:800"></p><div style="display:flex;gap:10px;justify-content:center"><button id="mtNext" class="bkb">Play again</button><button id="mtBack" class="bkb alt3">Back to the city</button></div></div></div>
+<div id="mpSay" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9;gap:6px" class="card"><input id="mpIn" maxlength="120" placeholder="Say something to the other players..." style="width:min(420px,70vw);border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:700"><button class="bkb" onclick="mpSend()">Send</button></div>
 <div id="spBox" class="over" style="display:none"><div class="gwrap"><div class="gtop"><b class="disp" id="spTitle">Match</b><span id="spHelp"></span><button id="spQuit" class="bkb alt3">Leave</button></div><canvas id="spCan" width="640" height="360" style="width:100%;aspect-ratio:16/9;display:block;border-radius:8px"></canvas><div id="spBtns" style="display:none;gap:8px;justify-content:center;margin-top:8px"><button id="spNext" class="bkb">Play again</button><button id="spBack" class="bkb alt3">Back to the city</button></div></div></div>
 <div id="gameBox" class="over" style="display:none"><div class="gwrap">
   <div class="gtop"><b class="disp">NOVA console</b><span id="gInfo"></span><button id="gMenuB" class="bkb">Games</button><button id="gQuit" class="bkb alt3">Turn off</button></div>
@@ -1460,6 +1463,7 @@ const mm=$('mm').getContext('2d');
 function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidth=2;
  for(const c of chests)if(!c.open){mm.fillStyle='#ffc93c';mm.fillRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10);mm.strokeRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10)}
  for(const e of foes){mm.fillStyle=e.hostile?'#ff4d6d':e.poach?'#ff9f1c':'#ffffff';mm.beginPath();mm.arc(MX(e.p.x),MX(e.p.z),4.5,0,7);mm.fill()}
+ for(const o of MP.peers.values()){const s=o.st;if(!s.s||s.s==='menu'||!isFinite(s.x))continue;mm.fillStyle='#ffd166';mm.strokeStyle='#1b1b2f';mm.beginPath();mm.arc(MX(s.x),MX(s.z),6.5,0,7);mm.fill();mm.stroke()}
  mm.fillStyle='#4cc9f0';for(const c of COPS){mm.beginPath();mm.arc(MX(c.p.x),MX(c.p.z),4.5,0,7);mm.fill()}
  mm.fillStyle='#dfe7ef';for(const c of cars)mm.fillRect(MX(c.p.x)-3,MX(c.p.z)-3,6,6);
  mm.fillStyle='#fff';for(const kt of kits)mm.fillRect(MX(kt.p.x)-4,MX(kt.p.z)-4,8,8);
@@ -1529,7 +1533,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false});
 let lockAt=0;document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===host;if(locked){lockAt=performance.now();noLock=false;setTimeout(()=>{if(locked)lockBad=0},3000);return}
  if(state==='play'&&!noLock){if(performance.now()-lockAt<1500)lockFail();else pause()}});
 document.addEventListener('pointerlockerror',()=>{lockFail()});
-const MP={x:-1,y:-1};addEventListener('mousemove',e=>{MP.x=e.clientX;MP.y=e.clientY});document.addEventListener('mouseleave',()=>{MP.x=-1});
+const MOUSEP={x:-1,y:-1};addEventListener('mousemove',e=>{MOUSEP.x=e.clientX;MOUSEP.y=e.clientY});document.addEventListener('mouseleave',()=>{MOUSEP.x=-1});
 addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive||P.watch)return;if(P.ride){P.rYaw=Math.max(-2.6,Math.min(2.6,P.rYaw-e.movementX*SENS));P.rPitch=Math.max(-1,Math.min(1,P.rPitch-e.movementY*SENS));return}P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
 host.addEventListener('contextmenu',e=>e.preventDefault());
 host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
@@ -1826,7 +1830,7 @@ function mingleStep(e,dt){if(!canMingleBusy(e)){stopMingle(e);return false}const
  e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.g.visible=flat(e.p,cam.position)<105;e.bar.g.visible=false;return true}
 function canMingleBusy(e){return!e.hostile&&!e.crim&&!(e.fleeT>0)&&!e.hitByPlayer&&!(e.follow>T)&&!(CHAT&&CHAT.e===e)}
 // when the mouse isn't locked, pushing it to the edge of the screen still turns you
-function edgeTurn(dt){if(locked||touch||!noLock||MP.x<0||P.drive||P.watch)return;const fx=MP.x/innerWidth,fy=MP.y/innerHeight,E=.1;
+function edgeTurn(dt){if(locked||touch||!noLock||MOUSEP.x<0||P.drive||P.watch)return;const fx=MOUSEP.x/innerWidth,fy=MOUSEP.y/innerHeight,E=.1;
  if(fx<E)P.yaw+=dt*2.6*(1-fx/E);else if(fx>1-E)P.yaw-=dt*2.6*(1-(1-fx)/E);if(fy<E)P.pitch=Math.min(1.35,P.pitch+dt*1.6*(1-fy/E));else if(fy>1-E)P.pitch=Math.max(-1.35,P.pitch-dt*1.6*(1-(1-fy)/E))}
 // ---------- town life: jobs, school, weddings and babies
 const WORKS=[{n:'office',label:'the office',out:V(-130,-134),in:V(-130,-139.5),sit:true,spots:OFSEATS},
@@ -1905,6 +1909,37 @@ $('mtBack').onclick=()=>endMatch(false);$('mtNext').onclick=()=>{const sp=MATCH.
 addEventListener('keydown',e=>{if(e.code==='KeyL'&&MATCH&&state==='play'&&!MATCH.G.done)endMatch(true)});
 $('spQuit').onclick=()=>{if(SG&&!SG.done)toast('You left the match early.','#fff');closeSport()};$('spBack').onclick=closeSport;$('spNext').onclick=()=>{const sp=SG.sport;closeSport();state='play';openSport(sp)};
 addEventListener('keydown',e=>{if(state!=='sport')return;if(e.code==='Escape'){closeSport();e.preventDefault()}else if(e.code==='Space'||e.code==='Enter'){if(SG&&!SG.done)SG.ctl.act=1;e.preventDefault()}},true);
+// ---------- multiplayer: everyone who has the game open plays in the same world
+const MP={room:null,peers:new Map(),me:{n:'',c:'#ffd166'},sent:0,last:'',msgId:0,msg:'',on:false};
+try{MP.me.n=localStorage.getItem('ccs-pname')||''}catch(e){}if(!MP.me.n)MP.me.n='Player'+(100+Math.random()*900|0);MP.me.c=pick(['#ff6b6b','#ffd166','#06d6a0','#ff70a6','#9b5de5','#f77f00']);
+setTimeout(()=>{try{if(window.claude&&typeof claude.use==='function')claude.use('room').then(r=>{if(!r)return;MP.room=r;MP.on=true;r.onPeers(c=>mpPeers(c.peers),()=>{MP.on=false});},()=>{})}catch(e){}},0);
+const mpClean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,60);
+function mpPeers(list){const seen=new Set();for(const p of list){if(p.sameTab||p.kind!=='viewer')continue;seen.add(p.peer);const s=p.presence||{};let o=MP.peers.get(p.peer);
+  if(!o){o={peer:p.peer,g:null,st:{},seenMsg:s.mt||-1,guest:p.guest};MP.peers.set(p.peer,o)}o.st=s;
+  if(s.mt&&s.mt!==o.seenMsg&&s.m){o.seenMsg=s.mt;mpHeard(o,mpClean(s.n)||'Someone',String(s.m).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,120))}
+  if(!o.named&&s.n&&s.s&&s.s!=='menu'){o.named=1;toast('👋 '+mpClean(s.n)+' joined your game!','#06d6a0')}}
+ for(const[k,o]of MP.peers)if(!seen.has(k)){if(o.g){S.remove(o.g);S.remove(o.tag)}if(o.named)toast('👋 '+(mpClean(o.st.n)||'A player')+' left the game.','#fff');MP.peers.delete(k)}mpList()}
+function mpList(){const n=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='menu');const el=$('mpChip');if(!n.length){el.style.display='none';return}el.style.display='block';el.textContent='👥 '+(n.length+1)+' players: you, '+n.map(o=>mpClean(o.st.n)||'?').join(', ')+' · J: go to them · Y: talk'}
+function mpHeard(o,n,m){toast('💬 '+n+': '+m,'#06d6a0');if(o.g){bubble(o,m);clearTimeout(o.bt);o.bt=setTimeout(()=>bubble(o,null),5000)}}
+function mpTag(txt,col){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 30px Nunito, sans-serif';const w=Math.min(400,x.measureText(txt).width+28);c.width=w;c.height=44;x.fillStyle='rgba(27,27,47,.75)';x.beginPath();x.roundRect?x.roundRect(0,0,w,44,14):x.rect(0,0,w,44);x.fill();
+ x.fillStyle=col;x.font='bold 30px Nunito, sans-serif';x.textBaseline='middle';x.fillText(txt,14,23);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(.42*w/44,.42,1);sp.renderOrder=8;return sp}
+function updMP(dt){if(!MP.room)return;
+ if((MP.sent-=dt)<=0){MP.sent=.1;const s=state==='menu'||state==='over'?'menu':P.jail?'jail':P.drive?'drive':P.swim?'swim':P.sit?'sit':'play';
+  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0};if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
+  const k=JSON.stringify(pr);if(k!==MP.last){MP.last=k;MP.room.presence(pr).catch(()=>{})}}
+ for(const o of MP.peers.values()){const s=o.st,show=s.s&&s.s!=='menu'&&isFinite(s.x)&&isFinite(s.z);
+  if(show&&!o.g){const v=person(/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#ffd166',pick(SKINS));o.g=v.g;o.v=v;S.add(o.g);o.g.position.set(s.x,0,s.z);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
+  if(!o.g)continue;o.g.visible=o.tag.visible=!!show;if(!show)continue;if(o.tn!==s.n){S.remove(o.tag);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
+  const g=o.g,k=Math.min(1,dt*10),ox=g.position.x,oz=g.position.z;g.position.x+=(s.x-ox)*k;g.position.z+=(s.z-oz)*k;const ty=s.s==='swim'?-.9:s.s==='sit'?-.5:(s.y||0);g.position.y+=(ty-g.position.y)*k;
+  let dr=(+s.r||0)-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*k;const mv=Math.hypot(s.x-ox,s.z-oz);o.walk=(o.walk||0)+mv*3;const sw=mv>.01&&s.s==='play'?Math.sin(o.walk)*.7:0;o.v.lL.rotation.x=s.s==='sit'||s.s==='drive'?-1.45:sw;o.v.lR.rotation.x=s.s==='sit'||s.s==='drive'?-1.45:-sw;
+  o.tag.position.set(g.position.x,g.position.y+(o.bub?4.3:3.2),g.position.z)}}
+function mpGoTo(){const others=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='menu'&&o.st.s!=='jail'&&isFinite(o.st.x));if(!others.length){toast('Nobody else is playing right now. Share the game link with a friend!','#fff');return}
+ if(wanted||P.jail||P.drive||MATCH){toast("You can't go to your friend right now.",'#e63946');return}const o=others[0],s=o.st;for(let k=0;k<24;k++){const a=k*.5,q=V(s.x+Math.cos(a)*2.2,s.z+Math.sin(a)*2.2);if(free(q,.5)){P.p.set(q.x,0,q.z);P.vy=0;toast('✨ You went to '+(mpClean(s.n)||'your friend')+'!','#06d6a0');return}}}
+function mpSay(){if(!MP.room){toast('Playing together works when you open the game from its shared link.','#fff');return}const b=$('mpSay');b.style.display='flex';state='mpsay';firing=false;try{document.exitPointerLock()}catch(e){}const i=$('mpIn');i.value='';setTimeout(()=>i.focus(),30)}
+function mpSend(){const t=$('mpIn').value.trim().slice(0,120);$('mpSay').style.display='none';if(state==='mpsay'){state='play';lockReq()}if(!t)return;MP.msg=t;MP.msgId=Date.now();MP.last='';toast('💬 You: '+t,'#06d6a0')}
+{const ni=$('mpName');ni.value=MP.me.n;ni.oninput=()=>{const v=ni.value.replace(/[^\w \-]/g,'').slice(0,16).trim();if(v){MP.me.n=v;PNAME.n=v;try{localStorage.setItem('ccs-pname',v)}catch(e){}}};ni.onkeydown=e=>e.stopPropagation()}
+addEventListener('keydown',e=>{if(state==='mpsay'){if(e.code==='Enter'){mpSend();e.preventDefault()}else if(e.code==='Escape'){$('mpIn').value='';mpSend();e.preventDefault()}e.stopPropagation();return}
+ if(state!=='play'||e.repeat||(e.target&&e.target.tagName==='INPUT'))return;if(e.code==='KeyJ')mpGoTo();else if(e.code==='KeyY'){e.preventDefault();mpSay()}},true);
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -2688,7 +2723,7 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- edgeTurn(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ edgeTurn(dt);updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
@@ -2789,6 +2824,7 @@ function adapt(ms){if(document.hidden)return;fAvg+=(ms-fAvg)*.1;fN++;
  else if(fAvg<20&&T-lastQ>4){lastQ=T;if(!shadowsOn&&PR>=1){shadowsOn=true;sun.castShadow=true}else if(PR<Math.min(devicePixelRatio,1.25)){PR=Math.min(Math.min(devicePixelRatio,1.25),PR/.8);R.setPixelRatio(PR);size()}fN=0}}
 let camFar=125,lastFT=performance.now();
 function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adapt(nowFT-lastFT);lastFT=nowFT;const dt=Math.min(.05,clock.getDelta());T+=dt;
+ if(state!=='play'&&state!=='phone')try{updMP(dt)}catch(e){}
  if(state==='play'||state==='phone')update(dt);else if(state==='sport')updSport(dt);else if(state==='cinema')updCinema(dt);else if(state==='games')updGames(dt);updAqua(dt);updParts(dt);if(state==='play'||state==='phone'||state==='menu'){updAnimals(dt);updRides(dt)}
  S.fog.near=state==='menu'?70:Math.min(30,camFar*.25);S.fog.far=state==='menu'?200:camFar;cam.far=state==='menu'?300:camFar+10;cam.updateProjectionMatrix();
  if(state==='menu'){applyLight(1);const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
