@@ -181,7 +181,7 @@ There's a secret: stand at your own bed, look at it and press **L**, then type t
 - **Right-click** fires missiles. Other players see you flying in your helicopter too.
 
 ## Laser eyes 👀🔴
-Another secret: look at your own bed and press **H** to get laser eyes (press H at your bed again to turn them off). Hold **G** (or right-click) to keep firing red lasers from your eyes wherever you look. Laser eyes stay on (even after jail, knockouts, restarts and closing the game) until you turn them off. Right-click still opens doors and uses furniture when you're looking at them, and you can still chat with people using **T**.
+Hold **G** to fire red lasers from your eyes wherever you look. (Right-click no longer fires lasers; it's just for doors, furniture and the helicopter's missiles.) There's also a secret: look at your own bed and press **H** to show the laser eyes label on screen (press H at your bed again to hide it).
 
 ## Movement
 - **Shift** to sprint (the view widens a little as you speed up), **C** to crouch.
