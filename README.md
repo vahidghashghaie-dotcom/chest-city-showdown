@@ -194,6 +194,13 @@ Another secret: look at your own bed and press **H** to get laser eyes (press H 
 ## Graphics
 The game starts in **Realistic** graphics: smooth soft shading instead of flat cartoon bands, no black outlines, sharper shadows and warmer sunlight, a sky that fades from deep blue overhead to the horizon (with sunsets and night), big puffy clouds, and grass growing in the jungle. Prefer the original look, or is the game slow on your computer? Pause and press **Graphics: Realistic** to switch to **Cartoon** (the game remembers your choice).
 
+## People, damage and the army
+- **People** now have joints: hips, knees, shoulders and elbows, so their legs bend when they walk or sit and their arms swing or hold weapons. They also have hands, shoes, faces with eyes, eyebrows, noses and mouths, ears, and different hairstyles.
+- **Cars break:** crashing hurts your car (watch the car health at the bottom of the screen). Damaged cars smoke, badly damaged ones catch fire, and if a car's health runs out it explodes and becomes a burnt wreck you can't drive. You jump out but get hurt.
+- **Buildings break:** missiles and explosions damage city buildings. Damaged buildings smoke and burn, and after about three missile hits a building collapses into a pile of rubble. Destroying buildings makes the police chase you.
+- **The army:** if the police can't stop you (you stay at top wanted level for a while, or knock out several police officers), the army arrives: four soldiers with rifles, an attack helicopter that circles and shoots at you, and a giant walking **mech** that stomps through buildings and fires rockets. Shoot them down or lose your wanted level and they pull back.
+- **Fall damage:** falling from a high place hurts, and the higher you fall the more it hurts. Open your glider (Space) and you land safely.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
