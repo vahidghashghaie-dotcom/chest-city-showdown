@@ -181,7 +181,7 @@ There's a secret: stand at your own bed, look at it and press **L**, then type t
 - **Right-click** fires missiles. Other players see you flying in your helicopter too.
 
 ## Laser eyes 👀🔴
-Another secret: look at your own bed and press **H** to get laser eyes (press H at your bed again to turn them off). Hold right-click to keep firing red lasers from your eyes wherever you look. Laser eyes stay on (even after jail, knockouts, restarts and closing the game) until you turn them off. Right-click still opens doors and uses furniture when you're looking at them, and you can still chat with people using **T**.
+Another secret: look at your own bed and press **H** to get laser eyes (press H at your bed again to turn them off). Hold **G** (or right-click) to keep firing red lasers from your eyes wherever you look. Laser eyes stay on (even after jail, knockouts, restarts and closing the game) until you turn them off. Right-click still opens doors and uses furniture when you're looking at them, and you can still chat with people using **T**.
 
 ## Movement
 - **Shift** to sprint (the view widens a little as you speed up), **C** to crouch.
@@ -195,7 +195,7 @@ Another secret: look at your own bed and press **H** to get laser eyes (press H 
 The game starts in **Realistic** graphics: smooth soft shading instead of flat cartoon bands, no black outlines, sharper shadows and warmer sunlight, a sky that fades from deep blue overhead to the horizon (with sunsets and night), big puffy clouds, and grass growing in the jungle. Prefer the original look, or is the game slow on your computer? Pause and press **Graphics: Realistic** to switch to **Cartoon** (the game remembers your choice).
 
 ## People, damage and the army
-- **People** now have joints: hips, knees, shoulders and elbows, so their legs bend when they walk or sit and their arms swing or hold weapons. They also have hands, shoes, faces with eyes, eyebrows, noses and mouths, ears, and different hairstyles.
+- **People** now have joints: hips, knees, shoulders and elbows, so their legs bend when they walk or sit and their arms swing. Someone holding a gun raises just that arm; the other one keeps swinging. They also have hands, shoes, faces with eyes, eyebrows, noses and mouths, ears, and different hairstyles.
 - **Cars break:** crashing hurts your car (watch the car health at the bottom of the screen). Damaged cars smoke, badly damaged ones catch fire, and if a car's health runs out it explodes and becomes a burnt wreck you can't drive. You jump out but get hurt.
 - **Buildings break:** missiles and explosions damage city buildings. Damaged buildings smoke and burn, and after about three missile hits a building collapses into a pile of rubble. Destroying buildings makes the police chase you.
 - **The army:** if the police can't stop you (you stay at top wanted level for a while, or knock out several police officers), the army arrives: four soldiers with rifles, an attack helicopter that circles and shoots at you, and a giant walking **mech** that stomps through buildings and fires rockets. Shoot them down or lose your wanted level and they pull back.
