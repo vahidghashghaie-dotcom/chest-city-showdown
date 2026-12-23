@@ -201,6 +201,9 @@ The game starts in **Realistic** graphics: smooth soft shading instead of flat c
 - **The army:** if the police can't stop you (you stay at top wanted level for a while, or knock out several police officers), the army arrives: four soldiers with rifles, an attack helicopter that circles and shoots at you, and a giant walking **mech** that stomps through buildings and fires rockets. Shoot them down or lose your wanted level and they pull back.
 - **Fall damage:** falling from a high place hurts, and the higher you fall the more it hurts. Open your glider (Space) and you land safely.
 
+## Knocking on doors
+Stand next to any door and press **N** to knock. If someone is home they come to the door and answer: they might invite you in, say they're busy, or ask what you want and start a chat. They won't open up if the police are after you, and they get grumpy if you knock in the middle of the night. Nobody answers if they're out or at work. Shops tell you whether they're open, the school asks you to come back after class, and the chapel says everyone is welcome.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

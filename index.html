@@ -2147,6 +2147,31 @@ function updArmy(dt){
     if(bz>=0)armyFire(u,o,bz,.75);for(let k=0;k<2;k++)setTimeout(()=>{if(!u.dead&&ARMY.on)armyFire(u,o,3,1.1)},250+k*200);sfx('heavy',.5)}
    if(!attack&&dP>120){S.remove(u.g);ARMY.units.splice(ARMY.units.indexOf(u),1)}}
   if(u.hitT>0)u.g.scale.setScalar(1.04);else u.g.scale.setScalar(1)}}
+// ---------- knock on doors with N; whoever is inside answers
+let KNOCKT=0;
+function knockSound(){for(let i=0;i<3;i++)setTimeout(()=>{try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(150,AC.currentTime);o.frequency.exponentialRampToValueAtTime(70,AC.currentTime+.09);
+ g.gain.setValueAtTime(.5,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.13)}catch(e){}},i*190)}
+function knock(){if(T<KNOCKT||P.drive||P.heli||P.jail)return;let d=null,bd=3.4;for(const o of DOORS){if(o.gone)continue;const q=Math.hypot(P.p.x-o.cx,P.p.z-o.cz);if(q<bd){bd=q;d=o}}
+ if(!d){toast('Stand next to a door and press N to knock.','#fff');return}KNOCKT=T+3;knockSound();toast('✊ Knock knock knock!','#fff');
+ const say=(who,txt,col)=>{if(who&&who.g&&flat(who.p||who.g.position,P.p)<30){bubble(who,txt);setTimeout(()=>{if(who.bub&&!who.talk&&!who.ph)bubble(who,null)},4500)}toast('🚪 '+(who&&who.nm?who.nm+': ':'')+'"'+txt+'"',col||'#06d6a0')};
+ const at=(x1,z1,x2,z2)=>d.cx>x1-1.5&&d.cx<x2+1.5&&d.cz>z1-1.5&&d.cz<z2+1.5,h=hourNow();
+ setTimeout(()=>{if(state!=='play')return;
+  if(MYH&&at(MYH.in.x1,MYH.in.z1,MYH.in.x2,MYH.in.z2)){const g=foes.find(e=>e.sleepover&&inBox(e.p,MYH.in,1));say(g,g?"It's your house, silly! Come in!":"...nobody answers. It's your own house!",'#fff');return}
+  if(at(FST.x1,FST.z1,FST.x2,FST.z2)||at(122,116,156,148)){const n=at(FST.x1,FST.z1,FST.x2,FST.z2)?'furn':'mart',w=foes.find(e=>e.wk&&e.wk.ph==='at'&&e.job.w.n===n);say(w,w||h>=8&&h<20?'Come in, we\'re open!':'Sorry, we\'re closed! Come back in the morning.');return}
+  if(at(CHB.x1,CHB.z1,CHB.x2,CHB.z2)){say(OFFIC&&{g:OFFIC.g,p:OFFIC.g.position,nm:'Chapel keeper'},'Come in! Everyone is welcome here.');return}
+  if(at(SCB.x1,SCB.z1,SCB.x2,SCB.z2)){say(null,h>=8.5&&h<15?'Shh! Class is on. Come back after school!':'(No answer. School is closed.)',h>=8.5&&h<15?'#06d6a0':'#fff');return}
+  if(at(OFB.x1,OFB.z1,OFB.x2,OFB.z2)){say(null,h>=8.5&&h<17?'Come in! Do you have an appointment?':'(No answer. The office is closed.)',h>=8.5&&h<17?'#06d6a0':'#fff');return}
+  const hs=HOUSES.find(o=>o!==MYH&&o.in&&at(o.in.x1,o.in.z1,o.in.x2,o.in.z2));
+  if(hs){const e=foes.find(f=>f.res&&f.res.h===hs&&!f.hostile);
+   if(!e||!inBox(e.p,hs.in,1)){toast(e&&e.wk?'🚪 No one answered... they must be at work.':'🚪 No one answered. Nobody seems to be home.','#fff');return}
+   nameOf(e);if(e.act)endAct(e);e.res.wp=[];e.res.t=Math.max(e.res.t,10);const ip=hIn(hs);e.p.set(ip.x,0,ip.z);e.yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);e.g.position.copy(e.p);e.g.rotation.y=e.yaw;
+   if(wanted){say(e,'I know you! The police are looking for you! Go away!','#e63946');return}
+   if(h>=21||h<6){say(e,pick(['Who is knocking this late?! Go home and sleep!','Huh? It\'s the middle of the night!']),'#ff9f1c');return}
+   const r=Math.random();if(r<.5&&!(P.invite&&P.invite.h===hs)){INV.e=e;INV.sleep=false;acceptInvite();say(e,pick(['Oh, hi! Come on in!','Hello! Nice to see you. Come inside!','Hi there! Come in, make yourself at home.']))}
+   else if(r<.75)say(e,pick(['Hi! Sorry, I\'m busy right now.','Oh, hello. Can you come back later?','Not now, sorry! I\'m cooking dinner.']),'#ff9f1c');
+   else{say(e,'Oh, hello! What can I do for you?');setTimeout(()=>{if(state==='play'&&flat(e.p,P.p)<6)openChat(e)},900)}return}
+  const r=Math.random();if(r<.45)toast('🚪 No one answered.','#fff');else say(null,pick(['Who\'s there?','Go away, I\'m sleeping!','We don\'t want any, thank you!','Wrong door, sorry!']),'#ff9f1c')},1500)}
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&state==='play'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT'))knock()});
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
