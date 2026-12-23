@@ -1343,7 +1343,7 @@ function bodyGeos(shirt,skin,pants,hair,style,shoe,hat){const k=[shirt,skin,pant
  const thigh=mergeCG([B(.27,.52,.29,pants,0,-.26,0),Sp(.15,pants,0,0,0,1,.8,1,8,6)]),shin=mergeCG([B(.23,.46,.25,pants,0,-.23,0),Sp(.13,pants,0,0,0,1,.8,1,8,6),B(.27,.14,.44,shoe,0,-.47,.07),B(.28,.04,.45,'#f1f1f1',0,-.53,.07)]);
  const uarm=mergeCG([B(.19,.44,.21,shirt,0,-.2,0),Sp(.13,shirt,0,0,0,1,1,1,8,6)]),farm=mergeCG([B(.16,.4,.17,skin,0,-.19,0),Sp(.1,skin,0,0,0,1,1,1,8,6),Sp(.1,skin,0,-.44,0,1,1.1,.85,8,6)]);
  o={body,head,thigh,shin,uarm,farm};PCACHE.set(k,o);return o}
-function poseLimbs(v){const rL=v.lL.rotation.x,rR=v.lR.rotation.x;v.kL.rotation.x=rL<-1?-rL:rL>0?rL*.9+.05:-rL*.25+.05;v.kR.rotation.x=rR<-1?-rR:rR>0?rR*.9+.05:-rR*.25+.05;
+function poseLimbs(v){const rL=v.lL.rotation.x,rR=v.lR.rotation.x;v.gun.rotation.x=-(v.aR.rotation.x+v.eR.rotation.x);v.kL.rotation.x=rL<-1?-rL:rL>0?rL*.9+.05:-rL*.25+.05;v.kR.rotation.x=rR<-1?-rR:rR>0?rR*.9+.05:-rR*.25+.05;
  if(v.gun.children.length){v.aR.rotation.set(-1.35,0,0);v.eR.rotation.x=-.15;if(v.two){v.aL.rotation.set(-1.2,0,.5);v.eL.rotation.x=-.55}else if(rL<-1){v.aL.rotation.set(-.55,0,.05);v.eL.rotation.x=-.75}else{v.aL.rotation.set(rR*.75,0,.07);v.eL.rotation.x=-.25-Math.max(0,-rR)*.5}}
  else if(rL<-1){v.aL.rotation.set(-.55,0,.05);v.aR.rotation.set(-.55,0,-.05);v.eL.rotation.x=v.eR.rotation.x=-.75}
  else{v.aL.rotation.set(rR*.75,0,.07);v.aR.rotation.set(rL*.75,0,-.07);v.eL.rotation.x=-.25-Math.max(0,-rR)*.5;v.eR.rotation.x=-.25-Math.max(0,-rL)*.5}}
@@ -1355,7 +1355,7 @@ function person(shirt,skin,hat){const g=new THREE.Group(),pants=pick(['#2b2d42',
  const aL=new THREE.Group(),aR=new THREE.Group(),eL=new THREE.Group(),eR=new THREE.Group();aL.position.set(-.53,1.9,0);aR.position.set(.53,1.9,0);eL.position.y=eR.position.y=-.42;
  aL.add(M(G.uarm,0,0,0),eL);eL.add(M(G.farm,0,0,0));aR.add(M(G.uarm,0,0,0),eR);eR.add(M(G.farm,0,0,0));
  g.add(body,head,lL,lR,aL,aR);if(hat)g.add(mesh(CAP,hat,0,2.62,0,1.04),mesh(BRIM,hat,0,2.66,.45));
- const gun=new THREE.Group();gun.position.set(.3,1.55,.55);g.add(gun);
+ const gun=new THREE.Group();gun.position.set(0,-.46,.04);gun.scale.setScalar(.8);eR.add(gun);
  const v={g,lL,lR,gun,skin,shirt,walk:0,yaw:0,hitT:0,kL,kR,aL,aR,eL,eR};body.onBeforeRender=()=>poseLimbs(v);return v}
 
 function setGun(w,tier){const G=GUNS[tier],g=w.gun;while(g.children.length)g.remove(g.children[0]);
