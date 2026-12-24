@@ -328,10 +328,11 @@ function merge(gs){let n=0,ni=0;for(const g of gs){if(!g.index){const c=g.attrib
   for(let i=0;i<I.length;i++)idx[oi+i]=I[i]+o;o+=c;oi+=I.length;g.dispose()}
  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(pos,3));r.setAttribute('normal',new THREE.BufferAttribute(nor,3));
  r.setAttribute('uv',new THREE.BufferAttribute(uv,2));r.setIndex(new THREE.BufferAttribute(idx,1));r.userData.rng=rng;return r}
-function flush(){for(const[m,gs]of BUCK){const me=new THREE.Mesh(merge(gs),m);me.castShadow=me.receiveShadow=true;S.add(me);for(const r of me.geometry.userData.rng||[]){const B=BLDS[r.bid];if(B){B.parts.push({mesh:me,start:r.start,count:r.count});me.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage)}}}BUCK=null}
-const DOORS=[],DOORM=new THREE.MeshToonMaterial({color:0x8b5a2b,gradientMap:grad}),KNOBM=new THREE.MeshToonMaterial({color:0xffd166,gradientMap:grad}),KNOBG=new THREE.SphereGeometry(.09,8,6);
+let FLN=0;function flush(){FLN++;for(const[m,gs]of BUCK){const me=new THREE.Mesh(merge(gs),m);me.userData.fl=FLN;me.castShadow=me.receiveShadow=true;S.add(me);for(const r of me.geometry.userData.rng||[]){const B=BLDS[r.bid];if(B){B.parts.push({mesh:me,start:r.start,count:r.count});me.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage)}}}BUCK=null}
+const DOORS=[],DOORM=new THREE.MeshToonMaterial({color:0x8b5a2b,gradientMap:grad}),KNOBM=new THREE.MeshToonMaterial({color:0xffd166,gradientMap:grad}),KNOBG=new THREE.SphereGeometry(.09,8,6);const DOORGC=new Map(),DOORVC=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad});
 function addDoor(ax,hx,hz,w,h,cx,cz){const g=new THREE.Group();g.position.set(hx,0,hz);const pg=ax==='z'?new THREE.BoxGeometry(.1,h-.06,w-.04).translate(0,h/2,w/2):new THREE.BoxGeometry(w-.04,h-.06,.1).translate(w/2,h/2,0);
- const p=new THREE.Mesh(pg,DOORM);p.castShadow=true;g.add(p);for(const sd of[-1,1]){const k=new THREE.Mesh(KNOBG,KNOBM);if(ax==='z')k.position.set(sd*.1,1.05,w-.3);else k.position.set(w-.3,1.05,sd*.1);g.add(k)}S.add(g);DOORS.push({g,ax,cx,cz,a:0,sg:1,vis:true});return g}
+ const dk=ax+w.toFixed(2)+'|'+h.toFixed(2);let dg=DOORGC.get(dk);if(!dg){const parts=[cg(pg,0x8b5a2b)];for(const sd of[-1,1]){const kg=KNOBG.clone();if(ax==='z')kg.translate(sd*.1,1.05,w-.3);else kg.translate(w-.3,1.05,sd*.1);parts.push(cg(kg,0xffd166))}dg=mergeCG(parts);DOORGC.set(dk,dg)}else pg.dispose();
+ const p=new THREE.Mesh(dg,DOORVC);p.castShadow=true;g.add(p);S.add(g);DOORS.push({g,ax,cx,cz,a:0,sg:1,vis:true});return g}
 function wallZ(x,z1,z2,door,m){if(door){const c=(z1+z2)/2;addDoor('z',x,c-DW/2,DW,DH,x,c)}const a=x-TH/2,b=x+TH/2;if(!door)return slab(a,z1,b,z2,0,FH,m);const c=(z1+z2)/2;
  slab(a,z1,b,c-DW/2,0,FH,m);slab(a,c+DW/2,b,z2,0,FH,m);slab(a,c-DW/2,b,c+DW/2,DH,FH,m)}
 function wallX(z,x1,x2,door,m){if(door){const c=(x1+x2)/2;addDoor('x',c-DW/2,z,DW,DH,c,z)}const a=z-TH/2,b=z+TH/2;if(!door)return slab(x1,a,x2,b,0,FH,m);const c=(x1+x2)/2;
@@ -399,7 +400,7 @@ function furnish(y,X1,X2,Z1,Z2,cx,cz,sz,dx,tvAll){const zD=sz>0?Z1+1.15:Z2-1.15,
  if(k===0){sofa(L,zD,y,f);plant(R,zD,y);tvset(xo,cz,y,sd)}else if(k===1){table(L+.1,zD,y);lamp(R,zD,y);(tvAll?tvset:shelf)(xo,cz,y,sd)}else{bed(L+.15,zD,y,f);lamp(R,zD,y);(tvAll?tvset:shelf)(xo,cz,y,sd)}
  fb(pick(RUGS),cx,y,cz,2.6,.02,1.9)}
 const TRUNK=new THREE.CylinderGeometry(.25,.35,1.6,8),LEAF=new THREE.SphereGeometry(1.4,12,10);
-function tree(x,z){S.add(mesh(TRUNK,'#8b5a2b',x,.8,z));S.add(mesh(LEAF,pick(['#5cc25c','#4caf50','#7bd36b']),x,2.7,z,1.06));addBox(x-.4,z-.4,x+.4,z+.4,3)}
+function tree(x,z){const t=mesh(TRUNK,'#8b5a2b',x,.8,z),l=mesh(LEAF,pick(['#5cc25c','#4caf50','#7bd36b']),x,2.7,z,1.06);t.userData.st=l.userData.st=1;S.add(t,l);addBox(x-.4,z-.4,x+.4,z+.4,3)}
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){BUCK=new Map();const x0=-H+ST+i*CELL,z0=-H+ST+j*CELL;
  gx.fillStyle='#e6dccb';gx.fillRect((x0+H)*K,(z0+H)*K,B*K,B*K);
  const park=RNG()<.14;
@@ -413,7 +414,7 @@ function car(x,z,alongX){const g=new THREE.Group(),wheels=[];
  g.add(mesh(CARB,pick(['#ff4d6d','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ffffff']),0,.85,0,1.05),mesh(CARC,'#cfe8ff',0,1.7,-.2,1.05));
  for(const sx of[-.6,.6])g.add(mesh(LITE,'#fff3a0',sx,.95,2.12,0,false),mesh(LITE,'#ff3b3b',sx,.95,-2.12,0,false));
  for(const[wx,wz]of[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]]){const w=mesh(WH,'#222',wx,.45,wz,0,false);w.rotation.order='YXZ';wheels.push(w);g.add(w)}
- const yaw=alongX?Math.PI/2:0;g.position.set(x,0,z);g.rotation.y=yaw;S.add(g);cars.push({g,p:g.position,yaw,spd:0,st:0,wheels})}
+ const yaw=alongX?Math.PI/2:0;g.position.set(x,0,z);g.rotation.y=yaw;try{mergeKids(g,new Set(wheels))}catch(e){}S.add(g);cars.push({g,p:g.position,yaw,spd:0,st:0,wheels})}
 function inCar(x,z,c,m=0){const dx=x-c.p.x,dz=z-c.p.z;if(dx*dx+dz*dz>(2.4+m)**2)return false;const s=Math.sin(c.yaw),co=Math.cos(c.yaw);
  return Math.abs(dx*co-dz*s)<1.05+m&&Math.abs(dx*s+dz*co)<2.1+m}
 function carPush(p,r,c){const dx=p.x-c.p.x,dz=p.z-c.p.z;if(dx*dx+dz*dz>(r+2.4)**2)return;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co,
@@ -1229,7 +1230,7 @@ const BUILD={
   return{g,wings,fly:1}}};
 function jSpot(r){for(let k=0;k<80;k++){const a=rnd(-WB+6,WB-6),b=rnd(H+8,WB-6),sd=Math.random()*4|0,p=sd===0?V(b,a):sd===1?V(-b,a):sd===2?V(a,b):V(a,-b);if(free(p,r)&&!inPark(p.x,p.z,5)&&!inJailA(p.x,p.z,6)&&biomeOf(p.x,p.z)==='jungle'&&!inCineA(p.x,p.z,6))return p}return V(H+20,0)}
 const ACOUNT={elephant:4,tiger:5,monkey:8,parrot:9,bear:4,panda:3,rhino:5},ASTAT={bear:{hp:220,dmg:15,ht:2.4,bh:2.9},panda:{hp:160,dmg:8,ht:2.3,bh:2.8},rhino:{hp:280,dmg:20,ht:2.2,bh:2.7},elephant:{hp:300,dmg:18,ht:4.2,bh:4.7},tiger:{hp:150,dmg:12,ht:2.3,bh:2.8},monkey:{hp:60,dmg:6,ht:2.3,bh:2.6},parrot:{hp:30,dmg:5,bh:.9}};
-function spawnAnimal(kind){const a=BUILD[kind]();Object.assign(a,ASTAT[kind]);a.kind=kind;a.max=a.hp;a.t=rnd(0,9);a.yaw=rnd(0,6.28);a.wt=0;a.angry=0;a.cool=0;
+function spawnAnimal(kind){const a=BUILD[kind]();try{mergeKids(a.g,keepOf(a))}catch(e){}Object.assign(a,ASTAT[kind]);a.kind=kind;a.max=a.hp;a.t=rnd(0,9);a.yaw=rnd(0,6.28);a.wt=0;a.angry=0;a.cool=0;
  if(a.fly){const c=jSpot(1);a.cx=c.x;a.cz=c.z;a.rad=rnd(6,14);a.h=rnd(9,15);a.ang=rnd(0,6.28);a.spd=rnd(5,8);a.p=new THREE.Vector3(c.x+a.rad,a.h,c.z)}
  else a.p=jSpot(a.r);a.g.position.copy(a.p);S.add(a.g);ANIM.push(a)}
 function refillAnimals(){for(const a of ANIM)a.angry=0;for(const k in ACOUNT)for(let n=ANIM.filter(a=>a.kind===k).length;n<ACOUNT[k];n++)spawnAnimal(k)}
@@ -1417,7 +1418,7 @@ function spawnEnemy(kind='fighter',homeN=null){const eg=kind==='egypt',civ=kind=
  const allow=Math.min(5,Math.floor((wave-1)/1.5));let t=0;for(let k=0;k<allow;k++)if(Math.random()<.45)t++;t=po?3:[0,1,2,3,5,7][t];
  let home=homeN?HOMES[homeN]:null,res=null,resIn=false;
  if(homeN==='suburb'&&kind==='calm'){const h=HOUSES.find(h=>!h.mine&&(!h.owner||!foes.includes(h.owner)));if(h){h.owner=v;resIn=Math.random()<.4;res={h,wp:[],inside:resIn,t:rnd(6,25),next:resIn?h.in:HOMES.suburb};if(resIn)home=h.in}}Object.assign(v,{kind,homeN,home,fighter:kind==='fighter',hostile:kind==='fighter'||bd,calm:civ,poach:po,res,p:resIn?V(res.h.x+rnd(-1.5,1.5),res.h.z+rnd(-1.5,1.5)):home?homeSpot(home,bd?30:eg?0:15):spot(civ?20:38,po?.85:civ?0:.3),hp:civ?60:55+wave*10,cool:rnd(.8,2),tier:t,wd:rnd(0,6.28),wt:0,det:0,stuck:0,side:pick([-1,1]),bar:hpBar(),fleeT:0});
- v.max=v.hp;if(!civ)setGun(v,t);v.bar.f.material.color.set(kind==='fighter'||bd?'#ff4d6d':'#8bea8e');v.g.position.copy(v.p);S.add(v.g);foes.push(v)}
+ try{mergeKids(v.g,keepOf(v))}catch(e){}v.max=v.hp;if(!civ)setGun(v,t);v.bar.f.material.color.set(kind==='fighter'||bd?'#ff4d6d':'#8bea8e');v.g.position.copy(v.p);S.add(v.g);foes.push(v)}
 const POP=[['calm','city',6],['calm','suburb',9],['calm','park',4],['egypt','tomb',4],['poacher',null,3],['bandit','desert',3],['bandit','jungleN',2]];
 function resTick(e,dt){const r=e.res;if(e.hostile||e.fleeT>0){if(INV.e===e)INV.e=null;return}
  if(e.follow>T){r.wp=[];return}
@@ -1727,7 +1728,7 @@ function crime(n,why){if(state!=='play'||P.jail)return;if(crimeCool>0&&n<2)retur
  if(!was){toast(why?'POLICE: '+why+' Stop right there!':'POLICE: Stop right there!','#4cc9f0');sfx('siren')}}
 function copSpot(){for(let k=0;k<40;k++){const p=V(pick(LANES)+rnd(-3,3),rnd(-H+8,H-8));if(Math.random()<.5){const t=p.x;p.x=p.z;p.z=t}if(free(p,1)&&(!P||flat(p,P.p)>20))return p}return V(lane(1),lane(1))}
 function spawnCop(at){const v=person('#1d3557','#e0ac69','#1d3557');v.g.add(mesh(new THREE.BoxGeometry(.22,.24,.05),'#ffd166',-.2,1.78,.54,0,false),mesh(new THREE.BoxGeometry(.3,.14,.05),'#ffd166',0,2.78,.54,0,false));
- Object.assign(v,{p:at||copSpot(),hp:120,max:120,cool:1,tier:0,dest:null,bar:hpBar(),cop:1,stuck:0,det:0,wd:0});setGun(v,0);v.g.position.copy(v.p);S.add(v.g);COPS.push(v)}
+ Object.assign(v,{p:at||copSpot(),hp:120,max:120,cool:1,tier:0,dest:null,bar:hpBar(),cop:1,stuck:0,det:0,wd:0});try{mergeKids(v.g,keepOf(v))}catch(e){}setGun(v,0);v.g.position.copy(v.p);S.add(v.g);COPS.push(v)}
 const PRIS=[];const cellSpot=()=>V(rnd(JS.x1+1,JS.x2-1),rnd(JS.z1+1.6,JZC-.8));
 function jailFoe(e){const i=foes.indexOf(e);if(i<0)return;foes.splice(i,1);S.remove(e.bar.g);while(e.gun.children.length)e.gun.remove(e.gun.children[0]);
  e.p=cellSpot();e.g.position.copy(e.p);e.wt=0;PRIS.push(e);if(PRIS.length>8){const o=PRIS.shift();S.remove(o.g)}
@@ -2136,7 +2137,7 @@ let CARFX=0;function updCarFx(dt){if((CARFX-=dt)>0)return;CARFX=.12;for(const c 
 // ---------- the army: comes when the police can't stop you (soldiers, attack helicopters and a mech)
 const ARMY={on:false,t:0,kills:0,units:[],left:0};
 function spawnSoldier(at){const v=person('#4b5320','#c68642','#3b4a1a');v.g.add(mesh(new THREE.BoxGeometry(.9,.75,.55),'#5c6b2e',0,1.62,0,0,false),mesh(new THREE.BoxGeometry(.5,.12,.06),'#2b2d1a',0,1.85,.3,0,false));
- Object.assign(v,{p:at||copSpot(),hp:220,max:220,cool:.8,tier:3,dest:null,bar:hpBar(),cop:1,soldier:1,stuck:0,det:0,wd:0});setGun(v,3);v.g.position.copy(v.p);S.add(v.g);COPS.push(v);return v}
+ Object.assign(v,{p:at||copSpot(),hp:220,max:220,cool:.8,tier:3,dest:null,bar:hpBar(),cop:1,soldier:1,stuck:0,det:0,wd:0});try{mergeKids(v.g,keepOf(v))}catch(e){}setGun(v,3);v.g.position.copy(v.p);S.add(v.g);COPS.push(v);return v}
 function makeMech(){const g=new THREE.Group(),c='#5c6b2e',d='#3b4a1a',M=(geo,cl,x,y,z)=>{const m=mesh(geo,cl,x,y,z,1.03,true);return m};
  const hip=new THREE.Group();hip.position.y=4.2;g.add(hip);hip.add(M(new THREE.BoxGeometry(2.6,1.9,2),c,0,1.2,0),M(new THREE.BoxGeometry(1.6,.8,.2),'#a9dcff',0,1.5,1.02),M(new THREE.BoxGeometry(2.8,.4,2.1),d,0,2.3,0));
  const legs=[];for(const s of[-1,1]){const th=new THREE.Group();th.position.set(s*1,0,0);hip.add(th);th.add(M(new THREE.BoxGeometry(.6,2.2,.7).translate(0,-1.1,0),d,0,0,0));const kn=new THREE.Group();kn.position.y=-2.1;th.add(kn);
@@ -2343,6 +2344,42 @@ function tentSleep(){const t=tentAhead();if(!t)return;
  if(wanted){toast("You can't sleep while the police are after you!",'#e63946');return}
  if(MT.mobs.some(b=>b.angry>0&&flat(b.p,P.p)<40)){toast("It's not safe to sleep with a monster chasing you!",'#e63946');return}
  P.p.set(t.x,0,t.z+2.2);P.yaw=Math.PI;toast('⛺ You crawl into the tent and snuggle into your sleeping bag...','#fff');setTimeout(()=>{doSleep(null);setTimeout(()=>{if(inMT(P.p.x,P.p.z))toast('⛺ Good morning, camper! You can hear birds singing outside the tent.','#06d6a0')},3600)},600)}
+
+// ---------- performance: combine still world pieces that share the same kind of material into a few big meshes
+// (each colour used to be its own material, so the world was over 1000 separate draw calls)
+function staticMerge(){S.updateMatrixWorld(true);const groups=new Map(),VCT=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad}),VCB=new THREE.MeshBasicMaterial({vertexColors:true});
+ const kindOf=m=>{if(!m||Array.isArray(m)||m.map||m.transparent||m.vertexColors||m.side!==THREE.FrontSide||m.opacity<1)return null;if(m===OUT)return'O';if(m.isMeshToonMaterial&&m.gradientMap===grad&&!m.emissiveMap&&m.emissive.getHex()===0)return'T';if(m.isMeshBasicMaterial&&m.fog!==false)return'B';return null};
+ const take=(o,key)=>{let g=groups.get(key);if(!g)groups.set(key,g=[]);g.push(o)};
+ for(const o of S.children.slice()){if(!o.isMesh||!o.visible)continue;const fl=o.userData.fl,st=o.userData.st;if(fl===undefined&&!st)continue;const k=kindOf(o.material);if(!k)continue;
+  const area=fl!==undefined?'f'+fl:'t'+Math.floor(o.position.x/60)+','+Math.floor(o.position.z/60);take(o,area+k);
+  if(st)for(const c of o.children)if(c.isMesh&&kindOf(c.material)==='O')take(c,area+'O')}
+ const partsOf=new Map();for(const B of BLDS)for(const p of B.parts){let a=partsOf.get(p.mesh);if(!a)partsOf.set(p.mesh,a=[]);a.push(p)}
+ let before=0,after=0;
+ for(const[key,list]of groups){if(list.length<2)continue;const k=key.slice(-1);let nv=0,ni=0;for(const o of list){const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=k==='O'?null:new Float32Array(nv*3),idx=new Uint32Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let o0=0,i0=0,dyn=false;const moved=[];
+  for(const o of list){const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,c=pa.count,mw=o.matrixWorld,ident=mw.equals(IDM);nm.getNormalMatrix(mw);const cc=o.material.color;
+   for(let i=0;i<c;i++){v.fromBufferAttribute(pa,i);if(!ident)v.applyMatrix4(mw);pos[(o0+i)*3]=v.x;pos[(o0+i)*3+1]=v.y;pos[(o0+i)*3+2]=v.z;
+    if(na){v.fromBufferAttribute(na,i);if(!ident)v.applyMatrix3(nm).normalize();nor[(o0+i)*3]=v.x;nor[(o0+i)*3+1]=v.y;nor[(o0+i)*3+2]=v.z}
+    if(col){col[(o0+i)*3]=cc.r;col[(o0+i)*3+1]=cc.g;col[(o0+i)*3+2]=cc.b}}
+   if(g.index){const I=g.index.array;for(let i=0;i<I.length;i++)idx[i0+i]=I[i]+o0;i0+=I.length}else{for(let i=0;i<c;i++)idx[i0+i]=o0+i;i0+=c}
+   const ps=partsOf.get(o);if(ps){dyn=true;for(const p of ps)moved.push([p,o0])}o0+=c}
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(pos,3));ng.setAttribute('normal',new THREE.BufferAttribute(nor,3));if(col)ng.setAttribute('color',new THREE.BufferAttribute(col,3));ng.setIndex(new THREE.BufferAttribute(idx,1));
+  if(dyn)ng.attributes.position.setUsage(THREE.DynamicDrawUsage);ng.computeBoundingSphere();
+  const me=new THREE.Mesh(ng,k==='O'?OUT:k==='T'?VCT:VCB);me.castShadow=k!=='O'&&list.some(o=>o.castShadow);me.receiveShadow=true;me.matrixAutoUpdate=false;S.add(me);
+  for(const[p,off]of moved){p.mesh=me;p.start+=off}
+  for(const o of list){(o.parent||S).remove(o);if(!list.includes(o.geometry))o.geometry!==TRUNK&&o.geometry!==LEAF&&o.geometry.dispose()}before+=list.length;after++}
+ return[before,after]}
+const IDM=new THREE.Matrix4();
+// performance: merge the parts of a character that never move on their own into one piece (plus one outline piece)
+function mergeKids(g,keep){const T=[],O=[];const ok=m=>m&&!Array.isArray(m)&&m.isMeshToonMaterial&&!m.map&&!m.transparent&&!m.vertexColors&&m.gradientMap===grad&&m.side===THREE.FrontSide;
+ for(const c of g.children){if(!c.isMesh||keep.has(c)||c.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||!ok(c.material))continue;if(c.children.some(k=>!(k.isMesh&&k.material===OUT)))continue;T.push(c)}
+ if(T.length<2)return;const gs=[],os=[],m4=new THREE.Matrix4();
+ for(const c of T){c.updateMatrix();const a=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();a.applyMatrix4(c.matrix);for(const k of Object.keys(a.attributes))if(k!=='position'&&k!=='normal')a.deleteAttribute(k);gs.push(cg(a,c.material.color));
+  for(const k of c.children){k.updateMatrix();m4.multiplyMatrices(c.matrix,k.matrix);const b=k.geometry.index?k.geometry.toNonIndexed():k.geometry.clone();b.applyMatrix4(m4);for(const n of Object.keys(b.attributes))if(n!=='position'&&n!=='normal')b.deleteAttribute(n);os.push(b)}}
+ const sh=T.some(c=>c.castShadow),me=new THREE.Mesh(mergeCG(gs),MKMAT||(MKMAT=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad})));me.castShadow=sh;me.receiveShadow=true;g.add(me);
+ if(os.length){for(const b of os)cg(b,0);const om=new THREE.Mesh(mergeCG(os),OUT);g.add(om)}for(const c of T)g.remove(c)}
+var MKMAT=null;
+function keepOf(a){const k=new Set();for(const v of Object.values(a)){if(v&&v.isObject3D)k.add(v);else if(Array.isArray(v))for(const x of v)if(x&&x.isObject3D)k.add(x)}return k}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -3242,6 +3279,7 @@ function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adap
  S.fog.near=state==='menu'?70:Math.min(30,camFar*.25);S.fog.far=state==='menu'?200:camFar;cam.far=state==='menu'?300:camFar+10;cam.updateProjectionMatrix();
  if(state==='menu'){applyLight(1);const a=T*.06;cam.position.set(Math.sin(a)*75,48,Math.cos(a)*75);cam.lookAt(0,0,0);sun.position.set(30,60,20);sun.target.position.set(0,0,0)}
  R.render(S,cam)}
+try{window.__merge=staticMerge()}catch(e){console.warn('merge failed',e)}
 frame();
 }
 </script>

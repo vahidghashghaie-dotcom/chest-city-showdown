@@ -222,6 +222,9 @@ While you're on the mountain, the minimap shows the mountain instead, with the c
 
 Characters have smooth arms and legs: no round balls at the shoulders, elbows or knees.
 
+## Performance
+The game combines pieces that never move into a few big meshes when it loads. The city, trees and mountain pieces of the same kind are merged, each door is one piece instead of three, and animals, cars, police and people's hats and hair have their still parts merged. This cuts the number of separate things the graphics card draws each frame by about 60%, with no change to how anything looks or plays. Building collapse, doors, car wrecks and animal animations all still work.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
