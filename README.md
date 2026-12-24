@@ -207,6 +207,9 @@ Stand next to any door and press **N** to knock. If someone is home they come to
 ## Fighting other players
 Every real person playing with you can be hurt by guns, laser eyes, missiles, bazookas and explosions, and by running them over with a car. Players flying a helicopter are a bigger target. Each player has a health bar under their name (green, then yellow, then red); at zero they're knocked out and wake up at home.
 
+## Seeing other players' pets
+If a friend playing with you has a pet, you see it following them around, with a label like "Bob's dog". They see your pet too.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

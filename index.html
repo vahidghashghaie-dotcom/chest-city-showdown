@@ -1977,14 +1977,14 @@ function mpPeers(list){const seen=new Set();for(const p of list){if(p.isMe&&p.sa
   if(!o){o={peer:p.peer,g:null,st:{},seenMsg:s.mt||-1,guest:p.guest};MP.peers.set(p.peer,o)}o.st=s;o.ut=p.updatedAt;mpPvp(o,s);
   if(s.mt&&s.mt!==o.seenMsg&&s.m){o.seenMsg=s.mt;mpHeard(o,mpClean(s.n)||'Someone',String(s.m).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,120))}
   if(!o.named&&s.n&&s.s&&s.s!=='menu'){o.named=1;toast('👋 '+mpClean(s.n)+' joined your game!','#06d6a0')}}
- for(const[k,o]of MP.peers)if(!seen.has(k)){if(o.g){S.remove(o.g);S.remove(o.tag)}if(o.hb)S.remove(o.hb.bg,o.hb.fg);if(o.hm)S.remove(o.hm);if(o.named)toast('👋 '+(mpClean(o.st.n)||'A player')+' left the game.','#fff');MP.peers.delete(k)}mpList()}
+ for(const[k,o]of MP.peers)if(!seen.has(k)){if(o.g){S.remove(o.g);S.remove(o.tag)}if(o.hb)S.remove(o.hb.bg,o.hb.fg);if(o.pet){S.remove(o.pet.m.g);S.remove(o.pet.tag)}if(o.hm)S.remove(o.hm);if(o.named)toast('👋 '+(mpClean(o.st.n)||'A player')+' left the game.','#fff');MP.peers.delete(k)}mpList()}
 function mpList(){const n=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='menu');const el=$('mpChip');if(!n.length){el.style.display='none';return}el.style.display='block';el.textContent='👥 '+(n.length+1)+' players: you, '+n.map(o=>mpClean(o.st.n)||'?').join(', ')+' · J: go to them · Y: talk'}
 function mpHeard(o,n,m){toast('💬 '+n+': '+m,'#06d6a0');if(o.g){bubble(o,m);clearTimeout(o.bt);o.bt=setTimeout(()=>bubble(o,null),5000)}}
 function mpTag(txt,col){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 30px Nunito, sans-serif';const w=Math.min(400,x.measureText(txt).width+28);c.width=w;c.height=44;x.fillStyle='rgba(27,27,47,.75)';x.beginPath();x.roundRect?x.roundRect(0,0,w,44,14):x.rect(0,0,w,44);x.fill();
  x.fillStyle=col;x.font='bold 30px Nunito, sans-serif';x.textBaseline='middle';x.fillText(txt,14,23);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(.42*w/44,.42,1);sp.renderOrder=8;return sp}
 function updMP(dt){if(!MP.room)return;if((MP.tsync-=dt)<=0){MP.tsync=1;mpClock()}
  if((MP.sent-=dt)<=0){MP.sent=.1;const s=state==='menu'||state==='over'?'menu':P.jail?'jail':P.heli?'heli':P.drive?'drive':P.swim?'swim':P.sit?'sit':'play';
-  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0,t:Math.floor(CLK.day*1440+CLK.m),ko:MP.ko,kb:MP.kb,h:MP.hits,hp:Math.max(0,Math.round(P.hp))};if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
+  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0,t:Math.floor(CLK.day*1440+CLK.m),ko:MP.ko,kb:MP.kb,h:MP.hits,hp:Math.max(0,Math.round(P.hp))};if(PET&&PET.m.g.visible){pr.pk=PET.kind;pr.px=+PET.p.x.toFixed(1);pr.py=+(PET.p.y||0).toFixed(1);pr.pz=+PET.p.z.toFixed(1);pr.pr=+(PET.m.g.rotation.y||0).toFixed(2)}if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
   const k=JSON.stringify(pr);if(k!==MP.last){MP.last=k;MP.room.presence(pr).catch(()=>{})}}
  for(const o of MP.peers.values()){const s=o.st,show=s.s&&s.s!=='menu'&&isFinite(s.x)&&isFinite(s.z);
   if(show&&!o.g){const v=person(/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#ffd166',pick(SKINS));o.g=v.g;o.v=v;S.add(o.g);o.g.position.set(s.x,0,s.z);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
@@ -1996,7 +1996,16 @@ function updMP(dt){if(!MP.room)return;if((MP.tsync-=dt)<=0){MP.tsync=1;mpClock()
   if(!o.hb){const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x1b1b2f,depthTest:false,transparent:true,opacity:.8}));bg.scale.set(1.3,.13,1);bg.renderOrder=8;const fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x06d6a0,depthTest:false}));fg.renderOrder=9;fg.center.set(0,.5);fg.scale.set(1.22,.08,1);o.hb={bg,fg};S.add(bg,fg)}
   {const hp=Math.max(0,Math.min(100,isFinite(+s.hp)?+s.hp:100)),y=o.tag.position.y-.36;o.hb.bg.position.set(g.position.x,y,g.position.z);o.hb.fg.scale.x=Math.max(.001,1.22*hp/100);o.hb.fg.material.color.setHex(hp>60?0x06d6a0:hp>30?0xffd166:0xff4d6d);
    cam.updateMatrixWorld();tv.set(-.61,0,0).applyQuaternion(cam.quaternion);o.hb.fg.position.set(g.position.x+tv.x,y+tv.y,g.position.z+tv.z);o.hb.bg.visible=o.hb.fg.visible=true}}
- for(const o of MP.peers.values())if(o.hb&&(!o.g||!o.g.visible))o.hb.bg.visible=o.hb.fg.visible=false}
+ for(const o of MP.peers.values())if(o.hb&&(!o.g||!o.g.visible))o.hb.bg.visible=o.hb.fg.visible=false;
+ for(const o of MP.peers.values())mpPet(o,dt)}
+function mpPet(o,dt){const s=o.st,kind=PETS[s.pk]?s.pk:null,show=kind&&o.g&&o.g.visible&&isFinite(s.px)&&isFinite(s.pz);
+ if(o.pet&&(!kind||o.pet.kind!==kind)){S.remove(o.pet.m.g);S.remove(o.pet.tag);o.pet=null}
+ if(!show){if(o.pet)o.pet.m.g.visible=o.pet.tag.visible=false;return}
+ if(!o.pet){const m=petModel(kind);m.g.position.set(s.px,+s.py||0,s.pz);S.add(m.g);const tag=mpTag((mpClean(s.n)||'Player')+"'s "+PETS[kind].n.toLowerCase(),'#fff');tag.scale.multiplyScalar(.7);S.add(tag);o.pet={kind,m,tag,t:0}}
+ const pt=o.pet,g=pt.m.g,k=Math.min(1,dt*8),ox=g.position.x,oz=g.position.z;g.visible=pt.tag.visible=true;
+ g.position.x+=(s.px-ox)*k;g.position.z+=(s.pz-oz)*k;g.position.y+=((+s.py||0)-g.position.y)*k;let dr=(+s.pr||0)-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*k;
+ const mv=Math.hypot(s.px-ox,s.pz-oz);pt.t+=mv*4+dt;const sw=mv>.01?Math.sin(pt.t*3)*.6:0;pt.m.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?sw:-sw));if(pt.m.tail)pt.m.tail.rotation.z=Math.sin(pt.t*6)*.4;
+ pt.tag.position.set(g.position.x,g.position.y+1.5,g.position.z)}
 function mpGoTo(){const others=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='menu'&&o.st.s!=='jail'&&isFinite(o.st.x));if(!others.length){toast('Nobody else is playing right now. Share the game link with a friend!','#fff');return}
  if(wanted||P.jail||P.drive||MATCH){toast("You can't go to your friend right now.",'#e63946');return}const o=others[0],s=o.st;for(let k=0;k<24;k++){const a=k*.5,q=V(s.x+Math.cos(a)*2.2,s.z+Math.sin(a)*2.2);if(free(q,.5)){P.p.set(q.x,0,q.z);P.vy=0;toast('✨ You went to '+(mpClean(s.n)||'your friend')+'!','#06d6a0');return}}}
 function mpSay(){if(!MP.room){toast('Playing together works when you open the game from its shared link.','#fff');return}const b=$('mpSay');b.style.display='flex';state='mpsay';firing=false;try{document.exitPointerLock()}catch(e){}const i=$('mpIn');i.value='';setTimeout(()=>i.focus(),30)}
