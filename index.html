@@ -1514,7 +1514,8 @@ belt.addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)equip(+
 function equip(i){if(!P||!P.own[i]||P.ammo[i]<=0)return;P.cur=i;setVM(i);renderBelt()}
 function cycle(d){for(let k=1;k<=9;k++){const i=(P.cur+d*k+18)%9;if(P.own[i]&&P.ammo[i]>0)return equip(i)}}
 const mm=$('mm').getContext('2d');
-function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidth=2;
+function drawMap(){if(MT.home&&inMT(P.p.x,P.p.z))return drawMtMap();mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidth=2;
+ if(MT.home){const x=MX(MT.home.x),z=MX(MT.home.z),r=11+Math.sin(T*5)*2;mm.fillStyle='#3a86ff';mm.beginPath();mm.arc(x,z,r,0,7);mm.fill();mm.lineWidth=3;mm.strokeStyle='#fff';mm.stroke();mm.lineWidth=2;mm.strokeStyle='#1b1b2f';mm.font='15px sans-serif';mm.textAlign='center';mm.textBaseline='middle';mm.fillText('🚡',x,z+1);mm.fillStyle='#fff';mm.font='bold 15px Nunito, sans-serif';mm.strokeStyle='#1b1b2f';mm.lineWidth=4;mm.strokeText('SNOW',x,z-21);mm.fillText('SNOW',x,z-21);mm.lineWidth=2;mm.textAlign='start';mm.textBaseline='alphabetic'}
  for(const c of chests)if(!c.open){mm.fillStyle='#ffc93c';mm.fillRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10);mm.strokeRect(MX(c.p.x)-6,MX(c.p.z)-5,12,10)}
  for(const e of foes){mm.fillStyle=e.hostile?'#ff4d6d':e.poach?'#ff9f1c':'#ffffff';mm.beginPath();mm.arc(MX(e.p.x),MX(e.p.z),4.5,0,7);mm.fill()}
  for(const o of MP.peers.values()){const s=o.st;if(!s.s||s.s==='menu'||!isFinite(s.x))continue;mm.fillStyle='#ffd166';mm.strokeStyle='#1b1b2f';mm.beginPath();mm.arc(MX(s.x),MX(s.z),6.5,0,7);mm.fill();mm.stroke()}
@@ -1522,7 +1523,8 @@ function drawMap(){mm.drawImage(mmBase,0,0);mm.strokeStyle='#1b1b2f';mm.lineWidt
  mm.fillStyle='#4cc9f0';for(const c of COPS){mm.beginPath();mm.arc(MX(c.p.x),MX(c.p.z),4.5,0,7);mm.fill()}
  mm.fillStyle='#dfe7ef';for(const c of cars)mm.fillRect(MX(c.p.x)-3,MX(c.p.z)-3,6,6);
  mm.fillStyle='#fff';for(const kt of kits)mm.fillRect(MX(kt.p.x)-4,MX(kt.p.z)-4,8,8);
- mm.save();mm.translate(MX(P.p.x),MX(P.p.z));mm.rotate(-P.yaw);mm.fillStyle='#2f80ff';mm.strokeStyle='#fff';
+ mmArrow(MX(P.p.x),MX(P.p.z))}
+function mmArrow(x,z){mm.save();mm.translate(x,z);mm.rotate(-P.yaw);mm.fillStyle='#2f80ff';mm.strokeStyle='#fff';
  mm.beginPath();mm.moveTo(0,11);mm.lineTo(8,-7);mm.lineTo(-8,-7);mm.closePath();mm.fill();mm.stroke();mm.restore()}
 function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.innerHTML='WANTED <b>'+'★'.repeat(wanted)+'☆'.repeat(3-wanted)+'</b>'}else wv.style.display='none';$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'linear-gradient(#ff8a9b,#ff4d6d)':'';$('hpn').textContent=Math.ceil(P.hp);
  $('sc').textContent='Score '+score;$('wv').textContent='Wave '+wave;$('fo').textContent='Enemies '+(foes.filter(e=>e.fighter).length+toSpawn);$('kl').textContent='KOs '+kills;$('cn').textContent='$'+(P.coins|0);$('fd').textContent='Food '+(P.food?P.food.length:0)+(P.food&&P.food.length?' (X)':'');$('bg').textContent='Bag '+(P.bag?P.bag.length:0);$('ptn').textContent=PET?'Pet: '+PET.name:'';
@@ -2305,6 +2307,8 @@ function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),
   if(toM||toC){MT.padCool=3;sfx('swoosh');$('hurt').style.background='#ffffff';$('hurt').style.opacity=.9;setTimeout(()=>{$('hurt').style.opacity=0;setTimeout(()=>$('hurt').style.background='',300)},250);
    if(toM){P.p.set(MTPAD.x,0,MTPAD.z+4);P.yaw=Math.PI;toast('🚡 You rode the cable car to Snow Mountain! The campsite is nearby, and the yetis live up in the snow.','#4cc9f0')}
    else{P.p.set(MT.home.x,0,MT.home.z+4);P.yaw=Math.PI;toast('🚡 Back in the city!','#4cc9f0')}if(PET)PET.p.set(P.p.x-1.2,0,P.p.z-1.2)}}
+ if(MT.beam)MT.beam.material.opacity=.25+Math.sin(MT.t*3)*.08;
+ if(!MT.told&&state==='play'&&!here&&MT.t>6){MT.told=1;toast('🏔️ Snow Mountain: follow the blue 🚡 on your map!','#4cc9f0')}
  if(!here&&!MT.mobs.some(b=>b.angry>0))return;
  for(const f of MT.flame)if(f.isMesh){f.scale.y=1+Math.sin(MT.t*12+f.position.y*20)*.18;f.rotation.y+=dt*3}else f.material.opacity=.3+Math.sin(MT.t*9)*.06;
  MT.snow.visible=snowy;if(snowy){MT.snow.position.set(P.p.x,P.p.y,P.p.z);const a=MT.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<0)y+=18;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(MT.t+i)*dt*.3)}a.needsUpdate=true}
@@ -2321,6 +2325,16 @@ function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),
   mtAnim(b,dt,mv);if(!safe&&!(b.leave>0)&&b.angry>0&&d<(b.k==='yeti'?1.9:1.6)&&Math.abs(P.p.y-0)<2.2)mtKO(b)}}
 buildMT();
 
+// mountain minimap and a tall beam over the cable-car pad so it's easy to find
+function drawMtMap(){const k=MS/(MT_.x2-MT_.x1),mx=x=>(x-MT_.x1)*k,mz=z=>(z-MT_.z1)*k;mm.fillStyle='#4e9a40';mm.fillRect(0,0,MS,MS);mm.fillStyle='#f4f9ff';mm.fillRect(0,mz(MTSNOW),MS,MS);
+ mm.fillStyle='#bde0fe';mm.beginPath();mm.arc(mx(-45),mz(470),9*k,0,7);mm.fill();mm.fillStyle='#5a5a66';mm.fillRect(mx(56),mz(368),36*k,34*k);mm.fillStyle='#111';mm.fillRect(mx(56),mz(382),36*k,6*k);
+ mm.font='bold 14px Nunito, sans-serif';mm.textAlign='center';mm.textBaseline='middle';mm.lineWidth=4;mm.strokeStyle='#1b1b2f';
+ const lab=(t,x,z)=>{mm.fillStyle='#fff';mm.strokeText(t,x,z);mm.fillText(t,x,z)};lab('CAVE',mx(74),mz(364));lab('⛺ CAMP',mx(MTCAMP.x),mz(MTCAMP.z)-14);lab('❄️ YETIS',mx(0),mz(MTSNOW+40));
+ mm.fillStyle='#3a86ff';mm.beginPath();mm.arc(mx(MTPAD.x),mz(MTPAD.z),10,0,7);mm.fill();mm.font='14px sans-serif';mm.fillText('🚡',mx(MTPAD.x),mz(MTPAD.z)+1);mm.font='bold 14px Nunito, sans-serif';lab('CITY',mx(MTPAD.x),mz(MTPAD.z)+18);
+ mm.textAlign='start';mm.textBaseline='alphabetic';mm.lineWidth=2;
+ for(const b of MT.mobs){mm.fillStyle=b.k==='yeti'?'#bde0fe':'#7f5539';mm.strokeStyle='#1b1b2f';mm.beginPath();mm.arc(mx(b.p.x),mz(b.p.z),6,0,7);mm.fill();mm.stroke()}
+ mmArrow(mx(P.p.x),mz(P.p.z))}
+{const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,70,12,1,true),new THREE.MeshBasicMaterial({color:0x4cc9f0,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,fog:false}));bm.position.set(MT.home.x,35,MT.home.z);S.add(bm);MT.beam=bm}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
