@@ -216,6 +216,8 @@ Everyone in the city has a chunky, cartoon look of our own design: big shiny eye
 ## Snow Mountain, the campsite and the werewolf cave
 Find the blue cable-car pad just outside the bottom-left corner of the theme park (it shows as a blue 🚡 marked SNOW on the minimap, with a tall blue light beam in the sky) and step on it to ride to Snow Mountain (step on the pad there to come back). Near where you arrive is a campsite with tents, a crackling campfire, logs and a picnic table. Next to it is a rocky cliff with a dark cave. Go inside the cave and a werewolf jumps out of the dark and chases you. Further up is deep snow with snowy pine trees, snowmen, a frozen pond and falling snow, where yetis roam. If a yeti sees you, it chases you. Yetis and the werewolf knock you out in one hit: you wake up at the campsite and lose up to $10. You can fight back: a yeti is worth $40 and the werewolf $60.
 
+At night (after 8 PM), right-click a tent at the campsite to crawl in and sleep until morning. You can't sleep if the police or a monster are chasing you.
+
 While you're on the mountain, the minimap shows the mountain instead, with the camp, the cave, the yetis and the way back.
 
 Characters have smooth arms and legs: no round balls at the shoulders, elbows or knees.
