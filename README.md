@@ -213,6 +213,11 @@ If a friend playing with you has a pet, you see it following them around, with a
 ## Cartoon characters
 Everyone in the city has a chunky, cartoon look of our own design: big shiny eyes, eyebrows, rosy cheeks and a smile, a heroic V-shaped body, rounded arms and legs, big hands, chunky sneakers, and a dark outline around the whole body.
 
+## Snow Mountain, the campsite and the werewolf cave
+Find the blue cable-car pad near the theme park and step on it to ride to Snow Mountain (step on the pad there to come back). Near where you arrive is a campsite with tents, a crackling campfire, logs and a picnic table. Next to it is a rocky cliff with a dark cave. Go inside the cave and a werewolf jumps out of the dark and chases you. Further up is deep snow with snowy pine trees, snowmen, a frozen pond and falling snow, where yetis roam. If a yeti sees you, it chases you. Yetis and the werewolf knock you out in one hit: you wake up at the campsite and lose up to $10. You can fight back: a yeti is worth $40 and the werewolf $60.
+
+Characters have smooth arms and legs: no round balls at the shoulders, elbows or knees.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
