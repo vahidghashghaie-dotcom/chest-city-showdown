@@ -1451,7 +1451,7 @@ function part(geo,c,p,v,life,s0,s1,grav,o=1){if(parts.length>420)return;const m=
  m.position.copy(p);m.scale.setScalar(s0);m.rotation.set(rnd(0,6),rnd(0,6),0);S.add(m);parts.push({m,v,life,max:life,s0,s1,grav,o})}
 const rv=(a,up=0)=>new THREE.Vector3(rnd(-a,a),rnd(0,a)+up,rnd(-a,a));
 function spark(p,c){for(let k=0;k<5;k++)part(PG,c,p,rv(5,1.5),.22,.09,.02,10)}
-function boom(p,rad,dmg,byFoe){try{boomBuildings(p,rad,dmg,byFoe);if(!byFoe)for(const u of ARMY.units){const q=u.k==='heli'?V(u.p.x,u.p.z):u.p;if(!u.dead&&flat(q,p)<rad+3&&(u.k!=='heli'||Math.abs(p.y-u.alt)<rad+3))armyHurt(u,dmg*.9)}}catch(e){}shake=Math.max(shake,byFoe?.25:.35);sfx('boom',byFoe?Math.max(.2,1-flat(p,P.p)/50):1);
+function boom(p,rad,dmg,byFoe){try{boomBuildings(p,rad,dmg,byFoe);if(!byFoe&&MP.peers.size)mpBoom(p,rad,dmg);if(!byFoe)for(const u of ARMY.units){const q=u.k==='heli'?V(u.p.x,u.p.z):u.p;if(!u.dead&&flat(q,p)<rad+3&&(u.k!=='heli'||Math.abs(p.y-u.alt)<rad+3))armyHurt(u,dmg*.9)}}catch(e){}shake=Math.max(shake,byFoe?.25:.35);sfx('boom',byFoe?Math.max(.2,1-flat(p,P.p)/50):1);
  for(let k=0;k<18;k++)part(PG,pick([0xffd23f,0xff8c42,0xff4d6d,0xfff3b0]),p,rv(rad*1.6,1),.5,.6,rad*.45,0,.95);
  for(let k=0;k<10;k++)part(PG,0x6b6b7a,p,rv(3,2),1,.5,1.8,-1,.6);
  if(byFoe){const d=Math.hypot(flat(p,P.p),p.y-P.p.y-1);if(d<rad)hurt(P,dmg*(1-d/rad*.6),true)}
@@ -1960,7 +1960,8 @@ setTimeout(()=>{try{if(window.claude&&typeof claude.use==='function')claude.use(
 const mpClean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,60);
 // --- shooting other players, and one shared clock
 MP.hits={};MP.ko=0;MP.kb='';MP.myPeer='';MP.tsync=0;
-function mpShotAt(p){for(const o of MP.peers.values()){if(!o.g||!o.g.visible)continue;const g=o.g.position;if(Math.hypot(p.x-g.x,p.z-g.z)<.75&&p.y>g.y&&p.y<g.y+3.05)return o}return null}
+function mpShotAt(p){for(const o of MP.peers.values()){if(!o.g||!o.g.visible)continue;const g=o.g.position;const hl=o.st.s==='heli',dr=o.st.s==='drive';if(Math.hypot(p.x-g.x,p.z-g.z)<(hl?2.6:dr?1.4:.75)&&p.y>g.y-(hl?1:0)&&p.y<g.y+(hl?3.6:3.05))return o}return null}
+function mpBoom(p,rad,dmg){for(const o of MP.peers.values()){if(!o.g||!o.g.visible)continue;const g=o.g.position,d=Math.hypot(p.x-g.x,p.z-g.z,p.y-g.y-1);if(d<rad+1)mpHit(o,dmg*(1-Math.min(1,d/(rad+1))*.6),false)}}
 function mpHit(o,d,head){const k='p_'+o.peer.replace(/[^A-Za-z0-9_-]/g,'');MP.hits[k]=(MP.hits[k]||0)+Math.max(1,Math.round(d*.35));MP.last='';{const q=o.g.position.clone();q.y+=1.5;spark(q,0xffd166)};sfx('tick');
  if(head)toast('🎯 Headshot on '+(mpClean(o.st.n)||'a player')+'!','#ffd166')}
 function mpDamaged(d,o){if(P.jail||MATCH||(state!=='play'&&state!=='phone'))return;P.hp-=d;$('hurt').style.opacity=.6;setTimeout(()=>$('hurt').style.opacity=0,120);
@@ -1976,14 +1977,14 @@ function mpPeers(list){const seen=new Set();for(const p of list){if(p.isMe&&p.sa
   if(!o){o={peer:p.peer,g:null,st:{},seenMsg:s.mt||-1,guest:p.guest};MP.peers.set(p.peer,o)}o.st=s;o.ut=p.updatedAt;mpPvp(o,s);
   if(s.mt&&s.mt!==o.seenMsg&&s.m){o.seenMsg=s.mt;mpHeard(o,mpClean(s.n)||'Someone',String(s.m).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').slice(0,120))}
   if(!o.named&&s.n&&s.s&&s.s!=='menu'){o.named=1;toast('👋 '+mpClean(s.n)+' joined your game!','#06d6a0')}}
- for(const[k,o]of MP.peers)if(!seen.has(k)){if(o.g){S.remove(o.g);S.remove(o.tag)}if(o.named)toast('👋 '+(mpClean(o.st.n)||'A player')+' left the game.','#fff');MP.peers.delete(k)}mpList()}
+ for(const[k,o]of MP.peers)if(!seen.has(k)){if(o.g){S.remove(o.g);S.remove(o.tag)}if(o.hb)S.remove(o.hb.bg,o.hb.fg);if(o.hm)S.remove(o.hm);if(o.named)toast('👋 '+(mpClean(o.st.n)||'A player')+' left the game.','#fff');MP.peers.delete(k)}mpList()}
 function mpList(){const n=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='menu');const el=$('mpChip');if(!n.length){el.style.display='none';return}el.style.display='block';el.textContent='👥 '+(n.length+1)+' players: you, '+n.map(o=>mpClean(o.st.n)||'?').join(', ')+' · J: go to them · Y: talk'}
 function mpHeard(o,n,m){toast('💬 '+n+': '+m,'#06d6a0');if(o.g){bubble(o,m);clearTimeout(o.bt);o.bt=setTimeout(()=>bubble(o,null),5000)}}
 function mpTag(txt,col){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 30px Nunito, sans-serif';const w=Math.min(400,x.measureText(txt).width+28);c.width=w;c.height=44;x.fillStyle='rgba(27,27,47,.75)';x.beginPath();x.roundRect?x.roundRect(0,0,w,44,14):x.rect(0,0,w,44);x.fill();
  x.fillStyle=col;x.font='bold 30px Nunito, sans-serif';x.textBaseline='middle';x.fillText(txt,14,23);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(.42*w/44,.42,1);sp.renderOrder=8;return sp}
 function updMP(dt){if(!MP.room)return;if((MP.tsync-=dt)<=0){MP.tsync=1;mpClock()}
  if((MP.sent-=dt)<=0){MP.sent=.1;const s=state==='menu'||state==='over'?'menu':P.jail?'jail':P.heli?'heli':P.drive?'drive':P.swim?'swim':P.sit?'sit':'play';
-  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0,t:Math.floor(CLK.day*1440+CLK.m),ko:MP.ko,kb:MP.kb,h:MP.hits};if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
+  const pr={n:MP.me.n,c:MP.me.c,s,x:+P.p.x.toFixed(1),y:+(P.p.y||0).toFixed(1),z:+P.p.z.toFixed(1),r:+P.yaw.toFixed(2),w:wanted|0,t:Math.floor(CLK.day*1440+CLK.m),ko:MP.ko,kb:MP.kb,h:MP.hits,hp:Math.max(0,Math.round(P.hp))};if(MP.msg){pr.m=MP.msg;pr.mt=MP.msgId}
   const k=JSON.stringify(pr);if(k!==MP.last){MP.last=k;MP.room.presence(pr).catch(()=>{})}}
  for(const o of MP.peers.values()){const s=o.st,show=s.s&&s.s!=='menu'&&isFinite(s.x)&&isFinite(s.z);
   if(show&&!o.g){const v=person(/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#ffd166',pick(SKINS));o.g=v.g;o.v=v;S.add(o.g);o.g.position.set(s.x,0,s.z);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
@@ -1991,7 +1992,11 @@ function updMP(dt){if(!MP.room)return;if((MP.tsync-=dt)<=0){MP.tsync=1;mpClock()
   if(s.s==='heli'&&!o.hm){o.hm=makeHeli('#e76f51');S.add(o.hm)}if(o.hm&&o.hm.visible){o.hm.position.set(o.g.position.x,o.g.position.y,o.g.position.z);o.hm.rotation.y=o.g.rotation.y;o.hm.userData.rot.rotation.y+=dt*28}if(o.tn!==s.n){S.remove(o.tag);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
   const g=o.g,k=Math.min(1,dt*10),ox=g.position.x,oz=g.position.z;g.position.x+=(s.x-ox)*k;g.position.z+=(s.z-oz)*k;const ty=s.s==='swim'?-.9:s.s==='sit'?-.5:(+s.y||0);g.position.y+=(ty-g.position.y)*k;
   let dr=(+s.r||0)-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*k;const mv=Math.hypot(s.x-ox,s.z-oz);o.walk=(o.walk||0)+mv*3;const sw=mv>.01&&s.s==='play'?Math.sin(o.walk)*.7:0;o.v.lL.rotation.x=s.s==='sit'||s.s==='drive'?-1.45:sw;o.v.lR.rotation.x=s.s==='sit'||s.s==='drive'?-1.45:-sw;
-  o.tag.position.set(g.position.x,g.position.y+(o.bub?4.3:3.2),g.position.z)}}
+  o.tag.position.set(g.position.x,g.position.y+(o.bub?4.3:3.2),g.position.z);
+  if(!o.hb){const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x1b1b2f,depthTest:false,transparent:true,opacity:.8}));bg.scale.set(1.3,.13,1);bg.renderOrder=8;const fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x06d6a0,depthTest:false}));fg.renderOrder=9;fg.center.set(0,.5);fg.scale.set(1.22,.08,1);o.hb={bg,fg};S.add(bg,fg)}
+  {const hp=Math.max(0,Math.min(100,isFinite(+s.hp)?+s.hp:100)),y=o.tag.position.y-.36;o.hb.bg.position.set(g.position.x,y,g.position.z);o.hb.fg.scale.x=Math.max(.001,1.22*hp/100);o.hb.fg.material.color.setHex(hp>60?0x06d6a0:hp>30?0xffd166:0xff4d6d);
+   cam.updateMatrixWorld();tv.set(-.61,0,0).applyQuaternion(cam.quaternion);o.hb.fg.position.set(g.position.x+tv.x,y+tv.y,g.position.z+tv.z);o.hb.bg.visible=o.hb.fg.visible=true}}
+ for(const o of MP.peers.values())if(o.hb&&(!o.g||!o.g.visible))o.hb.bg.visible=o.hb.fg.visible=false}
 function mpGoTo(){const others=[...MP.peers.values()].filter(o=>o.st.s&&o.st.s!=='menu'&&o.st.s!=='jail'&&isFinite(o.st.x));if(!others.length){toast('Nobody else is playing right now. Share the game link with a friend!','#fff');return}
  if(wanted||P.jail||P.drive||MATCH){toast("You can't go to your friend right now.",'#e63946');return}const o=others[0],s=o.st;for(let k=0;k<24;k++){const a=k*.5,q=V(s.x+Math.cos(a)*2.2,s.z+Math.sin(a)*2.2);if(free(q,.5)){P.p.set(q.x,0,q.z);P.vy=0;toast('✨ You went to '+(mpClean(s.n)||'your friend')+'!','#06d6a0');return}}}
 function mpSay(){if(!MP.room){toast('Playing together works when you open the game from its shared link.','#fff');return}const b=$('mpSay');b.style.display='flex';state='mpsay';firing=false;try{document.exitPointerLock()}catch(e){}const i=$('mpIn');i.value='';setTimeout(()=>i.focus(),30)}
@@ -2937,6 +2942,7 @@ function drive(dt){const c=P.drive;let th=(keys.KeyW||keys.ArrowUp?1:0)-(keys.Ke
  const ny=c.yaw+sv*dt*2.1*Math.max(-1,Math.min(1,c.spd/7)),nx=c.p.x+Math.sin(ny)*c.spd*dt,nz=c.p.z+Math.cos(ny)*c.spd*dt;
  if(carBlocked(c,nx,nz,ny)){if(Math.abs(c.spd)>8){carDamage(c,(Math.abs(c.spd)-6)*2.4);shake=Math.max(shake,.3);sfx('heavy',.5);if(T>CRASHT){CRASHT=T+3;ticket(5,'Careless driving! You crashed your car.')}}c.spd*=-.3}else{c.p.x=nx;c.p.z=nz;c.yaw=ny}
  c.g.rotation.y=c.yaw;c.st+=(sv*.5-c.st)*Math.min(1,dt*8);c.wheels.forEach((w,i)=>{w.rotation.x+=c.spd*dt/.45;if(i<2)w.rotation.y=c.st});
+ if(Math.abs(c.spd)>5&&MP.peers.size)for(const o of MP.peers.values())if(o.g&&o.g.visible&&!(o.rh>T)&&(o.st.s==='play'||o.st.s==='swim')&&inCar(o.g.position.x,o.g.position.z,c,.6)){o.rh=T+1;mpHit(o,Math.abs(c.spd)*8,false);sfx('heavy',.6);toast('🚗 You hit '+(mpClean(o.st.n)||'a player')+' with your car!','#ffd166')}
  if(Math.abs(c.spd)>5)for(const e of foes.slice())if(!(e.rh>0)&&inCar(e.p.x,e.p.z,c,.6)){e.rh=.6;const f=V(Math.sin(c.yaw),Math.cos(c.yaw));
   e.p.addScaledVector(f,2*Math.sign(c.spd));const dm=Math.abs(c.spd)*7+20;CARHIT=true;hurt(e,e.hostile?dm:Math.min(dm,Math.max(0,e.hp-8)),false,false);CARHIT=false;shake=Math.max(shake,.25);
   if(!e.hostile&&!e.crim){if(e.g)bubble&&flat(e.p,P.p)<40&&bubble(e,pick(['Ouch! Watch out!','Hey! Be careful!','Ow! Slow down!']));setTimeout(()=>{if(e.bub&&!e.talk&&!e.ph)bubble(e,null)},2500);ticket(10,'You hit someone with your car.')}carDamage(c,3)}

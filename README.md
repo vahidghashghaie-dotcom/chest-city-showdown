@@ -204,6 +204,9 @@ The game starts in **Realistic** graphics: smooth soft shading instead of flat c
 ## Knocking on doors
 Stand next to any door and press **N** to knock. If someone is home they come to the door and answer: they might invite you in, say they're busy, or ask what you want and start a chat. They won't open up if the police are after you, and they get grumpy if you knock in the middle of the night. Nobody answers if they're out or at work. Shops tell you whether they're open, the school asks you to come back after class, and the chapel says everyone is welcome.
 
+## Fighting other players
+Every real person playing with you can be hurt by guns, laser eyes, missiles, bazookas and explosions, and by running them over with a car. Players flying a helicopter are a bigger target. Each player has a health bar under their name (green, then yellow, then red); at zero they're knocked out and wake up at home.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
