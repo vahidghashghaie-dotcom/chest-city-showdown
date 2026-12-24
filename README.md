@@ -210,6 +210,9 @@ Every real person playing with you can be hurt by guns, laser eyes, missiles, ba
 ## Seeing other players' pets
 If a friend playing with you has a pet, you see it following them around, with a label like "Bob's dog". They see your pet too.
 
+## Cartoon characters
+Everyone in the city has a chunky, cartoon look of our own design: big shiny eyes, eyebrows, rosy cheeks and a smile, a heroic V-shaped body, rounded arms and legs, big hands, chunky sneakers, and a dark outline around the whole body.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

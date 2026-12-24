@@ -1329,19 +1329,31 @@ const PCACHE=new Map();
 function bodyGeos(shirt,skin,pants,hair,style,shoe,hat){const k=[shirt,skin,pants,hair,style,shoe,hat?1:0].join('|');let o=PCACHE.get(k);if(o)return o;
  const B=(w,h,d,c,x,y,z)=>cg(new THREE.BoxGeometry(w,h,d).translate(x,y,z),c),Sp=(r,c,x,y,z,sx=1,sy=1,sz=1,ws=10,hs=8)=>cg(new THREE.SphereGeometry(r,ws,hs).scale(sx,sy,sz).translate(x,y,z),c),
   Cy=(rt,rb,h,c,x,y,z,sz=1,seg=12)=>cg(new THREE.CylinderGeometry(rt,rb,h,seg).scale(1,1,sz).translate(x,y,z),c),dark=new THREE.Color(skin).multiplyScalar(.85).getStyle();
- // body, centred at y 1.55
- const body=mergeCG([B(.6,.32,.4,pants,0,-.53,0),B(.63,.07,.42,'#3a2a1a',0,-.37,0),B(.12,.06,.03,'#ffd166',0,-.37,.22),Cy(.42,.34,.8,shirt,0,.03,0,.72),Sp(.17,shirt,-.42,.36,0),Sp(.17,shirt,.42,.36,0),
-  Cy(.13,.15,.22,skin,0,.5,0,1,8),Sp(.035,'#f1f1f1',0,.16,.29,1,1,1,6,4),Sp(.035,'#f1f1f1',0,-.04,.3,1,1,1,6,4),B(.36,.06,.05,new THREE.Color(shirt).multiplyScalar(.8).getStyle(),0,.4,.24)]);
- // head, centred at y 2.55
- const hp=[Sp(.5,skin,0,0,0,1,1,1,16,12),Sp(.1,skin,-.49,0,0,.6,1,1),Sp(.1,skin,.49,0,0,.6,1,1),Sp(.1,'#ffffff',-.17,.07,.43,1,1,.55),Sp(.1,'#ffffff',.17,.07,.43,1,1,.55),
-  Sp(.05,'#1b1b2f',-.17,.07,.48,1,1,.6,8,6),Sp(.05,'#1b1b2f',.17,.07,.48,1,1,.6,8,6),B(.15,.035,.03,hair,-.17,.2,.45),B(.15,.035,.03,hair,.17,.2,.45),Sp(.065,dark,0,-.03,.5,1,1,1,8,6),B(.17,.03,.03,'#8a3b3b',0,-.18,.46)];
- if(!hat){if(style===0)hp.push(cg(new THREE.SphereGeometry(.53,14,8,0,Math.PI*2,0,Math.PI/2.2).translate(0,.04,-.02),hair));
-  else if(style===1){hp.push(cg(new THREE.SphereGeometry(.52,14,8,0,Math.PI*2,0,Math.PI/2.4).translate(0,.06,-.02),hair));for(let i=0;i<7;i++){const a=i/7*6.28;hp.push(cg(new THREE.ConeGeometry(.09,.3,5).rotateX(Math.sin(a)*.5).rotateZ(-Math.cos(a)*.5).translate(Math.cos(a)*.22,.48,Math.sin(a)*.22-.05),hair))}}
-  else if(style===2){for(let i=0;i<12;i++){const a=i/12*6.28;hp.push(Sp(.17,hair,Math.cos(a)*.38,.28+Math.random()*.08,Math.sin(a)*.36-.05,1,1,1,7,5))}hp.push(Sp(.24,hair,0,.42,-.05,1,1,1,8,6))}
-  else hp.push(cg(new THREE.SphereGeometry(.52,14,8,0,Math.PI*2,0,Math.PI/3.2).translate(0,.1,-.03),hair))}
+ const D=(c,f)=>new THREE.Color(c).multiplyScalar(f).getStyle(),shD=D(shirt,.78),shL=new THREE.Color(shirt).lerp(new THREE.Color('#ffffff'),.3).getStyle(),paD=D(pants,.8),
+  Tor=(r,t,arc,c,x,y,z,rx=0)=>cg(new THREE.TorusGeometry(r,t,6,14,arc).rotateZ(Math.PI+(Math.PI-arc)/2).rotateX(rx).translate(x,y,z),c);
+ // body, centred at y 1.55 - heroic V-shaped cartoon torso
+ const body=mergeCG([Sp(.44,shirt,0,.12,0,1,.95,.66,16,12),Cy(.36,.3,.42,shirt,0,-.18,0,.72,14),Sp(.2,shirt,-.42,.36,0,1,.9,1,10,8),Sp(.2,shirt,.42,.36,0,1,.9,1,10,8),
+  Cy(.31,.33,.28,pants,0,-.5,0,.78,14),Cy(.335,.335,.08,'#2b1d14',0,-.37,0,.8,14),B(.15,.09,.04,'#ffd166',0,-.37,.27),
+  B(.035,.62,.03,shD,0,.02,.3),Sp(.05,'#d8d8d8',0,.3,.3,1,1,.5,6,4),B(.22,.14,.04,shD,-.17,-.12,.27),B(.22,.14,.04,shD,.17,-.12,.27),
+  Cy(.2,.25,.12,shL,0,.45,0,.85,14),Cy(.13,.15,.2,skin,0,.52,0,1,10)]);
+ // head, centred at y 2.55 - big friendly eyes, eyebrows and a smile
+ const hp=[Sp(.5,skin,0,0,0,1,1.02,.96,18,14),Sp(.36,skin,0,-.2,.08,1,.7,.95,14,10),Sp(.11,skin,-.49,0,0,.55,1,1),Sp(.11,skin,.49,0,0,.55,1,1)];
+ const iris=pick(['#3a86ff','#2d6a4f','#6f4518','#1b1b2f','#4cc9f0']);
+ for(const sx of[-1,1]){hp.push(Sp(.125,'#ffffff',sx*.18,.06,.4,.95,1.15,.5,12,10),Sp(.075,iris,sx*.18,.05,.46,1,1.12,.45,10,8),
+   Sp(.042,'#111111',sx*.18,.05,.49,1,1.1,.4,8,6),Sp(.022,'#ffffff',sx*.18+.03,.09,.505,1,1,.4,6,4),cg(new THREE.BoxGeometry(.2,.055,.04).rotateZ(sx*-.18).translate(sx*.18,.25,.44),hair),
+   Sp(.07,'#ff8fab',sx*.29,-.12,.39,1,.6,.35,8,6))}
+ hp.push(Sp(.06,D(skin,.9),0,-.05,.5,1,.9,1,8,6),Tor(.11,.022,Math.PI*.75,'#7a2e2e',0,-.17,.45,-.25));
+ if(!hat){if(style===0)hp.push(cg(new THREE.SphereGeometry(.54,16,10,0,Math.PI*2,0,Math.PI/2.1).translate(0,.04,-.03),hair),Sp(.2,hair,.18,.42,.25,1.3,.6,.9,10,6));
+  else if(style===1){hp.push(cg(new THREE.SphereGeometry(.53,16,10,0,Math.PI*2,0,Math.PI/2.3).translate(0,.06,-.03),hair));for(let i=0;i<8;i++){const a=i/8*6.28;hp.push(cg(new THREE.ConeGeometry(.11,.36,6).rotateX(Math.sin(a)*.55).rotateZ(-Math.cos(a)*.55).translate(Math.cos(a)*.22,.5,Math.sin(a)*.22-.05),hair))}}
+  else if(style===2){for(let i=0;i<14;i++){const a=i/14*6.28;hp.push(Sp(.18,hair,Math.cos(a)*.38,.3+Math.random()*.08,Math.sin(a)*.36-.05,1,1,1,8,6))}hp.push(Sp(.26,hair,0,.44,-.05,1,1,1,10,8))}
+  else hp.push(cg(new THREE.SphereGeometry(.53,16,10,0,Math.PI*2,0,Math.PI/3).translate(0,.1,-.04),hair),Sp(.22,hair,0,.38,-.25,1.4,.7,1,10,6))}
  const head=mergeCG(hp);
- const thigh=mergeCG([B(.27,.52,.29,pants,0,-.26,0),Sp(.15,pants,0,0,0,1,.8,1,8,6)]),shin=mergeCG([B(.23,.46,.25,pants,0,-.23,0),Sp(.13,pants,0,0,0,1,.8,1,8,6),B(.27,.14,.44,shoe,0,-.47,.07),B(.28,.04,.45,'#f1f1f1',0,-.53,.07)]);
- const uarm=mergeCG([B(.19,.44,.21,shirt,0,-.2,0),Sp(.13,shirt,0,0,0,1,1,1,8,6)]),farm=mergeCG([B(.16,.4,.17,skin,0,-.19,0),Sp(.1,skin,0,0,0,1,1,1,8,6),Sp(.1,skin,0,-.44,0,1,1.1,.85,8,6)]);
+ // rounded limbs, chunky sneakers and big hands
+ const thigh=mergeCG([Cy(.16,.135,.52,pants,0,-.26,0,1,10),Sp(.16,pants,0,0,0,1,.8,1,10,8),B(.12,.1,.05,paD,.1,-.28,.13)]),
+  shin=mergeCG([Cy(.135,.12,.44,pants,0,-.22,0,1,10),Sp(.14,pants,0,0,0,1,.8,1,10,8),Sp(.16,paD,0,-.02,.06,1,.9,.6,8,6),
+   Sp(.17,shoe,0,-.45,.1,1,.62,1.5,12,8),Cy(.18,.18,.07,'#f8f9fa',0,-.53,.09,1.55,12),B(.12,.03,.1,'#ffffff',0,-.39,.2)]);
+ const uarm=mergeCG([Cy(.12,.105,.42,shirt,0,-.2,0,1,10),Sp(.14,shirt,0,0,0,1,1,1,10,8),Cy(.115,.115,.06,shD,0,-.36,0,1,10)]),
+  farm=mergeCG([Cy(.1,.09,.38,skin,0,-.19,0,1,10),Sp(.1,skin,0,0,0,1,1,1,8,6),Sp(.125,skin,0,-.44,0,1,1.05,.8,10,8),Sp(.06,skin,.1,-.4,.04,1,1.3,1,6,4)]);
  o={body,head,thigh,shin,uarm,farm};PCACHE.set(k,o);return o}
 function poseLimbs(v){const rL=v.lL.rotation.x,rR=v.lR.rotation.x;v.gun.rotation.x=-(v.aR.rotation.x+v.eR.rotation.x);v.kL.rotation.x=rL<-1?-rL:rL>0?rL*.9+.05:-rL*.25+.05;v.kR.rotation.x=rR<-1?-rR:rR>0?rR*.9+.05:-rR*.25+.05;
  if(v.gun.children.length){v.aR.rotation.set(-1.35,0,0);v.eR.rotation.x=-.15;if(v.two){v.aL.rotation.set(-1.2,0,.5);v.eL.rotation.x=-.55}else if(rL<-1){v.aL.rotation.set(-.55,0,.05);v.eL.rotation.x=-.75}else{v.aL.rotation.set(rR*.75,0,.07);v.eL.rotation.x=-.25-Math.max(0,-rR)*.5}}
@@ -1351,9 +1363,10 @@ function person(shirt,skin,hat){const g=new THREE.Group(),pants=pick(['#2b2d42',
  const G=bodyGeos(shirt,skin,pants,hair,style,shoe,!!hat),M=(geo,x,y,z,sh)=>{const m=new THREE.Mesh(geo,PMAT);m.position.set(x,y,z);m.castShadow=!!sh;m.receiveShadow=true;return m};
  const body=M(G.body,0,1.55,0,1),head=M(G.head,0,2.55,0,1);const ob=new THREE.Mesh(G.body,OUT);ob.scale.setScalar(1.05);body.add(ob);const oh=new THREE.Mesh(G.head,OUT);oh.scale.setScalar(1.05);head.add(oh);
  const lL=new THREE.Group(),lR=new THREE.Group(),kL=new THREE.Group(),kR=new THREE.Group();lL.position.set(-.17,1.02,0);lR.position.set(.17,1.02,0);kL.position.y=kR.position.y=-.52;
- lL.add(M(G.thigh,0,0,0),kL);kL.add(M(G.shin,0,0,0));lR.add(M(G.thigh,0,0,0),kR);kR.add(M(G.shin,0,0,0));
+ const MO=geo=>{const m=M(geo,0,0,0),o=new THREE.Mesh(geo,OUT);o.scale.setScalar(1.07);m.add(o);return m};
+ lL.add(MO(G.thigh),kL);kL.add(MO(G.shin));lR.add(MO(G.thigh),kR);kR.add(MO(G.shin));
  const aL=new THREE.Group(),aR=new THREE.Group(),eL=new THREE.Group(),eR=new THREE.Group();aL.position.set(-.53,1.9,0);aR.position.set(.53,1.9,0);eL.position.y=eR.position.y=-.42;
- aL.add(M(G.uarm,0,0,0),eL);eL.add(M(G.farm,0,0,0));aR.add(M(G.uarm,0,0,0),eR);eR.add(M(G.farm,0,0,0));
+ aL.add(MO(G.uarm),eL);eL.add(MO(G.farm));aR.add(MO(G.uarm),eR);eR.add(MO(G.farm));
  g.add(body,head,lL,lR,aL,aR);if(hat)g.add(mesh(CAP,hat,0,2.62,0,1.04),mesh(BRIM,hat,0,2.66,.45));
  const gun=new THREE.Group();gun.position.set(0,-.46,.04);gun.scale.setScalar(.8);eR.add(gun);
  const v={g,lL,lR,gun,skin,shirt,walk:0,yaw:0,hitT:0,kL,kR,aL,aR,eL,eR};body.onBeforeRender=()=>poseLimbs(v);return v}
