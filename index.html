@@ -2681,14 +2681,39 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
  else if(has('thank'))r=pick(["You're welcome!","Any time!","No problem!"]);
  else r=pick(["Cool!","Oh really? Tell me more!","Ha, that's fun!","Nice!","That sounds great!"]);
  setLastQ(e,r);return{reply:r,invite:inv,follow:fol,num}}
+// Claude writes the character's reply and decides what they do, inside the game's fair rules
+async function aiReply(e,t){const hist=e.chat.slice(-12).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n'),friendly=e.follow>T||(P.invite&&e.res&&P.invite.h===e.res.h);
+ const canMoney=!e.cop&&!e.hostile&&!(e.gaveT&&T-e.gaveT<120),canFood=!e.cop&&!(e.fedT&&T-e.fedT<120)&&(P.food||[]).length<12,canInvite=!!e.res&&!wanted&&!e.hostile,
+  canNum=!!e.num&&!PH.contacts.some(c=>c.num===e.num),hr=Math.floor(CLK.m/60),mn=CLK.m%60,night=isNight(),haveHome=!!MYH;
+ const rules=['You are '+e.nm+', a '+roleOf(e)+' in "City Gun Battle", a cartoon video game played by a kid.',
+  e.texting?'You are TEXTING the player on your phone (you are not standing with them'+(foes.includes(e)?'':', you are at home')+'), so write like a short friendly text message.':'',
+  'Talk like a real person in the game would. Your reply MUST make sense as a direct answer to the player\'s last message: answer their question, react to what they said, and remember the conversation so far. Never change the subject randomly and never give a reply that ignores what they said.',
+  'Keep it to 1-2 short sentences, friendly and fun, suitable for children: no swearing, nothing scary, never ask for or share real-world personal information.',
+  e.hostile&&!e.cop?'You are a cheeky rival who wants to battle the player, but keep it playful.':'',
+  e.cop?'You are police: you keep the peace. The player is '+(wanted?'currently WANTED, so tell them to behave and turn themselves in':'not in trouble')+'.':'',
+  'If the player threatens to tell the police about you or report you, react the way your character would (e.g. a bandit or poacher begs "No, please don\'t!", an honest citizen says they did nothing wrong).',
+  'Game facts: it is '+hr+':'+String(mn).padStart(2,'0')+(night?' (night time)':' (day time)')+'; places: '+chatFacts()+'. The player has $'+(P.coins|0)+(haveHome?' and owns a house':'')+'. Police '+(wanted?'ARE':'are not')+' after the player.',
+  e.res?'You live in a house in the suburbs.':'You do not have a house the player can visit.',
+  'Things you can DO (only set them when your reply actually does that thing):',
+  '- give_money: whole dollars 0-15. '+(canMoney?'You MAY give money if asked nicely and you want to'+(wanted?' (but you are nervous because police are after them, so usually say no)':'')+'; say the exact amount in your reply.':'You must give 0 (say why, e.g. '+(e.cop?'police can\'t hand out money':e.hostile?'you\'re a rival':'you already gave some recently')+').'),
+  '- give_food: one of "Apple","Sandwich","Donut","Bread","Juice" or "". '+(canFood?'You MAY give food if they ask or say they are hungry.':'Must be "" ('+(e.cop?'you have no food on you':'you already gave food recently or their bag is full')+').'),
+  '- follow: 1 if you agree right now to come along with / follow the player, -1 if you agree to stop following, else 0. '+(e.cop?'Police never follow.':''),
+  '- share_number: true only if you give the player your phone number now'+(canNum?' (your number is '+e.num+', say it in the reply)':' (not possible now, keep false)')+'.',
+  '- invite: true only if you invite the player to your house right now. '+(canInvite?'Allowed.':'Not allowed (keep false).'),
+  '- sleepover: true only if you are also inviting them to a sleepover at your house tonight. '+(canInvite?'Allowed.':'Not allowed.'),
+  '- join_sleepover: true only if the player invited you to a sleepover at their house and you agree. '+(haveHome&&!e.cop&&!e.hostile?'Allowed.':'Not allowed.'),
+  'Conversation so far:\n'+hist,
+  'Answer with JSON only: {"reply": string, "give_money": number, "give_food": string, "follow": number, "share_number": boolean, "invite": boolean, "sleepover": boolean, "join_sleepover": boolean}'].filter(Boolean).join('\n');
+ const v=await SAMPLE.json(rules,{modelTier:'default',cache:false});if(!v||typeof v.reply!=='string'||!v.reply.trim())return null;
+ const out={reply:v.reply.trim().slice(0,300),invite:false,follow:0,num:0};
+ const g=Math.max(0,Math.min(15,Math.round(+v.give_money||0)));if(g&&canMoney){P.coins=(P.coins|0)+g;e.gaveT=T;out.coins=g;sfx('chest')}else if(g===0&&/\b(no|sorry)\b/i.test(out.reply)&&/money|\$|cash/i.test(t))e.noT=T;
+ const f=['Apple','Sandwich','Donut','Bread','Juice'].find(x=>x.toLowerCase()===String(v.give_food||'').toLowerCase());if(f&&canFood&&FOODHP[f]){P.food.push(f);e.fedT=T;out.food=f;sfx('chest')}
+ if(!e.cop&&(v.follow===1||v.follow===-1))out.follow=v.follow;if(v.share_number&&canNum)out.num=1;
+ if(v.invite&&canInvite){out.invite=true;out.sleep=!!v.sleepover}if(v.join_sleepover&&haveHome&&!e.cop&&!e.hostile)out.sleepGuest=1;
+ setLastQ(e,out.reply);return out}
 async function chatSend(t){const c=CHAT;if(!c||c.busy)return;t=t.trim().slice(0,160);if(!t)return;const e=c.e;e.chat.push({who:'me',t});chatLine('me',t);c.busy=true;const ty=chatLine('them typing','...');
  let out=null;
- if(SAMPLE&&!/money|cash|dollar|coin|\$|bucks|food|snack|hungry|eat/i.test(t)){try{const hist=e.chat.slice(-10).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n');
-   const prompt='You are '+e.nm+', a '+roleOf(e)+' in "City Gun Battle", a cartoon video game played by a kid. Stay in character. Reply in 1-2 short sentences, friendly and fun, suitable for children (no swearing, nothing scary, never ask for or share real personal information).'+
-    (e.hostile&&!e.cop?' You are a cheeky rival who wants to battle the player, but keep it playful.':'')+(e.cop?' As police, you keep the peace; the player is '+(wanted?'currently WANTED by police, so tell them to behave and turn themselves in':'not in trouble')+'.':'')+
-    ' Game world: '+chatFacts()+'. '+(e.res?'You live in a house in the suburbs. If the player asks to visit or come to your house, you may say yes or no as you like'+(wanted?' (but say no, since police are after them)':'')+'.':'You do not have a house the player can visit.')+
-    '\nConversation so far:\n'+hist+'\nRespond as JSON only: {"reply": string, "invite": boolean}. Set invite true ONLY if you are a suburbs resident and you agree right now that the player can come to your house.';
-   const v=await SAMPLE.json(prompt,{modelTier:'quick',cache:false});if(v&&typeof v.reply==='string')out={reply:v.reply.slice(0,300),invite:!!v.invite}}catch(x){if(x&&x.code==='not_granted')SAMPLE=null}}
+ if(SAMPLE){try{out=await aiReply(e,t)}catch(x){if(x&&x.code==='not_granted')SAMPLE=null;out=null}}
  if(!out){await new Promise(r=>setTimeout(r,450+Math.random()*500));out=ruleReply(e,t)}
  ty.remove();if(CHAT!==c){c.busy=false;return}e.chat.push({who:'them',t:out.reply});chatLine('them',out.reply);c.busy=false;if(out.coins)chatLine('sys','💵 '+e.nm+' gave you $'+out.coins+'!');if(out.food)chatLine('sys','🍎 '+e.nm+' gave you a '+out.food.toLowerCase()+'! It\'s in your food bag.');
  if(out.num&&e.num&&!PH.contacts.some(c=>c.num===e.num)){PH.contacts.push({n:e.nm,num:e.num});savePH();chatLine('sys','📱 '+e.nm+' ('+e.num+') was added to your phone contacts!')}
@@ -2987,9 +3012,11 @@ function phThread(num){const who=PH.contacts.find(c=>c.num===num);if(!who)return
  const box=pel('div','txBox',undefined,b);const draw=()=>{box.innerHTML='';const a=PH.msgs[num]||[];if(!a.length)pel('div','tx sys','Say hi to '+who.n+'!',box);for(const m of a){m.read=true;pel('div','tx '+m.who,m.t,box)}box.scrollTop=1e6};draw();savePH();
  const f=pel('div','txForm',undefined,b),inp=pel('input',undefined,undefined,f);inp.placeholder='Text '+who.n+'...';inp.maxLength=160;const go=pel('button',undefined,'Send',f);
  const send=()=>{const t=inp.value.trim();if(!t||PHS.typing)return;inp.value='';txAdd(num,'me',t);draw();sfx('tick');PHS.typing=1;const ty=pel('div','tx them','...',box);box.scrollTop=1e6;
-  setTimeout(()=>{PHS.typing=0;const out=txReply(num,who,t);txAdd(num,'them',out.reply);if(out.sys)txAdd(num,'sys',out.sys);if(PHS.thread===num&&document.body.contains(box))draw();else{ty.remove();toast('💬 '+who.n+': '+out.reply,'#2ec4b6')}},900+Math.random()*1200)};
+  setTimeout(async()=>{let out;try{out=await txReply(num,who,t)}catch(x){out={reply:'Sorry, my phone glitched! What did you say?',sys:''}}PHS.typing=0;txAdd(num,'them',out.reply);if(out.sys)txAdd(num,'sys',out.sys);if(PHS.thread===num&&document.body.contains(box))draw();else{ty.remove();toast('💬 '+who.n+': '+out.reply,'#2ec4b6')}},900+Math.random()*1200)};
  go.onclick=send;PHS.sendTxt=send;PHS.thread=num;setTimeout(()=>{try{inp.focus()}catch(x){}},50)}
-function txReply(num,who,t){let e=foes.find(f=>f.num===num);const live=!!e;if(!e){e=TXGHOST[num]||(TXGHOST[num]={nm:who.n,num,p:V(0,0,0)})}const was=e.onCall;e.onCall=true;let out=ruleReply(e,t);e.onCall=was;let sys=out.coins?'💵 '+who.n+' sent you $'+out.coins+'!':out.food?'🍎 '+who.n+' had a '+out.food.toLowerCase()+' delivered to your food bag!':'';
+async function txReply(num,who,t){let e=foes.find(f=>f.num===num);const live=!!e;if(!e){e=TXGHOST[num]||(TXGHOST[num]={nm:who.n,num,p:V(0,0,0)})}const was=e.onCall;e.onCall=true;let out=null;
+ if(SAMPLE){const keep=e.chat;e.chat=(PH.msgs[num]||[]).filter(m=>m.who!=='sys').map(m=>({who:m.who==='me'?'me':'them',t:m.t}));e.texting=1;try{out=await aiReply(e,t)}catch(x){if(x&&x.code==='not_granted')SAMPLE=null}e.chat=keep;e.texting=0}
+ if(!out)out=ruleReply(e,t);e.onCall=was;let sys=out.coins?'💵 '+who.n+' sent you $'+out.coins+'!':out.food?'🍎 '+who.n+' had a '+out.food.toLowerCase()+' delivered to your food bag!':'';
  if(out.follow===1){if(!live)out.reply=pick(["I'm busy at home today, sorry! Maybe next time.","I can't come right now, sorry!"]);else if(!e.cop){e.follow=T+150;if(flat(e.p,P.p)>45){for(let k=0;k<30;k++){const a=Math.random()*6.28,q=V(P.p.x+Math.cos(a)*30,P.p.z+Math.sin(a)*30);if(free(q,.8)){e.p.copy(q);e.home=null;break}}}sys='🚶 '+who.n+' is coming to find you!'}}
  else if(out.follow===-1&&live)e.follow=0;
  if(out.sleepGuest&&live){e.sleepover=1;e.follow=T+900;sys='🛏️ '+who.n+' is coming to your sleepover!'}else if(out.sleepGuest)out.reply="I'd love to, but I'm stuck at home tonight!";

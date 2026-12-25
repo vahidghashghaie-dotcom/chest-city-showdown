@@ -225,6 +225,9 @@ Characters have smooth arms and legs: no round balls at the shoulders, elbows or
 ## Performance
 The game combines pieces that never move into a few big meshes when it loads. The city, trees and mountain pieces of the same kind are merged, each door is one piece instead of three, and animals, cars, police and people's hats and hair have their still parts merged. This cuts the number of separate things the graphics card draws each frame by about 60%, with no change to how anything looks or plays. Building collapse, doors, car wrecks and animal animations all still work.
 
+## Smart replies
+When you talk to someone (T) or text them on your phone, Claude writes their reply, so it always answers what you actually said and remembers the conversation. Claude also decides what they do: give you money or food, share their phone number, follow you, invite you over or come to your sleepover. The game's fair rules still apply (police don't give money, no repeat gifts within two minutes, nobody invites you over while you're wanted). Each player sees a one-time permission prompt, and each reply uses a little of that player's own Claude usage. If Claude isn't available, the game falls back to its built-in replies.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
