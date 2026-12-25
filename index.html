@@ -286,7 +286,7 @@ const rnd=(a,b)=>a+RNG()*(b-a),pick=a=>a[RNG()*a.length|0],V=(x,z)=>new THREE.Ve
 
 // ---------- world layout & collision grid
 const N=6,B=22,ST=12,CELL=B+ST,TOT=N*CELL+ST,H=TOT/2,JG=50,WB=H+JG,K=1024/TOT;
-const MT_={x1:-100,x2:100,z1:330,z2:530},inMT=(x,z)=>x>MT_.x1&&x<MT_.x2&&z>MT_.z1&&z<MT_.z2;
+const MT_={x1:-265,x2:100,z1:330,z2:530},inMT=(x,z)=>x>MT_.x1&&x<MT_.x2&&z>MT_.z1&&z<MT_.z2;
 const lane=s=>-H+ST/2+s*CELL,LANES=[...Array(N+1)].map((_,s)=>lane(s));
 const boxes=[],grid=new Map(),sgrid=new Map(),GS=8,gk=(i,j)=>i*10007+j,interiors=[],jtrees=[],FH=4.5;
 function addSurf(o){if(CURB)CURB.surfs.push(o);for(let i=Math.floor(o.x1/GS);i<=Math.floor(o.x2/GS);i++)for(let j=Math.floor(o.z1/GS);j<=Math.floor(o.z2/GS);j++){const k=gk(i,j);let a=sgrid.get(k);if(!a)sgrid.set(k,a=[]);a.push(o)}}
@@ -446,7 +446,7 @@ const SHOPS=[{x:-26,z:H+11,y:0,shop:0},{x:26,z:H+11,y:0,shop:1},{x:-2,z:PK.z2-5,
 const ITEMS=[{n:'Toy robot',v:12},{n:'Comic book',v:8},{n:'Shiny gem',v:25},{n:'Gold watch',v:20},{n:'Teddy bear',v:10},{n:'Skateboard',v:15},{n:'Cupcake',v:6},{n:'Sunglasses',v:9}];
 const addItem=n=>{if(!P.bag)P.bag=[];if(P.bag.length>=10){toast('Your bag is full! Sell some stuff to townspeople.','#fff');return false}P.bag.push(n);return true};
 const PETS={dog:{n:'Dog',price:30,c:'#c68642'},cat:{n:'Cat',price:25,c:'#ff9f1c'},bunny:{n:'Bunny',price:15,c:'#ffffff'},turtle:{n:'Turtle',price:20,c:'#6a994e'}};
-const biomeOf=(x,z)=>inMT(x,z)?(z>425?'snow':'camp'):Math.max(Math.abs(x),Math.abs(z))<H+1?'city':inPark(x,z)?'park':x>H&&Math.abs(z)<x?'desert':x<-H&&Math.abs(z)<-x?'suburb':'jungle';
+const biomeOf=(x,z)=>inMT(x,z)?(x<-100?'valley':z>425?'snow':'camp'):Math.max(Math.abs(x),Math.abs(z))<H+1?'city':inPark(x,z)?'park':x>H&&Math.abs(z)<x?'desert':x<-H&&Math.abs(z)<-x?'suburb':'jungle';
 const onPath=(x,z)=>(Math.abs(x)>H&&LANES.some(l=>Math.abs(z-l)<3.6))||(Math.abs(z)>H&&LANES.some(l=>Math.abs(x-l)<3.6));
 {const jc=document.createElement('canvas');jc.width=jc.height=128;const j=jc.getContext('2d');j.fillStyle='#5aa84a';j.fillRect(0,0,128,128);
  for(let n=0;n<160;n++){j.fillStyle=pick(['#4e9a40','#66b555','#478f3a','#72bf5c']);j.beginPath();j.arc(RNG()*128,RNG()*128,RNG()*6+2,0,7);j.fill()}
@@ -2213,13 +2213,13 @@ function mtPad(x,z,col,txt,ry){S.add(mesh(new THREE.CylinderGeometry(1.5,1.6,.18
  for(const s of[-1,1])S.add(mesh(new THREE.BoxGeometry(.25,4.2,.25),'#5c5f73',x+s*2,2.1,z-2.2));S.add(mesh(new THREE.BoxGeometry(4.6,.3,1.2),'#e63946',x,4.3,z-2.2));
  const gd=new THREE.Group();gd.add(mesh(new THREE.BoxGeometry(1.6,1.3,1.3),'#ffd166',0,0,0,1.05),mesh(new THREE.BoxGeometry(1.3,.6,1.32),bmat('#bde0fe'),0,.15,0),mesh(new THREE.CylinderGeometry(.05,.05,1.2,6),'#333',0,1.2,0));gd.position.set(x,3.0,z-2.2);S.add(gd);
  sign(txt,'#e63946',x,5.3,z-2.2,ry,5.4);return ring}
-function buildMT(){BUCK=new Map();const X1=MT_.x1,X2=MT_.x2,Z1=MT_.z1,Z2=MT_.z2,W=X2-X1;
+function buildMT(){BUCK=new Map();const X1=-100,X2=MT_.x2,Z1=MT_.z1,Z2=MT_.z2,W=X2-X1;
  // ground: pine forest near the camp, deep snow further up
- const fg=new THREE.Mesh(new THREE.PlaneGeometry(W+120,MTSNOW-Z1+60).rotateX(-Math.PI/2),mat('#5f9e4a'));fg.position.set(0,.01,(Z1-60+MTSNOW)/2);fg.receiveShadow=true;S.add(fg);
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(W+120,Z2-MTSNOW+60).rotateX(-Math.PI/2),mat('#f4f9ff'));sg.position.set(0,.02,(MTSNOW+Z2+60)/2);sg.receiveShadow=true;S.add(sg);
+ const fg=new THREE.Mesh(new THREE.PlaneGeometry(W+60,MTSNOW-Z1+60).rotateX(-Math.PI/2),mat('#5f9e4a'));fg.position.set(30,.01,(Z1-60+MTSNOW)/2);fg.receiveShadow=true;S.add(fg);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(W+60,Z2-MTSNOW+60).rotateX(-Math.PI/2),mat('#f4f9ff'));sg.position.set(30,.02,(MTSNOW+Z2+60)/2);sg.receiveShadow=true;S.add(sg);
  for(let x=X1-40;x<X2+40;x+=6)BK(mat('#e3eefa'),new THREE.SphereGeometry(4,8,5).scale(1,.25,1).translate(x+rnd(-2,2),0,MTSNOW+rnd(-1,2)));
  // tall mountains all around the edge
- for(let k=0;k<44;k++){const a=k/44*Math.PI*2,cx=(X1+X2)/2,cz=(Z1+Z2)/2,r=W*.5+rnd(14,26),x=cx+Math.cos(a)*r*1.05,z=cz+Math.sin(a)*r,h=rnd(30,55),w=rnd(16,24),snowy=z>MTSNOW-20;
+ for(let k=0;k<44;k++){const a=k/44*Math.PI*2,cx=(X1+X2)/2,cz=(Z1+Z2)/2,r=W*.5+rnd(14,26),x=cx+Math.cos(a)*r*1.05,z=cz+Math.sin(a)*r,h=rnd(30,55),w=rnd(16,24),snowy=z>MTSNOW-20;if(x<-95&&z>Z1-10&&z<Z2+10)continue;
   BK(mat(snowy?'#8d99ae':'#6b705c'),new THREE.ConeGeometry(w,h,7).translate(x,h/2-1,z));BK(mat('#ffffff'),new THREE.ConeGeometry(w*.42,h*.42,7).translate(x,h-h*.21-.6,z))}
  // pine trees in the forest, snowy pines up the mountain
  const okT=(x,z,r)=>!(Math.abs(x-MTCAMP.x)<16&&Math.abs(z-MTCAMP.z)<14)&&!(x>50&&x<100&&z>362&&z<408)&&Math.hypot(x-MTPAD.x,z-MTPAD.z)>9&&!(Math.abs(x)<4)&&free(V(x,z),r);
@@ -2282,26 +2282,27 @@ function wolfModel(){const g=new THREE.Group(),fur='#4a4036',dk='#2a221c',lt='#8
   for(let k=-1;k<=1;k++)a.add(mesh(new THREE.ConeGeometry(.05,.3,4).rotateX(Math.PI*.8),bmat('#f8f9fa'),k*.1,-1.85,.18,0,false));g.add(a);arms.push(a)}
  const legs=[];for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.45,1.25,0);l.add(mesh(new THREE.CylinderGeometry(.3,.22,1.25,8),fur,0,-.6,0,1.04),mesh(new THREE.BoxGeometry(.35,.18,.6),dk,0,-1.2,.15));g.add(l);legs.push(l)}
  const tail=mesh(new THREE.ConeGeometry(.22,1.3,6).rotateX(-2.2),fur,0,1.5,-.85);g.add(tail);return{g,arms,legs,hd}}
-function mtSpawnYeti(){for(let k=0;k<40;k++){const x=rnd(MT_.x1+10,MT_.x2-10),z=rnd(MTSNOW+15,MT_.z2-10);if(!free(V(x,z),1.6))continue;const m=yetiModel(),p=V(x,z);m.g.position.copy(p);S.add(m.g);
+function mtSpawnYeti(){for(let k=0;k<40;k++){const x=rnd(-90,90),z=rnd(MTSNOW+15,MT_.z2-10);if(!free(V(x,z),1.6))continue;const m=yetiModel(),p=V(x,z);m.g.position.copy(p);S.add(m.g);
   MT.mobs.push({k:'yeti',m,p,hp:400,max:400,yaw:rnd(0,6.28),t:rnd(0,9),walk:0,spd:7.6,home:p.clone(),rest:0});return}}
 function mtSpawnWolf(){const m=wolfModel(),p=V(MTCAVE.x2-2.5,(MTCAVE.z1+MTCAVE.z2)/2);m.g.position.copy(p);m.g.rotation.y=-Math.PI/2;S.add(m.g);const w={k:'wolf',m,p,hp:450,max:450,yaw:-Math.PI/2,t:0,walk:0,spd:9.2,leave:0};MT.mobs.push(w);MT.wolf=w;
  sfx('roar');setTimeout(()=>sfx('roar',.7),500);shake=Math.max(shake,.3);toast('🐺 A WEREWOLF jumped out of the dark! RUN!','#ff4d6d')}
-function mtShotAt(p){for(const b of MT.mobs){if(b.dead)continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<(b.k==='yeti'?1.5:1.1)&&p.y<(b.k==='yeti'?4.8:4.1))return b}return null}
+function mtShotAt(p){for(const b of MT.mobs){if(b.dead)continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<(b.r||(b.k==='yeti'?1.5:1.1))&&p.y<(b.h||(b.k==='yeti'?4.8:4.1)))return b}return null}
 function mtHurt(b,d){if(b.dead)return;b.hp-=d;b.hit=.12;b.angry=15;const q=b.p.clone();q.y=2.5;spark(q,b.k==='yeti'?0xbde0fe:0x8a7a68);
+ if(b.hp<=0&&b.k==='animal'){b.dead=true;S.remove(b.m.g);MT.mobs.splice(MT.mobs.indexOf(b),1);toast('💨 The '+b.nm+' ran away into the bushes!','#fff');setTimeout(()=>spawnWild(b.kind),60000);return}
  if(b.hp<=0){b.dead=true;S.remove(b.m.g);MT.mobs.splice(MT.mobs.indexOf(b),1);const r=b.k==='yeti'?40:60;P.coins+=r;sfx('chest');for(let k=0;k<16;k++)part(CG,b.k==='yeti'?'#ffffff':'#4a4036',q,rv(4,4),.6,.5,.2,-2);
   toast(b.k==='yeti'?'❄️ You beat the yeti! +$'+r:'🐺 You beat the werewolf! +$'+r,'#ffd166');if(b.k==='yeti')setTimeout(()=>mtSpawnYeti(),60000);else{MT.wolf=null;MT.wolfT=45}}}
 function mtBoom(p,rad,dmg){for(const b of MT.mobs.slice()){const d=Math.hypot(p.x-b.p.x,p.z-b.p.z,p.y-2);if(d<rad+1.5)mtHurt(b,dmg*(1-Math.min(1,d/(rad+1.5))*.6))}}
 function mtKO(b){if(P.jail||state!=='play')return;sfx('roar');shake=Math.max(shake,.5);$('hurt').style.opacity=.95;setTimeout(()=>$('hurt').style.opacity=0,400);
  if(P.drive)try{toggleCar()}catch(e){}if(P.sit||P.watch)try{stopAct()}catch(e){}P.hp=100;const lost=Math.min(10,P.coins);P.coins-=lost;P.vy=0;
- P.p.set(MTCAMP.x+rnd(-2,2),0,MTCAMP.z+9);P.yaw=Math.PI;if(b.k==='wolf'){b.leave=1}else{b.angry=0;b.rest=6}
- toast((b.k==='yeti'?'❄️ The yeti knocked you out in one hit!':'🐺 The werewolf knocked you out in one hit!')+' You woke up at the campsite'+(lost?' and lost $'+lost:'')+'.','#ff6b6b')}
+ P.p.set(MTCAMP.x+rnd(-2,2),0,MTCAMP.z+9);P.yaw=Math.PI;if(b.k==='wolf'){b.leave=1}else{b.angry=0;b.rest=6;b.calm=20}
+ toast((b.k==='animal'?'The '+b.nm+' knocked you out!':b.k==='yeti'?'❄️ The yeti knocked you out in one hit!':'🐺 The werewolf knocked you out in one hit!')+' You woke up at the campsite'+(lost?' and lost $'+lost:'')+'.','#ff6b6b')}
 function mtAnim(b,dt,mv){b.walk+=mv*2.2;const sw=Math.sin(b.walk)*.6*Math.min(1,mv/(dt*2+1e-4)/4);b.m.legs[0].rotation.x=sw;b.m.legs[1].rotation.x=-sw;
  const up=b.angry>0?-1.2:0;b.m.arms[0].rotation.x=up-sw*.8;b.m.arms[1].rotation.x=up+sw*.8;b.m.g.position.set(b.p.x,Math.abs(Math.sin(b.walk))*.12,b.p.z);b.m.g.rotation.y=b.yaw;
  if(b.hit>0){b.hit-=dt;b.m.g.scale.setScalar(1.06)}else b.m.g.scale.setScalar(1)}
 function mtMove(b,tx,tz,sp,dt){const dx=tx-b.p.x,dz=tz-b.p.z,d=Math.hypot(dx,dz);if(d<.05)return 0;b.yaw=Math.atan2(dx,dz);const st=Math.min(d,sp*dt);let nx=b.p.x+dx/d*st,nz=b.p.z+dz/d*st;
  if(blockedS(nx,nz,1)){const a=b.yaw+(b.side||(b.side=Math.random()<.5?1:-1))*1.2;nx=b.p.x+Math.sin(a)*st;nz=b.p.z+Math.cos(a)*st;if(blockedS(nx,nz,1)){b.side=-b.side;return 0}}else if(Math.random()<.01)b.side=0;
  b.p.x=nx;b.p.z=nz;return st}
-function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),snowy=here&&P.p.z>MTSNOW-6;
+function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),snowy=here&&P.p.z>MTSNOW-6&&P.p.x>-100;
  // cable car pads
  MT.padCool-=dt;for(const r of[MT.ringA,MT.ringB]){r.rotation.y+=dt;r.material.color.setHSL(.55,1,.6+.2*Math.sin(MT.t*4))}
  if(MT.padCool<=0&&state==='play'&&!P.drive&&!P.heli&&!P.jail&&!P.ride&&P.p.y<1){const toM=flat(P.p,MT.home)<1.5,toC=flat(P.p,V(MTPAD.x,MTPAD.z))<1.5;
@@ -2317,8 +2318,8 @@ function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),
  // werewolf: appears when you go into the cave
  if(MT.wolfT>0)MT.wolfT-=dt;const inC=inCave(P.p.x,P.p.z);if(inC&&!MT.wolf&&MT.wolfT<=0&&state==='play')mtSpawnWolf();
  const safe=P.jail||P.heli||state!=='play';
- for(const b of MT.mobs.slice()){const d=flat(b.p,P.p);let mv=0;
-  if(b.k==='yeti'){const inSnow=here&&P.p.z>MTSNOW-4;if(!safe&&inSnow&&d<20&&!(b.rest>0)){if(!(b.angry>0)){sfx('roar',.8);toast('❄️ A YETI saw you! Run!','#4cc9f0')}b.angry=8}
+ for(const b of MT.mobs.slice()){if(b.k==='animal'){updWild(b,dt,here,safe);continue}const d=flat(b.p,P.p);let mv=0;
+  if(b.k==='yeti'){const inSnow=here&&P.p.z>MTSNOW-4&&P.p.x>-100;if(!safe&&inSnow&&d<20&&!(b.rest>0)){if(!(b.angry>0)){sfx('roar',.8);toast('❄️ A YETI saw you! Run!','#4cc9f0')}b.angry=8}
    if(b.rest>0)b.rest-=dt;if(b.angry>0){b.angry-=dt;if(!inSnow||safe)b.angry=Math.min(b.angry,1.5);mv=mtMove(b,P.p.x,P.p.z,b.spd*(P.p.z<MTSNOW?.6:1),dt)}
    else{b.t-=dt;if(b.t<=0){b.t=rnd(3,8);b.tgt=V(b.home.x+rnd(-14,14),Math.max(MTSNOW+6,b.home.z+rnd(-14,14)))}if(b.tgt)mv=mtMove(b,b.tgt.x,b.tgt.z,2,dt)}
    if(b.p.z<MTSNOW+2&&!(b.angry>0))b.p.z+=dt*2}
@@ -2326,15 +2327,82 @@ function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),
    else{b.angry=5;mv=mtMove(b,P.p.x,P.p.z,b.spd,dt);if(Math.random()<dt*.25)sfx('roar',.5)}}
   mtAnim(b,dt,mv);if(!safe&&!(b.leave>0)&&b.angry>0&&d<(b.k==='yeti'?1.9:1.6)&&Math.abs(P.p.y-0)<2.2)mtKO(b)}}
 buildMT();
+// ---------- Wild Valley (west of the campsite) and polar bears in the snow
+const VAL={x1:-262,x2:-100,z1:332,z2:528,lake:{x:-172,z:402,r:15},jung:{x1:-262,x2:-185,z1:462,z2:528}};
+const inVal=(x,z)=>x<VAL.x2&&x>VAL.x1-2&&z>VAL.z1-2&&z<VAL.z2+2;
+function gorillaModel(){const g=new THREE.Group(),c='#2b2b2b',f='#5c5552';aqh(g,ASPH,c,0,1.6,0,1.7,1.9,1.4);aqh(g,ASPH,f,0,1.55,.45,1.1,1.2,.6,0);aqh(g,ASPH,c,0,2.75,.35,.95,.9,.9);
+ aqh(g,ASPH,f,0,2.62,.72,.62,.5,.4,0);aqh(g,ABOX,'#1b1b2f',0,2.95,.68,.6,.12,.15,0);eyes(g,.16,2.82,.78);aqh(g,ASPH,'#1b1b2f',0,2.55,.9,.18,.1,.08,0);
+ const legs=legsOf(g,[[-.62,.35],[.62,.35]],c,2.2,.34,1.85,ACYL).concat(legsOf(g,[[-.35,-.2],[.35,-.2]],c,.95,.38,.95,ACYL));for(const l of legs.slice(0,2))ap(l,ASPH,f,0,-1.9,.05,.28,.18,.32,0);
+ return{g,legs,r:1.1,h:3.3}}
+function crocModel(){const g=new THREE.Group(),c='#4a7c3a',b='#a3b18a';aqh(g,ASPH,c,0,.42,0,1.2,.6,3.2);aqh(g,ABOX,c,0,.45,2,.72,.36,1.4);aqh(g,ABOX,b,0,.32,2.05,.7,.12,1.36,0);
+ for(let i=0;i<7;i++)aqh(g,ACONE,'#ffffff',(i%2?.32:-.32),.4,1.55+i*.18,.06,.12,.06,0).rotation.x=Math.PI;for(const s of[-1,1]){aqh(g,ASPH,c,s*.22,.72,1.35,.22,.22,.22);eyes(g,.22,.78,1.43)}
+ const t=aqh(g,ACONE,c,0,.38,-2.4,.6,2.2,.35);t.rotation.x=-Math.PI/2;for(let i=0;i<6;i++)aqh(g,ACONE,'#355e2b',0,.72,-1.2+i*.45,.12,.25,.12,0);
+ const legs=legsOf(g,[[-.55,.9],[.55,.9],[-.55,-.8],[.55,-.8]],c,.35,.2,.35,ABOX);return{g,legs,r:1.1,h:1}}
+function polarModel(){const g=new THREE.Group(),c='#f4f7fb',n='#dfe7ef';aqh(g,ASPH,c,0,1.3,0,1.9,1.65,2.6);aqh(g,ASPH,c,0,1.75,1.55,.95,.85,1.1);for(const s of[-1,1])aqh(g,ASPH,c,s*.33,2.17,1.45,.3,.3,.2);
+ aqh(g,ASPH,n,0,1.6,2.05,.45,.38,.5,0);aqh(g,ASPH,'#1b1b2f',0,1.68,2.3,.16,.12,.1,0);eyes(g,.22,1.9,1.98);aqh(g,ASPH,c,0,1.45,-1.25,.35,.35,.35);
+ return{g,legs:legsOf(g,[[-.5,.75],[.5,.75],[-.5,-.75],[.5,-.75]],c,.75,.32,.75,ACYL),r:1.3,h:2.8}}
+const WILD={elephant:{n:'elephant',hp:300,dmg:22,pred:false,spd:3.2,mk:()=>BUILD.elephant(),r:1.8,h:4.4},rhino:{n:'rhino',hp:280,dmg:20,pred:false,spd:4.5,mk:()=>BUILD.rhino(),r:1.4,h:2.6},
+ lion:{n:'lion',hp:170,dmg:16,pred:true,spd:7.5,mk:()=>zooModel('lion'),r:1,h:2.2},tiger:{n:'tiger',hp:160,dmg:16,pred:true,spd:7.8,mk:()=>BUILD.tiger(),r:1,h:2},
+ bear:{n:'bear',hp:220,dmg:15,pred:true,spd:6,mk:()=>BUILD.bear(),r:1.3,h:2.8},gorilla:{n:'gorilla',hp:240,dmg:18,pred:false,spd:5,mk:gorillaModel,r:1.1,h:3.3},
+ croc:{n:'crocodile',hp:200,dmg:20,pred:true,spd:5.5,mk:crocModel,r:1.1,h:1.1},polar:{n:'polar bear',hp:240,dmg:18,pred:true,spd:6.5,mk:polarModel,r:1.3,h:2.8}};
+function wildHome(kind){const L=VAL.lake,J=VAL.jung;for(let k=0;k<60;k++){let x,z;
+  if(kind==='croc'){const a=rnd(0,6.28),r=rnd(0,L.r+3);x=L.x+Math.cos(a)*r;z=L.z+Math.sin(a)*r}
+  else if(kind==='gorilla'){x=rnd(J.x1+6,J.x2-4);z=rnd(J.z1+4,J.z2-6)}
+  else if(kind==='polar'){x=rnd(-90,90);z=rnd(MTSNOW+20,MT_.z2-8)}
+  else{x=rnd(VAL.x1+8,VAL.x2-10);z=rnd(VAL.z1+8,VAL.z2-8);if(Math.hypot(x-L.x,z-L.z)<L.r+3||(x<J.x2&&z>J.z1))continue}
+  if(kind==='croc'||free(V(x,z),1.6))return V(x,z)}return null}
+function spawnWild(kind){const W=WILD[kind],p=wildHome(kind);if(!p)return;const a=W.mk();try{mergeKids(a.g,keepOf(a))}catch(e){}a.g.position.copy(p);S.add(a.g);
+ MT.mobs.push({k:'animal',kind,nm:W.n,m:a,p,hp:W.hp,max:W.hp,yaw:rnd(0,6.28),t:rnd(0,5),walk:0,spd:W.spd,pred:W.pred,dmg:W.dmg,r:W.r,h:W.h,home:p.clone(),bite:0,angry:0})}
+function buildValley(){BUCK=new Map();const X1=VAL.x1,X2=VAL.x2,Z1=VAL.z1,Z2=VAL.z2,cx=(X1+X2)/2,cz=(Z1+Z2)/2,W=X2-X1,Hh=Z2-Z1,L=VAL.lake,J=VAL.jung;
+ const g1=new THREE.Mesh(new THREE.PlaneGeometry(W+90,Hh+90).rotateX(-Math.PI/2),mat('#b5c46a'));g1.position.set(cx-20,.012,cz);g1.receiveShadow=true;S.add(g1);
+ const g2=new THREE.Mesh(new THREE.PlaneGeometry(J.x2-J.x1+40,J.z2-J.z1+40).rotateX(-Math.PI/2),mat('#4f8a3a'));g2.position.set((J.x1+J.x2)/2-20,.018,(J.z1+J.z2)/2+20);g2.receiveShadow=true;S.add(g2);
+ for(let i=0;i<60;i++)BK(mat(['#c9b458','#a8b85a','#d4c06a'][i%3]),new THREE.CircleGeometry(rnd(2,6),10).rotateX(-Math.PI/2).translate(rnd(X1,X2),.022,rnd(Z1,J.z1)));
+ // the watering hole where the crocodiles live
+ const lake=new THREE.Mesh(new THREE.CircleGeometry(L.r,36).rotateX(-Math.PI/2),new THREE.MeshToonMaterial({color:'#3a86ff',gradientMap:grad,transparent:true,opacity:.85}));lake.position.set(L.x,.05,L.z);S.add(lake);
+ BK(mat('#9c8a5a'),new THREE.RingGeometry(L.r,L.r+2.2,36).rotateX(-Math.PI/2).translate(L.x,.04,L.z));for(let i=0;i<22;i++){const a=i/22*6.28;BK(mat('#6a994e'),new THREE.ConeGeometry(.12,1.4,4).translate(L.x+Math.cos(a)*(L.r+.6),.7,L.z+Math.sin(a)*(L.r+.6)))}
+ // mountains around the valley
+ for(let k=0;k<30;k++){let x,z;if(k<12){x=X1-rnd(16,30);z=Z1+k/11*Hh}else if(k<21){x=X1+(k-12)/8*W;z=Z1-rnd(16,30)}else{x=X1+(k-21)/8*W;z=Z2+rnd(16,30)}const h=rnd(28,50),w=rnd(16,24);
+  BK(mat('#7f6a4f'),new THREE.ConeGeometry(w,h,7).translate(x,h/2-1,z));BK(mat('#ffffff'),new THREE.ConeGeometry(w*.4,h*.4,7).translate(x,h-h*.2-.6,z))}
+ // flat-topped savanna trees, bushes and big rocks
+ for(let n=0,k=0;n<40&&k<400;k++){const x=rnd(X1+5,X2-5),z=rnd(Z1+5,J.z1-4);if(Math.hypot(x-L.x,z-L.z)<L.r+5||!free(V(x,z),2))continue;n++;const s=rnd(.9,1.4);
+  BK(mat('#7f5539'),new THREE.CylinderGeometry(.2*s,.32*s,3*s,6).translate(x,1.5*s,z));BK(mat('#7a9a3a'),new THREE.SphereGeometry(2.4*s,10,6).scale(1,.28,1).translate(x,3.2*s,z));addBox(x-.4,z-.4,x+.4,z+.4,3)}
+ for(let n=0;n<30;n++){const x=rnd(X1+4,X2-4),z=rnd(Z1+4,Z2-4);if(Math.hypot(x-L.x,z-L.z)<L.r+3)continue;BK(mat('#6a994e'),new THREE.SphereGeometry(rnd(.6,1.1),8,6).translate(x,.4,z))}
+ for(let n=0;n<14;n++){const x=rnd(X1+6,X2-6),z=rnd(Z1+6,J.z1-6);if(Math.hypot(x-L.x,z-L.z)<L.r+5||!free(V(x,z),3))continue;const r=rnd(1.2,2.6);BK(mat('#a68a64'),new THREE.DodecahedronGeometry(r).translate(x,r*.55,z));addBox(x-r*.7,z-r*.7,x+r*.7,z+r*.7,r)}
+ // jungle corner for the gorillas: tall leafy trees and vines
+ for(let n=0,k=0;n<34&&k<300;k++){const x=rnd(J.x1+3,J.x2-2),z=rnd(J.z1+2,J.z2-3);if(!free(V(x,z),1.8))continue;n++;const s=rnd(1,1.5);
+  BK(mat('#6d4c2f'),new THREE.CylinderGeometry(.3*s,.42*s,4.5*s,7).translate(x,2.25*s,z));BK(mat(['#2d6a4f','#40916c','#52b788'][n%3]),new THREE.SphereGeometry(2.2*s,10,8).translate(x,5*s,z));
+  BK(mat('#2d6a4f'),new THREE.SphereGeometry(1.5*s,8,6).translate(x+1.4*s,4.3*s,z+.6));BK(mat('#3a5a40'),new THREE.CylinderGeometry(.05,.05,3,4).translate(x+1.2,2.8*s,z+1));addBox(x-.5,z-.5,x+.5,z+.5,5)}
+ sign('🦁 WILD VALLEY','#bc6c25',VAL.x2+2.5,3.2,372,Math.PI/2,5);sign('🦍 GORILLA JUNGLE','#2d6a4f',J.x2+3,3.2,J.z1+4,Math.PI/2,5);sign('🐊 CROCODILE POND','#3a86ff',L.x+L.r+4,3,L.z,Math.PI/2,5);
+ flush();
+ const cnt={elephant:3,rhino:3,lion:4,tiger:3,bear:3,gorilla:4,croc:4,polar:4};for(const k in cnt)for(let i=0;i<cnt[k];i++)spawnWild(k)}
+function wildAnim(b,dt,mv){b.walk+=mv*2.4;const sw=mv>.001?Math.sin(b.walk)*.55:0;b.m.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?sw:-sw));
+ b.m.g.position.set(b.p.x,0,b.p.z);b.m.g.rotation.y=b.yaw;if(b.hit>0){b.hit-=dt;b.m.g.scale.setScalar(1.06)}else b.m.g.scale.setScalar(1)}
+function updWild(b,dt,here,safe){const d=flat(b.p,P.p);let mv=0;if(b.bite>0)b.bite-=dt;
+ const inRange=b.kind==='polar'?P.p.z>MTSNOW-4&&P.p.x>-100:b.kind==='croc'?Math.hypot(P.p.x-VAL.lake.x,P.p.z-VAL.lake.z)<VAL.lake.r+8:inVal(P.p.x,P.p.z);
+ if(!safe&&here&&b.pred&&inRange&&d<(b.kind==='croc'?7:11)&&!(b.calm>0)){if(!(b.angry>0)){sfx('roar',.7);toast((b.kind==='croc'?'🐊':b.kind==='polar'?'🐻‍❄️':b.kind==='lion'?'🦁':b.kind==='tiger'?'🐯':'🐻')+' A '+b.nm+' is coming for you! Run!','#ff9f1c')}b.angry=Math.max(b.angry,6)}
+ if(b.calm>0)b.calm-=dt;
+ if(b.angry>0){b.angry-=dt;const far=d>28||!here||safe;if(far)b.angry=Math.min(b.angry,.5);
+  let tx=P.p.x,tz=P.p.z;if(b.kind==='croc'){const L=VAL.lake,dd=Math.hypot(tx-L.x,tz-L.z);if(dd>L.r+6){tx=L.x+(tx-L.x)/dd*(L.r+6);tz=L.z+(tz-L.z)/dd*(L.r+6)}}
+  mv=mtMove(b,tx,tz,b.spd,dt);
+  if(!safe&&d<b.r+1.1&&b.bite<=0){b.bite=1.3;sfx('roar',.5);shake=Math.max(shake,.25);$('hurt').style.opacity=.7;setTimeout(()=>$('hurt').style.opacity=0,200);P.hp-=b.dmg;
+   if(P.hp<=0)mtKO(b);else toast('Ouch! The '+b.nm+' got you! Get away!','#ff6b6b')}}
+ else{b.t-=dt;if(b.t<=0){b.t=rnd(3,9);const r=b.kind==='croc'?VAL.lake.r:14;let tx=b.home.x+rnd(-r,r),tz=b.home.z+rnd(-r,r);if(b.kind!=='croc'&&b.kind!=='polar'){tx=Math.max(VAL.x1+4,Math.min(VAL.x2-6,tx));tz=Math.max(VAL.z1+4,Math.min(VAL.z2-4,tz))}if(b.kind==='polar'){tx=Math.max(-95,Math.min(95,tx));tz=Math.max(MTSNOW+8,Math.min(MT_.z2-4,tz))}b.tgt=V(tx,tz)}
+  if(b.tgt&&Math.random()<.8)mv=mtMove(b,b.tgt.x,b.tgt.z,b.spd*.3,dt)}
+ wildAnim(b,dt,mv)}
+
+buildValley();
 
 // mountain minimap and a tall beam over the cable-car pad so it's easy to find
-function drawMtMap(){const k=MS/(MT_.x2-MT_.x1),mx=x=>(x-MT_.x1)*k,mz=z=>(z-MT_.z1)*k;mm.fillStyle='#4e9a40';mm.fillRect(0,0,MS,MS);mm.fillStyle='#f4f9ff';mm.fillRect(0,mz(MTSNOW),MS,MS);
+function drawMtMap(){const k=MS/(MT_.x2-MT_.x1),oz=(MS-(MT_.z2-MT_.z1)*k)/2,mx=x=>(x-MT_.x1)*k,mz=z=>(z-MT_.z1)*k+oz;mm.fillStyle='#7d8597';mm.fillRect(0,0,MS,MS);
+ mm.fillStyle='#4e9a40';mm.fillRect(mx(-100),mz(MT_.z1),200*k,(MTSNOW-MT_.z1)*k);mm.fillStyle='#f4f9ff';mm.fillRect(mx(-100),mz(MTSNOW),200*k,(MT_.z2-MTSNOW)*k);
+ mm.fillStyle='#c9b458';mm.fillRect(mx(VAL.x1),mz(MT_.z1),(VAL.x2-VAL.x1)*k,(MT_.z2-MT_.z1)*k);mm.fillStyle='#2d6a4f';mm.fillRect(mx(VAL.jung.x1),mz(VAL.jung.z1),(VAL.jung.x2-VAL.jung.x1)*k,(MT_.z2-VAL.jung.z1)*k);
+ mm.fillStyle='#3a86ff';mm.beginPath();mm.arc(mx(VAL.lake.x),mz(VAL.lake.z),VAL.lake.r*k,0,7);mm.fill();
  mm.fillStyle='#bde0fe';mm.beginPath();mm.arc(mx(-45),mz(470),9*k,0,7);mm.fill();mm.fillStyle='#5a5a66';mm.fillRect(mx(56),mz(368),36*k,34*k);mm.fillStyle='#111';mm.fillRect(mx(56),mz(382),36*k,6*k);
  mm.font='bold 14px Nunito, sans-serif';mm.textAlign='center';mm.textBaseline='middle';mm.lineWidth=4;mm.strokeStyle='#1b1b2f';
- const lab=(t,x,z)=>{mm.fillStyle='#fff';mm.strokeText(t,x,z);mm.fillText(t,x,z)};lab('CAVE',mx(74),mz(364));lab('⛺ CAMP',mx(MTCAMP.x),mz(MTCAMP.z)-14);lab('❄️ YETIS',mx(0),mz(MTSNOW+40));
+ const lab=(t,x,z)=>{mm.fillStyle='#fff';mm.strokeText(t,x,z);mm.fillText(t,x,z)};lab('CAVE',mx(74),mz(364));lab('⛺ CAMP',mx(MTCAMP.x),mz(MTCAMP.z)-14);lab('❄️ YETIS',mx(0),mz(MTSNOW+40));lab('🦁 WILD VALLEY',mx(-180),mz(360));
  mm.fillStyle='#3a86ff';mm.beginPath();mm.arc(mx(MTPAD.x),mz(MTPAD.z),10,0,7);mm.fill();mm.font='14px sans-serif';mm.fillText('🚡',mx(MTPAD.x),mz(MTPAD.z)+1);mm.font='bold 14px Nunito, sans-serif';lab('CITY',mx(MTPAD.x),mz(MTPAD.z)+18);
  mm.textAlign='start';mm.textBaseline='alphabetic';mm.lineWidth=2;
- for(const b of MT.mobs){mm.fillStyle=b.k==='yeti'?'#bde0fe':'#7f5539';mm.strokeStyle='#1b1b2f';mm.beginPath();mm.arc(mx(b.p.x),mz(b.p.z),6,0,7);mm.fill();mm.stroke()}
+ for(const b of MT.mobs){mm.fillStyle=b.k==='animal'?(b.kind==='polar'?'#ffffff':'#ff9f1c'):b.k==='yeti'?'#bde0fe':'#7f5539';mm.strokeStyle='#1b1b2f';mm.beginPath();mm.arc(mx(b.p.x),mz(b.p.z),6,0,7);mm.fill();mm.stroke()}
  mmArrow(mx(P.p.x),mz(P.p.z))}
 {const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,70,12,1,true),new THREE.MeshBasicMaterial({color:0x4cc9f0,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,fog:false}));bm.position.set(MT.home.x,35,MT.home.z);S.add(bm);MT.beam=bm}
 // sleeping in the campsite tents
@@ -2513,7 +2581,7 @@ function smartTalk(e,q,has,t){const s=q.trim(),isQ=/\?/.test(t);const N=PNAME.n;
  if(has('good morning'))return pick(["Good morning! Did you sleep well?","Morning! It's a lovely day."]);
  if(has('what time','whats the time'))return"It's "+clkText().replace(/^\S+ /,'').replace(' · ',' on ')+".";
  if(has('is it night','is it day'))return isNight()?"It's night time! Watch out for thieves.":"It's day time! The sun is out.";
- if(has('where am i'))return"You're in the "+({city:'city',park:'theme park',desert:'desert',suburb:'suburbs',jungle:'jungle',snow:'snowy mountains',camp:'campsite by the mountains'}[biomeOf(P.p.x,P.p.z)]||'city')+"! Press H if you want to go home.";
+ if(has('where am i'))return"You're in the "+({city:'city',park:'theme park',desert:'desert',suburb:'suburbs',jungle:'jungle',snow:'snowy mountains',camp:'campsite by the mountains',valley:'wild animal valley'}[biomeOf(P.p.x,P.p.z)]||'city')+"! Press H if you want to go home.";
  if(has('who are you','tell me about you','about yourself'))return"I'm "+e.nm+"! "+(e.cop?"I'm a police officer.":e.res?"I live in the suburbs and I love the theme park.":"I like walking around the city.");
  if(has('guess what')){e.lastQ='guess';return pick(["What?! Tell me!","Ooh, what?"])}
  if(has('do you have a pet','do you have pets','do you have a dog','do you have a cat'))return pick(["I have a goldfish called Bubbles!","No, but I really want a puppy!","I have a cat. She sleeps all day!"]);
@@ -2655,7 +2723,7 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
    else if(Math.random()<.75){fol=1;r=pl?pick(["Yes! I love "+where+". Lead the way!","Sure, let's go to "+where+"! I'll follow you.","Ooh, "+where+"? Count me in!"]):pick(["Sure, I'll come with you!","Okay, lead the way!","Let's go!"])}
    else r=pl?pick(["Sorry, I can't go to "+where+" right now.","Maybe another day! I'm busy.","Not today, I'm a bit tired."]):pick(["Sorry, I can't right now.","Maybe later!"])}
  else if(has('number','phone','call you','digits')){if(e.cop)r="Just call 000 if you need the police!";else if(Math.random()<.8){e.num=e.num||('555-'+(1000+Math.random()*9000|0));r=pick(["Sure! My number is "+e.num+". Call me any time!","It's "+e.num+". Give me a call!"]);num=1}else r="Hmm, I don't give my number to people I just met. Sorry!"}
- else if(e.onCall&&has('where are you'))r="I'm in the "+({city:'city',park:'theme park',desert:'desert',suburb:'suburbs',jungle:'jungle',snow:'snowy mountains',camp:'campsite by the mountains'}[biomeOf(e.p.x,e.p.z)]||'city')+"! Want me to come to you?";
+ else if(e.onCall&&has('where are you'))r="I'm in the "+({city:'city',park:'theme park',desert:'desert',suburb:'suburbs',jungle:'jungle',snow:'snowy mountains',camp:'campsite by the mountains',valley:'wild animal valley'}[biomeOf(e.p.x,e.p.z)]||'city')+"! Want me to come to you?";
  else if(e.onCall&&has('come here','come to me','come over','meet me'))
   {if(wanted)r="Hmm, I heard the police are after you. Not right now!";else if(Math.random()<.75){fol=1;r=pick(["Okay, I'm on my way!","Sure, I'll come find you!","Be right there!"])}else r="Sorry, I'm busy right now. Maybe later!"}
  else if((r=smartTalk(e,q,has,t))){}

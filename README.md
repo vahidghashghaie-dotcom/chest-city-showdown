@@ -228,6 +228,9 @@ The game combines pieces that never move into a few big meshes when it loads. Th
 ## Smart replies
 When you talk to someone (T) or text them on your phone, Claude writes their reply, so it always answers what you actually said and remembers the conversation. Claude also decides what they do: give you money or food, share their phone number, follow you, invite you over or come to your sleepover. The game's fair rules still apply (police don't give money, no repeat gifts within two minutes, nobody invites you over while you're wanted). Each player sees a one-time permission prompt, and each reply uses a little of that player's own Claude usage. If Claude isn't available, the game falls back to its built-in replies.
 
+## Wild Valley and polar bears
+On the mountain side (ride the cable car), walk west from the campsite past the "🦁 WILD VALLEY" sign into a sunny savanna with flat-topped trees, big rocks and its own ring of mountains. Elephants, rhinos, lions, tigers and bears roam there. Crocodiles live in and around the Crocodile Pond, and gorillas live in the leafy Gorilla Jungle in the far corner. Polar bears now roam the snow with the yetis. Lions, tigers, bears, crocodiles and polar bears come after you if you get close (each bite hurts, and if your health runs out you wake up at the campsite). Elephants, rhinos and gorillas are gentle unless you shoot them. If you hurt an animal enough, it runs away into the bushes and comes back later. The mountain minimap shows the valley, the pond, the jungle and every animal.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
