@@ -1503,6 +1503,7 @@ function swing(){const G=GUNS[P.cur];P.swing=.28;sfx(G.magic?'magic':'swoosh');
   if((Math.abs(da)<G.arc||d<1.3)&&los(P.p,P.p.y+1.4,c.p,1.5))hurtCop(c,G.dmg)}
  for(const a of ANIM.slice()){const dx=a.p.x-P.p.x,dz=a.p.z-P.p.z,d=Math.hypot(dx,dz)-a.r*.5;if(d>G.reach||Math.abs((a.fly?a.p.y:1)-(P.p.y+1.2))>3)continue;
   let da=Math.atan2(dx,dz)-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<G.arc||d<1.3){spark(a.p.clone().setY(a.fly?a.p.y:1.5),G.magic?0xc77dff:0xffffff);hurtA(a,G.dmg)}}
+ for(const b of MT.mobs.slice()){const dx=b.p.x-P.p.x,dz=b.p.z-P.p.z,d=Math.hypot(dx,dz)-(b.r||1.2)*.6;if(d>G.reach+.4)continue;let da=Math.atan2(dx,dz)-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<G.arc||d<1.3)mtHurt(b,G.dmg)}
  if(G.magic){const f=dirOf(P.yaw,P.pitch),q=cam.position.clone().addScaledVector(f,.8);q.y-=.15;const m=new THREE.Mesh(WAVEG,bmat('#d9a6ff'));
   m.position.copy(q);m.lookAt(tv.copy(q).add(f));S.add(m);shots.push({m,p:q,v:f.multiplyScalar(34),dmg:80,foe:false,life:.9,wv:1,pierce:99,sm:0})}}
 function playerShoot(){const G=GUNS[P.cur];if(G.melee)return swing();const f=dirOf(P.yaw,P.pitch),o=cam.position.clone().addScaledVector(f,.5);o.y-=.1;
@@ -2284,13 +2285,13 @@ function wolfModel(){const g=new THREE.Group(),fur='#4a4036',dk='#2a221c',lt='#8
  const tail=mesh(new THREE.ConeGeometry(.22,1.3,6).rotateX(-2.2),fur,0,1.5,-.85);g.add(tail);return{g,arms,legs,hd}}
 function mtSpawnYeti(){for(let k=0;k<40;k++){const x=rnd(-90,90),z=rnd(MTSNOW+15,MT_.z2-10);if(!free(V(x,z),1.6))continue;const m=yetiModel(),p=V(x,z);m.g.position.copy(p);S.add(m.g);
   MT.mobs.push({k:'yeti',m,p,hp:400,max:400,yaw:rnd(0,6.28),t:rnd(0,9),walk:0,spd:7.6,home:p.clone(),rest:0});return}}
-function mtSpawnWolf(){const m=wolfModel(),p=V(MTCAVE.x2-2.5,(MTCAVE.z1+MTCAVE.z2)/2);m.g.position.copy(p);m.g.rotation.y=-Math.PI/2;S.add(m.g);const w={k:'wolf',m,p,hp:450,max:450,yaw:-Math.PI/2,t:0,walk:0,spd:9.2,leave:0};MT.mobs.push(w);MT.wolf=w;
- sfx('roar');setTimeout(()=>sfx('roar',.7),500);shake=Math.max(shake,.3);toast('🐺 A WEREWOLF jumped out of the dark! RUN!','#ff4d6d')}
+function mtSpawnWolf(fight){const m=wolfModel(),p=V(MTCAVE.x2-2.5,(MTCAVE.z1+MTCAVE.z2)/2);m.g.position.copy(p);m.g.rotation.y=-Math.PI/2;S.add(m.g);const w={k:'wolf',m,p,hp:450,max:450,yaw:-Math.PI/2,t:0,walk:0,spd:9.2,leave:0};MT.mobs.push(w);MT.wolf=w;
+ sfx('roar');setTimeout(()=>sfx('roar',.7),500);shake=Math.max(shake,.3);toast(fight?'🐺 A werewolf is attacking the cavemen in the cave!':'🐺 A WEREWOLF jumped out of the dark! RUN!','#ff4d6d')}
 function mtShotAt(p){for(const b of MT.mobs){if(b.dead)continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<(b.r||(b.k==='yeti'?1.5:1.1))&&p.y<(b.h||(b.k==='yeti'?4.8:4.1)))return b}return null}
-function mtHurt(b,d){if(b.dead)return;b.hp-=d;b.hit=.12;b.angry=15;const q=b.p.clone();q.y=2.5;spark(q,b.k==='yeti'?0xbde0fe:0x8a7a68);
- if(b.hp<=0&&b.k==='animal'){b.dead=true;S.remove(b.m.g);MT.mobs.splice(MT.mobs.indexOf(b),1);toast('💨 The '+b.nm+' ran away into the bushes!','#fff');setTimeout(()=>spawnWild(b.kind),60000);return}
- if(b.hp<=0){b.dead=true;S.remove(b.m.g);MT.mobs.splice(MT.mobs.indexOf(b),1);const r=b.k==='yeti'?40:60;P.coins+=r;sfx('chest');for(let k=0;k<16;k++)part(CG,b.k==='yeti'?'#ffffff':'#4a4036',q,rv(4,4),.6,.5,.2,-2);
-  toast(b.k==='yeti'?'❄️ You beat the yeti! +$'+r:'🐺 You beat the werewolf! +$'+r,'#ffd166');if(b.k==='yeti')setTimeout(()=>mtSpawnYeti(),60000);else{MT.wolf=null;MT.wolfT=45}}}
+function mtHurt(b,d,nc){if(b.dead)return;b.hp-=d;b.hit=.12;b.angry=15;const q=b.p.clone();q.y=2.5;spark(q,b.k==='yeti'?0xbde0fe:0x8a7a68);
+ if(b.hp<=0&&b.k==='animal'){b.dead=true;S.remove(b.m.g);if(b.bar)S.remove(b.bar.g);MT.mobs.splice(MT.mobs.indexOf(b),1);toast('💨 The '+b.nm+' ran away into the bushes!','#fff');setTimeout(()=>spawnWild(b.kind),60000);return}
+ if(b.hp<=0){b.dead=true;S.remove(b.m.g);if(b.bar)S.remove(b.bar.g);MT.mobs.splice(MT.mobs.indexOf(b),1);const r=nc?0:b.k==='yeti'?40:60;if(r){P.coins+=r;sfx('chest')}for(let k=0;k<16;k++)part(CG,b.k==='yeti'?'#ffffff':'#4a4036',q,rv(4,4),.6,.5,.2,-2);
+  toast(nc?'🪓 The cavemen beat the werewolf!':b.k==='yeti'?'❄️ You beat the yeti! +$'+r:'🐺 You beat the werewolf! +$'+r,'#ffd166');if(b.k==='yeti')setTimeout(()=>mtSpawnYeti(),60000);else{MT.wolf=null;MT.wolfT=45}}}
 function mtBoom(p,rad,dmg){for(const b of MT.mobs.slice()){const d=Math.hypot(p.x-b.p.x,p.z-b.p.z,p.y-2);if(d<rad+1.5)mtHurt(b,dmg*(1-Math.min(1,d/(rad+1.5))*.6))}}
 function mtKO(b){if(P.jail||state!=='play')return;sfx('roar');shake=Math.max(shake,.5);$('hurt').style.opacity=.95;setTimeout(()=>$('hurt').style.opacity=0,400);
  if(P.drive)try{toggleCar()}catch(e){}if(P.sit||P.watch)try{stopAct()}catch(e){}P.hp=100;const lost=Math.min(10,P.coins);P.coins-=lost;P.vy=0;
@@ -2302,6 +2303,7 @@ function mtAnim(b,dt,mv){b.walk+=mv*2.2;const sw=Math.sin(b.walk)*.6*Math.min(1,
 function mtMove(b,tx,tz,sp,dt){const dx=tx-b.p.x,dz=tz-b.p.z,d=Math.hypot(dx,dz);if(d<.05)return 0;b.yaw=Math.atan2(dx,dz);const st=Math.min(d,sp*dt);let nx=b.p.x+dx/d*st,nz=b.p.z+dz/d*st;
  if(blockedS(nx,nz,1)){const a=b.yaw+(b.side||(b.side=Math.random()<.5?1:-1))*1.2;nx=b.p.x+Math.sin(a)*st;nz=b.p.z+Math.cos(a)*st;if(blockedS(nx,nz,1)){b.side=-b.side;return 0}}else if(Math.random()<.01)b.side=0;
  b.p.x=nx;b.p.z=nz;return st}
+function mtBars(){for(const b of MT.mobs){if(b.hp<b.max&&!b.dead){if(!b.bar)b.bar=hpBar();const h=b.h?b.h+.5:b.k==='yeti'?5.4:4.6;b.bar.g.visible=true;b.bar.g.position.set(b.p.x,h,b.p.z);b.bar.g.quaternion.copy(cam.quaternion);b.bar.f.scale.x=Math.max(.001,b.hp/b.max)}else if(b.bar)b.bar.g.visible=false}}
 function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),snowy=here&&P.p.z>MTSNOW-6&&P.p.x>-100;
  // cable car pads
  MT.padCool-=dt;for(const r of[MT.ringA,MT.ringB]){r.rotation.y+=dt;r.material.color.setHSL(.55,1,.6+.2*Math.sin(MT.t*4))}
@@ -2317,15 +2319,20 @@ function updMT(dt){if(!MT.snow||!P)return;MT.t+=dt;const here=inMT(P.p.x,P.p.z),
  MT.snow.visible=snowy;if(snowy){MT.snow.position.set(P.p.x,P.p.y,P.p.z);const a=MT.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<0)y+=18;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(MT.t+i)*dt*.3)}a.needsUpdate=true}
  // werewolf: appears when you go into the cave
  if(MT.wolfT>0)MT.wolfT-=dt;const inC=inCave(P.p.x,P.p.z);if(inC&&!MT.wolf&&MT.wolfT<=0&&state==='play')mtSpawnWolf();
+ else if(!MT.wolf&&MT.wolfT<=0&&here&&MT.cave&&MT.cave.some(c=>c.ko<=0)&&flat(P.p,V(74,385))<60){MT.fightT-=dt;if(MT.fightT<=0){MT.fightT=rnd(70,140);mtSpawnWolf(true)}}
+ updCavemen(dt,here);
  const safe=P.jail||P.heli||state!=='play';
  for(const b of MT.mobs.slice()){if(b.k==='animal'){updWild(b,dt,here,safe);continue}const d=flat(b.p,P.p);let mv=0;
   if(b.k==='yeti'){const inSnow=here&&P.p.z>MTSNOW-4&&P.p.x>-100;if(!safe&&inSnow&&d<20&&!(b.rest>0)){if(!(b.angry>0)){sfx('roar',.8);toast('❄️ A YETI saw you! Run!','#4cc9f0')}b.angry=8}
    if(b.rest>0)b.rest-=dt;if(b.angry>0){b.angry-=dt;if(!inSnow||safe)b.angry=Math.min(b.angry,1.5);mv=mtMove(b,P.p.x,P.p.z,b.spd*(P.p.z<MTSNOW?.6:1),dt)}
    else{b.t-=dt;if(b.t<=0){b.t=rnd(3,8);b.tgt=V(b.home.x+rnd(-14,14),Math.max(MTSNOW+6,b.home.z+rnd(-14,14)))}if(b.tgt)mv=mtMove(b,b.tgt.x,b.tgt.z,2,dt)}
    if(b.p.z<MTSNOW+2&&!(b.angry>0))b.p.z+=dt*2}
-  else{if(b.leave>0||(!inC&&d>22)||safe){b.leave=Math.max(b.leave,.01);mv=mtMove(b,MTCAVE.x2-2,(MTCAVE.z1+MTCAVE.z2)/2,6,dt);if(flat(b.p,V(MTCAVE.x2-2,385))<1.5){S.remove(b.m.g);MT.mobs.splice(MT.mobs.indexOf(b),1);MT.wolf=null;MT.wolfT=8;continue}}
+  else{if(b.hp<b.max*.25&&!(b.leave>0)){b.leave=1;toast('🐺 The werewolf is running back into the dark!','#fff')}const ct=b.leave>0?null:wolfTarget(b,d,safe);
+  if(ct){b.angry=5;mv=flat(b.p,ct.p)>1.6?mtMove(b,ct.p.x,ct.p.z,b.spd*.8,dt):0;b.yaw=Math.atan2(ct.p.x-b.p.x,ct.p.z-b.p.z);wolfHitCaveman(b,ct,dt);if(Math.random()<dt*.3)sfx('roar',.5)}
+  else if(b.leave>0||(!inC&&d>22)||safe){b.leave=Math.max(b.leave,.01);mv=mtMove(b,MTCAVE.x2-2,(MTCAVE.z1+MTCAVE.z2)/2,6,dt);if(flat(b.p,V(MTCAVE.x2-2,385))<1.5){S.remove(b.m.g);if(b.bar)S.remove(b.bar.g);MT.mobs.splice(MT.mobs.indexOf(b),1);MT.wolf=null;MT.wolfT=8;continue}}
    else{b.angry=5;mv=mtMove(b,P.p.x,P.p.z,b.spd,dt);if(Math.random()<dt*.25)sfx('roar',.5)}}
-  mtAnim(b,dt,mv);if(!safe&&!(b.leave>0)&&b.angry>0&&d<(b.k==='yeti'?1.9:1.6)&&Math.abs(P.p.y-0)<2.2)mtKO(b)}}
+  mtAnim(b,dt,mv);if(!safe&&!(b.leave>0)&&b.angry>0&&d<(b.k==='yeti'?1.9:1.6)&&Math.abs(P.p.y-0)<2.2)mtKO(b)}
+ mtBars()}
 buildMT();
 // ---------- Wild Valley (west of the campsite) and polar bears in the snow
 const VAL={x1:-262,x2:-100,z1:332,z2:528,lake:{x:-172,z:402,r:15},jung:{x1:-262,x2:-185,z1:462,z2:528}};
@@ -2391,6 +2398,36 @@ function updWild(b,dt,here,safe){const d=flat(b.p,P.p);let mv=0;if(b.bite>0)b.bi
  wildAnim(b,dt,mv)}
 
 buildValley();
+// ---------- cavemen who live in the front of the cave and fight the werewolf
+function cavemanModel(){const v=person(pick(['#8b5a2b','#7f5539','#a47148']),pick(['#c68642','#e0ac69','#8d5524']));
+ // furry tunic spots, a big beard and a wooden club
+ for(let i=0;i<5;i++)v.g.add(mesh(new THREE.SphereGeometry(.09,6,4),'#5c3d24',rnd(-.25,.25),rnd(1.2,1.9),.33,0,false));
+ v.g.add(mesh(new THREE.SphereGeometry(.32,10,8).scale(1,1.1,.6),'#3d2817',0,2.22,.34,1.04));
+ const club=new THREE.Group();club.add(mesh(new THREE.CylinderGeometry(.06,.09,.9,8),'#7f5539',0,.25,0,1.06),mesh(new THREE.SphereGeometry(.17,8,6).scale(1,1.3,1),'#6d4c2f',0,.72,0,1.06));club.rotation.x=Math.PI/2;v.gun.add(club);
+ try{mergeKids(v.g,keepOf(v))}catch(e){}return v}
+function buildCavemen(){MT.cave=[];MT.fightT=rnd(40,80);MT.cmSay=0;
+ // their campfire and beds of straw inside the cave
+ const fx=67,fz=385;for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.3-i*.07,.8-i*.15,7),bmat(['#ff4d00','#ff9f1c','#ffe066'][i]));f.position.set(fx,.4+i*.08,fz);S.add(f);MT.flame.push(f)}
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2;S.add(mesh(new THREE.CylinderGeometry(.09,.09,1.1,6).rotateZ(Math.PI/2).rotateY(a),'#6d4c2f',fx,.1,fz,0,false))}
+ for(const[x,z]of[[61,383.3],[74,386.8],[78,383.3]])S.add(mesh(new THREE.BoxGeometry(1.8,.18,1).translate(0,0,0),'#e9c46a',x,.09,z,0,false));
+ for(let i=0;i<3;i++){const v=cavemanModel(),p=V(60+i*6,383.4+Math.random()*3.2);v.g.position.copy(p);S.add(v.g);MT.cave.push({v,p,home:p.clone(),hp:100,ko:0,cool:0,t:rnd(0,4),yaw:rnd(0,6),walk:0,sw:0})}}
+function cmMove(c,tx,tz,sp,dt){const dx=tx-c.p.x,dz=tz-c.p.z,d=Math.hypot(dx,dz);if(d<.1)return 0;c.yaw=Math.atan2(dx,dz);const st=Math.min(d,sp*dt),nx=c.p.x+dx/d*st,nz=c.p.z+dz/d*st;if(blockedS(nx,nz,1))return 0;c.p.x=nx;c.p.z=nz;return st}
+function updCavemen(dt,here){if(!MT.cave)return;const w=MT.wolf&&!MT.wolf.dead?MT.wolf:null;MT.cmSay-=dt;
+ for(const c of MT.cave){const v=c.v;let mv=0;c.cool-=dt;
+  if(c.ko>0){c.ko-=dt;v.g.rotation.set(-Math.PI/2,c.yaw,0,'YXZ');v.g.position.set(c.p.x,.35,c.p.z);if(c.ko<=0){c.hp=100;v.g.rotation.set(0,c.yaw,0)}continue}
+  if(w&&flat(w.p,c.p)<30){mv=flat(w.p,c.p)>1.7?cmMove(c,w.p.x,w.p.z,5.6,dt):0;c.yaw=Math.atan2(w.p.x-c.p.x,w.p.z-c.p.z);
+   if(flat(w.p,c.p)<2&&c.cool<=0){c.cool=1.1;c.sw=.35;sfx('swoosh',.6);mtHurt(w,rnd(22,36),true)}}
+  else{c.t-=dt;if(c.t<=0){c.t=rnd(2,6);c.tgt=V(Math.max(58,Math.min(76,c.home.x+rnd(-4,4))),rnd(382.9,387.1))}if(c.tgt)mv=cmMove(c,c.tgt.x,c.tgt.z,1.4,dt);
+   const dp=flat(c.p,P.p);if(here&&dp<4.5&&MT.cmSay<=0){MT.cmSay=10;c.yaw=Math.atan2(P.p.x-c.p.x,P.p.z-c.p.z);toast('🪨 Caveman: '+pick(['Ugg! You friend. Fire warm!','Werewolf live in dark. We fight it with clubs!','Ooga ooga! Welcome to cave!','Shh! Werewolf sleep in back of cave.','Big hairy wolf come at night... we not scared!']),'#e9c46a')}}
+  c.walk+=mv*3;const s=mv>.001?Math.sin(c.walk)*.6:0;v.lL.rotation.x=s;v.lR.rotation.x=-s;v.aL.rotation.x=-s*.7;
+  if(c.sw>0){c.sw-=dt;v.aR.rotation.x=-2.4+(.35-c.sw)*7}else v.aR.rotation.x=w?-.9:s*.7;
+  v.g.position.set(c.p.x,0,c.p.z);v.g.rotation.y=c.yaw}}
+// the werewolf picks who to fight: the player, or the nearest caveman who is standing
+function wolfTarget(b,d,safe){let best=null,bd=1e9;if(MT.cave)for(const c of MT.cave){if(c.ko>0)continue;const dc=flat(c.p,b.p);if(dc<26&&dc<bd){bd=dc;best=c}}
+ if(best&&(safe||bd<d||!inCave(P.p.x,P.p.z)))return best;return null}
+function wolfHitCaveman(b,c,dt){b.cool=(b.cool||0)-dt;if(flat(b.p,c.p)<1.9&&b.cool<=0){b.cool=1.2;sfx('roar',.5);c.hp-=rnd(24,34);if(c.hp<=0){c.ko=22;toast('🐺 The werewolf knocked out a caveman!','#ff9f1c')}}}
+
+buildCavemen();
 
 // mountain minimap and a tall beam over the cable-car pad so it's easy to find
 function drawMtMap(){const k=MS/(MT_.x2-MT_.x1),oz=(MS-(MT_.z2-MT_.z1)*k)/2,mx=x=>(x-MT_.x1)*k,mz=z=>(z-MT_.z1)*k+oz;mm.fillStyle='#7d8597';mm.fillRect(0,0,MS,MS);

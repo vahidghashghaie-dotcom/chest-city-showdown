@@ -231,6 +231,11 @@ When you talk to someone (T) or text them on your phone, Claude writes their rep
 ## Wild Valley and polar bears
 On the mountain side (ride the cable car), walk west from the campsite past the "🦁 WILD VALLEY" sign into a sunny savanna with flat-topped trees, big rocks and its own ring of mountains. Elephants, rhinos, lions, tigers and bears roam there. Crocodiles live in and around the Crocodile Pond, and gorillas live in the leafy Gorilla Jungle in the far corner. Polar bears now roam the snow with the yetis. Lions, tigers, bears, crocodiles and polar bears come after you if you get close (each bite hurts, and if your health runs out you wake up at the campsite). Elephants, rhinos and gorillas are gentle unless you shoot them. If you hurt an animal enough, it runs away into the bushes and comes back later. The mountain minimap shows the valley, the pond, the jungle and every animal.
 
+## Cavemen in the cave
+Three cavemen with beards, fur tunics and wooden clubs live at the front of the werewolf cave, around their own campfire and straw beds. Walk up to them and they talk to you ("Ugg! You friend. Fire warm!"). Every now and then, when you're near the cave, the werewolf comes out of the dark to attack them, and they fight back with their clubs. Sometimes the cavemen win and sometimes the werewolf knocks them out (they get back up later). The werewolf runs back into the dark when it's badly hurt.
+
+The werewolf, yetis and every animal on the mountain side can be hurt with guns, swords and other hand weapons, laser eyes and explosions, and a health bar appears above them once they're hurt.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
