@@ -245,6 +245,9 @@ City buildings have glass in their windows, with frames, cross bars and sills (s
 ## Starter pack
 Every time you start a game, continue one, or wake up after being knocked out (by another player, a yeti, the werewolf or a wild animal), you have at least $890 and every weapon unlocked with full ammo. If you already had more money, you keep it.
 
+## Getting married
+Talk to a grown-up in town (T) and ask "Will you marry me?". Most people say yes (Claude decides, and gives a reason if it's no). Then go to the chapel next to the furniture store and stand next to them at the front. The minister asks if you promise to be best friends forever, you both say "I do!", and confetti flies. Your husband or wife has a 💕 above their head, follows you for a while after the wedding, and knows they're married to you when you chat. You can only be married to one person, and it's remembered when you continue your game.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

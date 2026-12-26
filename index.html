@@ -1598,6 +1598,7 @@ function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();
    if(isFinite(sv.x)&&isFinite(sv.z)){P.p.set(sv.x,isFinite(sv.y)?sv.y:0,sv.z);solve(P.p,.45,P.p.y)}P.yaw=isFinite(sv.yaw)?sv.yaw:0}
   else{const OLD=[0,2,3,5,7,8];sv.own.forEach((o,i)=>{if(o){P.own[OLD[i]]=1;P.ammo[OLD[i]]=am[i]}});P.cur=OLD[sv.cur]||0}}else clearSave();
  P.coins=sv&&isFinite(sv.coins)?Math.max(0,sv.coins|0):25;P.food=sv&&Array.isArray(sv.food)?sv.food.filter(n=>FOODHP[n]).slice(0,12):[];P.bag=sv&&Array.isArray(sv.bag)?sv.bag.filter(n=>ITEMS.some(i=>i.n===n)).slice(0,10):[];if(sv&&sv.pet&&PETS[sv.pet])givePet(sv.pet,true);
+ if(cont){try{const sp=JSON.parse(localStorage.getItem('ccs-spouse')||'null');if(sp&&sp.nm)P.spouse=sp}catch(x){}}else{try{localStorage.removeItem('ccs-spouse')}catch(x){}}SPOUSE=null;PWED=null;
  starterPack();setVM(P.cur);refillAnimals();for(let k=0;k<5;k++)spawnCop();for(let k=0;k<7;k++)spawnChest();nextWave();renderBelt();
  for(const id of['menu','over','pause'])$(id).style.display='none';$('hud').style.display='block';$('ret').style.display='block';VM.visible=true;
  state='play';saveT=10;save(false);lockReq()}
@@ -1985,7 +1986,7 @@ function updKid(k,dt){const want=kidGoal(hourNow()),h=k.h;
  k.g.position.set(k.p.x,sch?-.06:0,k.p.z);k.g.rotation.y=k.yaw;k.g.visible=k.at!=='home'&&flat(k.p,cam.position)<100}
 // --- weddings at the chapel, and babies
 const WED={day:0,at:rnd(10,14),cur:null};let OFFIC=null;
-function startWedding(){WED.day=CLK.day;const c=foes.filter(e=>e.kind==='calm'&&!e.res&&!e.spouse&&canMingle(e));if(c.length<2)return;
+function startWedding(){if(PWED)return;WED.day=CLK.day;const c=foes.filter(e=>e.kind==='calm'&&!e.res&&!e.spouse&&canMingle(e));if(c.length<2)return;
  let a=c.find(e=>e.girl)||c[0],b=c.find(e=>e!==a&&!!e.girl!==!!a.girl)||c.find(e=>e!==a);const w={a,b,ph:'walk',t:0,said:0};WED.cur=w;
  [a,b].forEach((e,i)=>{nameOf(e);e.wed=w;e.home=null;if(flat(e.p,CHAP.out)>40&&flat(e.p,P.p)>60)e.p.set(CHAP.out.x+(i?2:-2),0,CHAP.out.z-4);e.route=[CHAP.out,CHAP.in,CHAP.alt[i]]});
  toast('💍 '+a.nm+' and '+b.nm+' are getting married at the chapel (next to the furniture store)!','#ff70a6')}
@@ -2579,6 +2580,27 @@ function mergeKids(g,keep){const T=[],O=[];const ok=m=>m&&!Array.isArray(m)&&m.i
  if(os.length){for(const b of os)cg(b,0);const om=new THREE.Mesh(mergeCG(os),OUT);g.add(om)}for(const c of T)g.remove(c)}
 var MKMAT=null;
 function keepOf(a){const k=new Set();for(const v of Object.values(a)){if(v&&v.isObject3D)k.add(v);else if(Array.isArray(v))for(const x of v)if(x&&x.isObject3D)k.add(x)}return k}
+// ---------- marrying someone yourself: propose in chat, then have your wedding at the chapel
+const MARRY_RE=/\b(marry|marriage|wed me|be my (wife|husband|bride|groom))\b/i;let PWED=null,SPOUSE=null;
+function marryBlock(e){if(e.pspouse)return'you are already married to the player';if(P.spouse)return'the player is already married';if(e.spouse||e.wed)return'you are already married to someone else';if(e.cop)return'police officers are on duty';if(e.hostile||e.crim||e.kind!=='calm')return'you are a rival, not a friend';if(PWED)return'the player already has a wedding planned';return''}
+function heartTag(e){if(e.heart)return;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='48px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('💕',32,36);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(.6,.6,1);sp.position.set(0,3.55,0);sp.renderOrder=7;e.g.add(sp);e.heart=sp}
+function startPlayerWedding(e){nameOf(e);const w={a:e,b:e,ph:'walk',t:0,said:0,pl:1};PWED=w;e.wed=w;e.home=null;e.follow=0;
+ if(flat(e.p,CHAP.out)>40&&flat(e.p,P.p)>60)e.p.set(CHAP.out.x+2,0,CHAP.out.z-4);e.route=[CHAP.out,CHAP.in,CHAP.alt[1]];
+ chatLine('sys','💍 '+e.nm+' said YES! Go to the chapel (next to the furniture store) and stand next to '+e.nm+' at the front.');toast('💍 '+e.nm+' said yes! Meet at the chapel!','#ff70a6')}
+function endPlayerWedding(ok){const w=PWED;if(!w)return;const e=w.a;PWED=null;e.wed=null;bubble(e,null);if(OFFIC)bubble(OFFIC,null);
+ if(!ok){toast('💔 The wedding was called off.','#fff');return}
+ e.pspouse=true;heartTag(e);SPOUSE=e;P.spouse={nm:e.nm,girl:!!e.girl};try{localStorage.setItem('ccs-spouse',JSON.stringify(P.spouse))}catch(x){}e.route=[CHAP.in,CHAP.out];e.follow=T+180}
+function updPlayerWedding(dt){
+ if(PWED){const w=PWED,e=w.a;if(!foes.includes(e)||e.hostile||e.fleeT>0||e.hitByPlayer||e.crim){endPlayerWedding(false);return}
+  if(w.ph==='walk'){if(!w.hint&&flat(P.p,CHAP.in)<6){w.hint=1;toast('💒 Stand next to '+e.nm+' at the front!','#ff70a6')}
+   if(!e.route.length&&flat(P.p,CHAP.alt[0])<2.4&&state==='play'){w.ph='vows';w.t=0;w.said=0;toast('💒 Your wedding is starting!','#ff70a6')}}
+  else if(w.ph==='vows'){w.t+=dt;const at=(k,f)=>{if(w.said<k&&w.t>=k){w.said=k;f()}};
+   at(.5,()=>OFFIC&&bubble(OFFIC,'Do you promise to be best friends forever?'));at(3,()=>toast('🗨️ You: I do! 💍','#fff'));at(5,()=>bubble(e,'I do! 💕'));
+   at(7,()=>{if(OFFIC)bubble(OFFIC,'You are now married! 💍');sfx('chest');const c=V(-72,137.6);c.y=2.2;for(let k=0;k<40;k++)part(CG,pick(['#ff4d6d','#ffafcc','#ffd166','#ffffff']),c,rv(3,3),1.6,.35,.2,2);toast('💒 You and '+e.nm+' are now married! 💕','#ff70a6')});
+   if(w.t>=10)endPlayerWedding(true)}}
+ if(P.spouse&&(!SPOUSE||!foes.includes(SPOUSE))){MT.spT=(MT.spT||0)-dt;if(MT.spT<=0){MT.spT=3;const c=foes.find(f=>f.kind==='calm'&&!f.res&&!f.wed&&!f.spouse&&!!f.girl===!!P.spouse.girl&&!f.pspouse&&!f.hostile);
+  if(c){c.nm=P.spouse.nm;c.pspouse=true;heartTag(c);SPOUSE=c;if(MYH)c.p.set(MYH.x+MYH.f*4,0,MYH.z+2);else c.p.set(P.p.x+3,0,P.p.z+3);c.home=null;c.g.position.copy(c.p)}}}}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -2883,7 +2905,7 @@ function ruleReply(e,t){const q=' '+t.toLowerCase().replace(/[’']/g,'')+' ',ha
 // Claude writes the character's reply and decides what they do, inside the game's fair rules
 async function aiReply(e,t){const hist=e.chat.slice(-12).map(m=>(m.who==='me'?'Player':e.nm)+': '+m.t).join('\n'),friendly=e.follow>T||(P.invite&&e.res&&P.invite.h===e.res.h);
  const canMoney=!e.cop&&!e.hostile&&!(e.gaveT&&T-e.gaveT<120),canFood=!e.cop&&!(e.fedT&&T-e.fedT<120)&&(P.food||[]).length<12,canInvite=!!e.res&&!wanted&&!e.hostile,
-  canNum=!!e.num&&!PH.contacts.some(c=>c.num===e.num),hr=Math.floor(CLK.m/60),mn=CLK.m%60,night=isNight(),haveHome=!!MYH;
+  canNum=!!e.num&&!PH.contacts.some(c=>c.num===e.num),mR=marryBlock(e),hr=Math.floor(CLK.m/60),mn=CLK.m%60,night=isNight(),haveHome=!!MYH;
  const rules=['You are '+e.nm+', a '+roleOf(e)+' in "City Gun Battle", a cartoon video game played by a kid.',
   e.texting?'You are TEXTING the player on your phone (you are not standing with them'+(foes.includes(e)?'':', you are at home')+'), so write like a short friendly text message.':'',
   'Talk like a real person in the game would. Your reply MUST make sense as a direct answer to the player\'s last message: answer their question, react to what they said, and remember the conversation so far. Never change the subject randomly and never give a reply that ignores what they said.',
@@ -2893,6 +2915,7 @@ async function aiReply(e,t){const hist=e.chat.slice(-12).map(m=>(m.who==='me'?'P
   'If the player threatens to tell the police about you or report you, react the way your character would (e.g. a bandit or poacher begs "No, please don\'t!", an honest citizen says they did nothing wrong).',
   'Game facts: it is '+hr+':'+String(mn).padStart(2,'0')+(night?' (night time)':' (day time)')+'; places: '+chatFacts()+'. The player has $'+(P.coins|0)+(haveHome?' and owns a house':'')+'. Police '+(wanted?'ARE':'are not')+' after the player.',
   e.res?'You live in a house in the suburbs.':'You do not have a house the player can visit.',
+  e.pspouse?'You are MARRIED to the player (you are their '+(e.girl?'wife':'husband')+'). You love them and love hanging out together.':P.spouse?'The player is already married to '+P.spouse.nm+'.':'',
   'Things you can DO (only set them when your reply actually does that thing):',
   '- give_money: whole dollars 0-15. '+(canMoney?'You MAY give money if asked nicely and you want to'+(wanted?' (but you are nervous because police are after them, so usually say no)':'')+'; say the exact amount in your reply.':'You must give 0 (say why, e.g. '+(e.cop?'police can\'t hand out money':e.hostile?'you\'re a rival':'you already gave some recently')+').'),
   '- give_food: one of "Apple","Sandwich","Donut","Bread","Juice" or "". '+(canFood?'You MAY give food if they ask or say they are hungry.':'Must be "" ('+(e.cop?'you have no food on you':'you already gave food recently or their bag is full')+').'),
@@ -2900,24 +2923,27 @@ async function aiReply(e,t){const hist=e.chat.slice(-12).map(m=>(m.who==='me'?'P
   '- share_number: true only if you give the player your phone number now'+(canNum?' (your number is '+e.num+', say it in the reply)':' (not possible now, keep false)')+'.',
   '- invite: true only if you invite the player to your house right now. '+(canInvite?'Allowed.':'Not allowed (keep false).'),
   '- sleepover: true only if you are also inviting them to a sleepover at your house tonight. '+(canInvite?'Allowed.':'Not allowed.'),
+  '- accept_marriage: true only if the player just asked you to marry them and you say YES. '+(mR?'Not allowed: '+mR+' (say no kindly and explain).':'Allowed: most people say yes if the player is nice! If you say yes, tell them to meet you at the chapel for the wedding.'),
   '- join_sleepover: true only if the player invited you to a sleepover at their house and you agree. '+(haveHome&&!e.cop&&!e.hostile?'Allowed.':'Not allowed.'),
   'Conversation so far:\n'+hist,
-  'Answer with JSON only: {"reply": string, "give_money": number, "give_food": string, "follow": number, "share_number": boolean, "invite": boolean, "sleepover": boolean, "join_sleepover": boolean}'].filter(Boolean).join('\n');
+  'Answer with JSON only: {"reply": string, "give_money": number, "give_food": string, "follow": number, "share_number": boolean, "invite": boolean, "sleepover": boolean, "join_sleepover": boolean, "accept_marriage": boolean}'].filter(Boolean).join('\n');
  const v=await SAMPLE.json(rules,{modelTier:'default',cache:false});if(!v||typeof v.reply!=='string'||!v.reply.trim())return null;
  const out={reply:v.reply.trim().slice(0,300),invite:false,follow:0,num:0};
  const g=Math.max(0,Math.min(15,Math.round(+v.give_money||0)));if(g&&canMoney){P.coins=(P.coins|0)+g;e.gaveT=T;out.coins=g;sfx('chest')}else if(g===0&&/\b(no|sorry)\b/i.test(out.reply)&&/money|\$|cash/i.test(t))e.noT=T;
  const f=['Apple','Sandwich','Donut','Bread','Juice'].find(x=>x.toLowerCase()===String(v.give_food||'').toLowerCase());if(f&&canFood&&FOODHP[f]){P.food.push(f);e.fedT=T;out.food=f;sfx('chest')}
  if(!e.cop&&(v.follow===1||v.follow===-1))out.follow=v.follow;if(v.share_number&&canNum)out.num=1;
- if(v.invite&&canInvite){out.invite=true;out.sleep=!!v.sleepover}if(v.join_sleepover&&haveHome&&!e.cop&&!e.hostile)out.sleepGuest=1;
+ if(v.invite&&canInvite){out.invite=true;out.sleep=!!v.sleepover}if(v.join_sleepover&&haveHome&&!e.cop&&!e.hostile)out.sleepGuest=1;if(v.accept_marriage&&!mR&&!e.texting)out.marry=1;
  setLastQ(e,out.reply);return out}
 async function chatSend(t){const c=CHAT;if(!c||c.busy)return;t=t.trim().slice(0,160);if(!t)return;const e=c.e;e.chat.push({who:'me',t});chatLine('me',t);c.busy=true;const ty=chatLine('them typing','...');
  let out=null;
  if(SAMPLE){try{out=await aiReply(e,t)}catch(x){if(x&&x.code==='not_granted')SAMPLE=null;out=null}}
+ if(!out&&MARRY_RE.test(t)){await new Promise(r=>setTimeout(r,500));const mr=marryBlock(e);out=mr?{reply:mr==='you are already married to someone else'?"Sorry, I'm already married!":mr==='you are already married to the player'?"Silly, we're already married! 💕":mr==='the player is already married'?'But you\'re already married to '+P.spouse.nm+'!':"Hmm, I don't think so..."}:Math.random()<.75?{reply:"Yes! Of course I'll marry you! 💍 Meet me at the chapel!",marry:1}:{reply:"Aww, that's sweet... but let's be friends a bit longer first!"}}
  if(!out){await new Promise(r=>setTimeout(r,450+Math.random()*500));out=ruleReply(e,t)}
  ty.remove();if(CHAT!==c){c.busy=false;return}e.chat.push({who:'them',t:out.reply});chatLine('them',out.reply);c.busy=false;if(out.coins)chatLine('sys','💵 '+e.nm+' gave you $'+out.coins+'!');if(out.food)chatLine('sys','🍎 '+e.nm+' gave you a '+out.food.toLowerCase()+'! It\'s in your food bag.');
  if(out.num&&e.num&&!PH.contacts.some(c=>c.num===e.num)){PH.contacts.push({n:e.nm,num:e.num});savePH();chatLine('sys','📱 '+e.nm+' ('+e.num+') was added to your phone contacts!')}
  if(out.follow===1&&!e.cop&&foes.includes(e)){e.follow=T+150;if(e.onCall&&flat(e.p,P.p)>45){for(let k=0;k<30;k++){const a=Math.random()*6.28,q=V(P.p.x+Math.cos(a)*30,P.p.z+Math.sin(a)*30);if(free(q,.8)){e.p.copy(q);e.home=null;break}}}chatLine('sys',e.onCall?'🚶 '+e.nm+' is coming to find you!':'👣 '+e.nm+' is following you!')}else if(out.follow===-1)e.follow=0;
  if(out.invite&&e.res&&!wanted&&!e.hostile&&foes.includes(e)&&!(P.invite&&P.invite.h===e.res.h&&!out.sleep)){INV.e=e;INV.sleep=!!out.sleep;acceptInvite();chatLine('sys',out.sleep?'🛏️ '+e.nm+' invited you for a sleepover! Follow the green arrow, and sleep in a bed there at night.':'🏠 '+e.nm+' invited you over! Follow the green arrow to their house.')}
+ if(out.marry&&foes.includes(e)&&!marryBlock(e))startPlayerWedding(e);
  if(out.sleepGuest&&foes.includes(e)){e.sleepover=1;e.follow=T+900;chatLine('sys','🛏️ '+e.nm+' is coming to your sleepover! Go home and sleep in your bed at night.')}}
 $('chForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('chIn').value;$('chIn').value='';chatSend(t)});
 $('chClose').onclick=closeChat;
@@ -3390,7 +3416,7 @@ function update(dt){
    else if(hin&&P.inHouse!==hin&&P.invite&&P.invite.h===hin){P.inHouse=hin;P.invite.inside=1;toast(pick(['"Welcome! Make yourself at home."','"Come in, come in! Want to play on the console?"','"Hi! So glad you came!"']),'#06d6a0')}
    else if(hin&&P.inHouse!==hin){P.inHouse=hin;crime(1,"You went into someone's house!");
    if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45)){const z=Math.max(-120,Math.min(120,hin.z+(hin.z>0?-26:26)));spawnCop(V(-133,z))}}else if(!hin){if(P.inHouse&&P.invite&&P.invite.inside&&P.invite.h===P.inHouse){P.invite=null;toast('"Thanks for visiting! Come back soon."','#06d6a0')}P.inHouse=null}}
- edgeTurn(dt);LASTDT=dt;updCarFx(dt);updBuildings(dt);updArmy(dt);updMT(dt);updRide(dt);if(P.drive)carChip(P.drive);heliIdle(dt);LASER.cool-=dt;if(LASER.cool<=0&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&LASER.g)fireLaser();updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.heli)heliUpdate(dt);else if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
+ edgeTurn(dt);LASTDT=dt;updCarFx(dt);updBuildings(dt);updArmy(dt);updMT(dt);updRide(dt);updPlayerWedding(dt);if(P.drive)carChip(P.drive);heliIdle(dt);LASER.cool-=dt;if(LASER.cool<=0&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&LASER.g)fireLaser();updMP(dt);updDay(dt);updTown(dt);updFields(dt);updPet(dt);updGlows(dt);updFurn(dt);updHomeMarker(dt);updInvite(dt);updDoors(dt);updMyHouse(dt);if(P.heli)heliUpdate(dt);else if(P.ride)rideUpdate(dt);else if(P.drive)drive(dt);else if(P.watch)watchTV(dt);else if(P.dive)diveUpdate(dt);else if(P.hide)hideUpdate(dt);else if(P.swim)swimUpdate(dt);else walk(dt);
  for(const e of foes)e.rh=(e.rh||0)-dt;
  const busy=P.heli||P.sit||P.watch||P.ride||P.swim||P.hide||P.dive,nc=P.drive?P.drive:busy?null:nearCar(),it=P.drive||busy?null:lookTarget(),iv=P.drive||busy?null:invNear(),tk=P.drive||busy||it?null:talkTarget(),sl=P.drive||busy||it||iv?null:sellTarget(),wa=P.drive||busy||it||sl?null:waterAhead(),ch=$('carHint'),db=$('driveB'),ab=$('actB');
  const msg=P.dive?'Diving!':P.hide?(touch?'Hiding in the secret tomb · tap OUT to climb out':'Hiding in the secret tomb · Mouse: look around · Right-click: climb out'):P.swim?(touch?'Swimming · tap OUT to get out':'Swimming · WASD swim · Shift faster · Right-click: get out'):P.ride?(touch?'Drag to look around · GET OFF to leave':'Mouse: look around · Right-click: get off'):P.watch?(touch?'FIRE: change channel · STOP to leave':'Click: change channel · Right-click or WASD: stop watching'):P.sit?(touch?'Move or tap STAND to get up':'Right-click or WASD: stand up'):
