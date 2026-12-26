@@ -236,6 +236,9 @@ Three cavemen with beards, fur tunics and wooden clubs live at the front of the 
 
 The werewolf, yetis and every animal on the mountain side can be hurt with guns, swords and other hand weapons, laser eyes and explosions, and a health bar appears above them once they're hurt.
 
+## Ride Shop
+Next to the blue cable-car pad by the theme park is the Ride Shop, an open stall with a red-and-white striped roof. Right-click the counter to buy a Skateboard ($25), Kick Scooter ($30), Bicycle ($45), Electric Scooter ($70), Hoverboard ($120), Quad Bike ($150) or Motorbike ($180). Your new ride is parked by the shop. Right-click it to hop on, ride with WASD (hold Shift for extra speed), and right-click again to get off and park it. Each ride has its own speed, the wheels spin and it leans into turns, and the hoverboard floats and glows. Your rides stay where you parked them, even after you close the game, and friends playing with you see you riding.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
