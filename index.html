@@ -2712,7 +2712,7 @@ function updPlayerWedding(dt){
  if(P.spouse&&(!SPOUSE||!foes.includes(SPOUSE))){MT.spT=(MT.spT||0)-dt;if(MT.spT<=0){MT.spT=3;const c=foes.find(f=>f.kind==='calm'&&!f.res&&!f.wed&&!f.spouse&&!!f.girl===!!P.spouse.girl&&!f.pspouse&&!f.hostile);
   if(c){c.nm=P.spouse.nm;c.pspouse=true;heartTag(c);SPOUSE=c;if(MYH)c.p.set(MYH.x+MYH.f*4,0,MYH.z+2);else c.p.set(P.p.x+3,0,P.p.z+3);c.home=null;c.g.position.copy(c.p)}}}}
 // ---------- aiming down the rifle scope (hold right-click)
-const AIMG={Rifle:[22,'4× SCOPE'],Shotgun:[38,'2× SIGHT'],Bazooka:[30,'3× SIGHT']};
+const AIMG={Pistol:[44,'1.5× SIGHT'],Rifle:[22,'4× SCOPE'],Shotgun:[38,'2× SIGHT'],Bazooka:[30,'3× SIGHT']};
 function canScope(){return P&&state==='play'&&GUNS[P.cur]&&!!AIMG[GUNS[P.cur].n]&&!P.drive&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&!P.jail}
 const SCOPE=document.createElement('div');SCOPE.id='scopeOv';SCOPE.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;z-index:6;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 31vmin,rgba(0,0,0,.92) 31.4vmin,#000 33vmin)';
 SCOPE.innerHTML='<div style="position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 6vmin rgba(0,0,0,.55),0 0 0 .6vmin #111"></div>'+
