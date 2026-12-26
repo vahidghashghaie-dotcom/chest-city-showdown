@@ -260,6 +260,9 @@ With the rifle, hold right-click to look down its scope. The view zooms in about
 ## Zoom
 Hold X to zoom in with any weapon (the mouse turns more slowly while zoomed so you can aim carefully). Let go to zoom back out. Eating food from your food bag is now on the B key.
 
+## Walking on roofs
+Land on any roof and you stay on top: flat city rooftops, the sloped roofs of suburb houses (you can walk up and down them), and the roofs of the chapel, school and office. You can also land on top of walls and other solid things.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
