@@ -69,6 +69,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 #fireB{right:18px;bottom:128px;width:90px;height:90px;background:var(--red);color:#fff}
 #jumpB{right:120px;bottom:104px;width:64px;height:64px;background:#fff}
 .touch .tb{display:block}
+#tbx{display:none;position:absolute;right:12px;top:calc(clamp(110px,22vw,170px) + 22px);flex-direction:column;gap:7px;pointer-events:auto}.touch #tbx{display:flex}
+.tbs{width:50px;height:46px;border-radius:14px;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:#fff;font-size:17px;line-height:1;padding:2px 0 0;touch-action:none;color:var(--ink)}.tbs small{display:block;font:900 8px Nunito,sans-serif;margin-top:1px}.tbs.on{background:var(--gold)}
+@media (max-height:520px){.touch #tbx{top:auto;bottom:12px;right:auto;left:50%;transform:translateX(-50%);flex-direction:row;bottom:calc(64px + 10px)}.tbs{width:44px;height:38px;font-size:14px}.slot{padding:3px 2px 4px;font-size:9px}.slot b{font-size:13px}.slot i{margin-top:2px}.touch #ammo{bottom:auto!important;top:62px!important;transform:translateX(-50%) scale(.85)!important}#toast{font-size:15px!important;max-width:70vw;white-space:normal!important;padding:6px 12px!important}}
+@media (max-height:520px),(max-width:700px){#stats{transform:scale(.78);transform-origin:top left}#map{width:clamp(90px,18vw,140px);height:clamp(90px,18vw,140px)}}
+@media (max-height:420px){#stats{transform:scale(.64)}}
 @media(max-width:600px){.slot{font-size:0;padding:5px 1px 6px}.slot b{font-size:15px;margin:0}.slot i{margin:4px 3px 0}#stats{padding:8px}}
 </style>
 <div id="host"></div>
@@ -90,6 +95,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
   <div id="hint" class="card">Click to look around</div><div id="carHint" class="card"></div>
   <button id="driveB" class="tb">DRIVE</button><button id="actB" class="tb">SIT</button>
   <button id="fireB" class="tb">FIRE</button><button id="jumpB" class="tb">JUMP</button>
+  <div id="tbx"><button class="tbs" data-k="KeyX" data-hold="1">🔍<small>ZOOM</small></button><button class="tbs" data-k="KeyV">👀<small>VIEW</small></button><button class="tbs" data-k="KeyT">💬<small>TALK</small></button><button class="tbs" data-k="KeyB">🍎<small>EAT</small></button><button class="tbs" data-k="KeyN">🚪<small>KNOCK</small></button><button class="tbs" data-k="KeyG" data-hold="1">👁️<small>LASER</small></button></div>
 </div>
 <div id="err" role="alert"><b>Oops, something went wrong.</b> <span id="errm"></span><br>Tell Claude this message. <button id="errNew">Start a new game</button> <button id="errX">Close</button></div>
 <div id="ret"></div><div id="hm" class="disp">Headshot!</div><div id="hurt"></div>
@@ -258,7 +264,7 @@ if(touch)$('keys').textContent='Left thumb: move · Drag right side: look · FIR
 // ---------- renderer & scene
 const host=$('host');
 const R=new THREE.WebGLRenderer({antialias:!touch&&devicePixelRatio<1.5,powerPreference:'high-performance'});
-let PR=Math.min(devicePixelRatio,1.25),shadowsOn=true;R.setPixelRatio(PR);R.shadowMap.enabled=true;host.appendChild(R.domElement);
+let PR=Math.min(devicePixelRatio,touch?1:1.25),shadowsOn=true;R.setPixelRatio(PR);R.shadowMap.enabled=true;host.appendChild(R.domElement);
 const SKY=0x8fd8ff,S=new THREE.Scene();S.background=new THREE.Color(SKY);S.fog=new THREE.Fog(SKY,30,125);
 const cam=new THREE.PerspectiveCamera(72,1,.08,300);cam.rotation.order='YXZ';S.add(cam);
 const GLIDER=(()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,6,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshBasicMaterial({color:0xff70a6,side:THREE.DoubleSide}));c.scale.set(1.4,.45,.9);g.add(c);const s=new THREE.Mesh(new THREE.SphereGeometry(1.62,16,6,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshBasicMaterial({color:0xffd166,side:THREE.DoubleSide,wireframe:true}));s.scale.copy(c.scale);g.add(s);g.position.set(0,.92,-.45);g.visible=false;cam.add(g);return g})();
@@ -1623,7 +1629,7 @@ function mmArrow(x,z){mm.save();mm.translate(x,z);mm.rotate(-P.yaw);mm.fillStyle
 function hud(){const wv=$('wanted');if(wanted){wv.style.display='block';wv.innerHTML='WANTED <b>'+'★'.repeat(wanted)+'☆'.repeat(3-wanted)+'</b>'}else wv.style.display='none';$('hp').style.width=P.hp+'%';$('hp').style.background=P.hp<30?'linear-gradient(#ff8a9b,#ff4d6d)':'';$('hpn').textContent=Math.ceil(P.hp);
  $('sc').textContent='Score '+score;$('wv').textContent='Wave '+wave;$('fo').textContent='Enemies '+(foes.filter(e=>e.fighter).length+toSpawn);$('kl').textContent='KOs '+kills;$('cn').textContent='$'+(P.coins|0);$('fd').textContent='Food '+(P.food?P.food.length:0)+(P.food&&P.food.length?' (B)':'');$('bg').textContent='Bag '+(P.bag?P.bag.length:0);$('ptn').textContent=PET?'Pet: '+PET.name:'';
  const a=P.ammo[P.cur];$('ammo').textContent=GUNS[P.cur].n+'  '+(a===Infinity?'∞':a);
- $('hint').style.display=!touch&&!locked&&state!=='phone'?'block':'none';$('hint').textContent=noLock?'Click to lock the mouse (or move it to the edge of the screen to turn)':'Click to look around';drawMap()}
+ $('hint').style.display=!touch&&!locked&&state!=='phone'?'block':'none';$('hint').textContent=noLock?'Click to lock the mouse (or move it to the edge of the screen to turn)':'Click to look around';if(T-MMT>.08){MMT=T;drawMap()}}let MMT=-1;
 
 // ---------- flow
 function save(note){if(noSave||!P||(state!=='play'&&state!=='paused'&&state!=='reading'))return;try{localStorage.setItem('ccs-save',JSON.stringify({v:3,y:(P.hide||P.swim||P.dive)?0:P.p.y,seed:SEED,wave,score,kills,hp:P.hp,own:P.own,
@@ -1709,6 +1715,9 @@ $('fireB').addEventListener('touchstart',e=>{e.preventDefault();firing=true},{pa
 $('jumpB').addEventListener('touchstart',e=>{e.preventDefault();if(!P.drive)jump()},{passive:false});
 $('driveB').addEventListener('touchstart',e=>{e.preventDefault();toggleCar()},{passive:false});$('driveB').addEventListener('click',()=>toggleCar());
 $('actB').addEventListener('touchstart',e=>{e.preventDefault();interact()},{passive:false});
+document.querySelectorAll('#tbx .tbs').forEach(b=>{const k=b.dataset.k,hold=!!b.dataset.hold,send=t=>dispatchEvent(new KeyboardEvent(t,{code:k,key:k.slice(3).toLowerCase(),bubbles:true}));
+ b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');if(k==='KeyX'&&P&&typeof canScope==='function'&&canScope()){P.aim=true;return}send('keydown')},{passive:false});
+ const up=e=>{e.preventDefault();b.classList.remove('on');if(k==='KeyX'&&P&&P.aim){P.aim=false;return}if(hold)send('keyup')};b.addEventListener('touchend',up,{passive:false});b.addEventListener('touchcancel',up,{passive:false})});
 
 // ---------- sitting & TV
 const tvC=document.createElement('canvas');tvC.width=256;tvC.height=144;const tx=tvC.getContext('2d'),tvTex=new THREE.CanvasTexture(tvC);let tvCh=0,tvT=0,tvStatic=0;
@@ -2187,7 +2196,7 @@ function buildGfx(){if(GFX.built)return;GFX.built=true;
  if(merged)GFX.clouds.add(new THREE.Mesh(merged,cm));else geos.forEach(g=>GFX.clouds.add(new THREE.Mesh(g,cm)));GFX.cm=cm;S.add(GFX.clouds);
  // grass tufts on the grassy parts of the world
  const bl=new THREE.ConeGeometry(.07,.55,3).translate(0,.27,0),g3=[0,2.1,4.2].map((r,i)=>bl.clone().rotateZ(.25).rotateY(r).translate(Math.cos(r)*.08,0,Math.sin(r)*.08));
- const tuft=mergeGeos(g3),N=7000;
+ const tuft=mergeGeos(g3),N=touch?2500:7000;
  const im=new THREE.InstancedMesh(tuft,new THREE.MeshLambertMaterial({color:0xffffff}),N),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),col=new THREE.Color();let n=0;
  for(let t=0;t<N*6&&n<N;t++){const x=(Math.random()*2-1)*(WB-2),z=(Math.random()*2-1)*(WB-2),b=biomeOf(x,z);if(b!=='jungle')continue;
   if(inCineA(x,z,.5)||onPath(x,z)||!free(V(x,z),.35))continue;
@@ -2196,7 +2205,7 @@ function buildGfx(){if(GFX.built)return;GFX.built=true;
  im.count=n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.receiveShadow=true;GFX.grass=im;S.add(im);applyGfx()}
 function applyGfx(){const r=GFX.real;grad.minFilter=grad.magFilter=r?THREE.LinearFilter:THREE.NearestFilter;grad.needsUpdate=true;OUT.visible=!r;
  if(GFX.built){GFX.sky.visible=GFX.clouds.visible=GFX.grass.visible=r}
- const ms=r?1536:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.shadow.bias=r?-.0006:0;sun.color.setHex(r?0xfff0d8:0xffffff);
+ const ms=touch?(r?1024:768):r?1536:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.shadow.bias=r?-.0006:0;sun.color.setHex(r?0xfff0d8:0xffffff);
  const b=$('gfxB');if(b)b.textContent='Graphics: '+(r?'Realistic':'Cartoon')}
 function toggleGfx(){GFX.real=!GFX.real;try{localStorage.setItem('ccs-gfx',GFX.real?'real':'cartoon')}catch(e){}if(GFX.real)buildGfx();applyGfx()}
 function updGfx(dt,dl){if(!GFX.real)return;if(!GFX.built)buildGfx();GFX.sky.position.copy(cam.position);GFX.clouds.position.set(cam.position.x*.6,0,cam.position.z*.6);GFX.clouds.rotation.y+=dt*.004;
@@ -3635,7 +3644,7 @@ function adapt(ms){if(document.hidden)return;fAvg+=(ms-fAvg)*.1;fN++;
  if(fN<20||T-lastQ<1.5)return;
  if(fAvg>45){lastQ=T;if(PR>.55){PR=Math.max(.5,PR*.75);R.setPixelRatio(PR);size()}else if(shadowsOn){shadowsOn=false;sun.castShadow=false}else if(S.fog.far>90){camFar=Math.max(80,camFar-20)}fN=0}
  else if(fAvg<20&&T-lastQ>4){lastQ=T;if(!shadowsOn&&PR>=1){shadowsOn=true;sun.castShadow=true}else if(PR<Math.min(devicePixelRatio,1.25)){PR=Math.min(Math.min(devicePixelRatio,1.25),PR/.8);R.setPixelRatio(PR);size()}fN=0}}
-let camFar=125,lastFT=performance.now();
+let camFar=touch?105:125,lastFT=performance.now();
 function frame(){requestAnimationFrame(frame);const nowFT=performance.now();adapt(nowFT-lastFT);lastFT=nowFT;const dt=Math.min(.05,clock.getDelta());T+=dt;
  if(state!=='play'&&state!=='phone')try{updMP(dt)}catch(e){}
  if(state==='play'||state==='phone')update(dt);else if(state==='sport')updSport(dt);else if(state==='cinema')updCinema(dt);else if(state==='games')updGames(dt);updAqua(dt);updParts(dt);if(state==='play'||state==='phone'||state==='menu'){updAnimals(dt);updRides(dt)}

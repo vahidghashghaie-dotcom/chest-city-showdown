@@ -263,6 +263,9 @@ Hold X to zoom in with any weapon (the mouse turns more slowly while zoomed so y
 ## Walking on roofs
 Land on any roof and you stay on top: flat city rooftops, the sloped roofs of suburb houses (you can walk up and down them), and the roofs of the chapel, school and office. You can also land on top of walls and other solid things.
 
+## Phones, tablets and computers
+On touch screens there's a row of extra buttons for things that used to need a keyboard: ZOOM (hold; with the rifle it aims down the scope), VIEW (behind view), TALK, EAT, KNOCK and LASER (hold). Phones start with lighter graphics settings (sharpness, shadows, grass and view distance), and the game still raises the quality by itself if the phone is fast enough. On small or short screens the score panel, minimap, weapon bar and pop-up messages shrink so you can see more of the game. On every device the minimap redraws 12 times a second instead of every frame, which saves effort.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
