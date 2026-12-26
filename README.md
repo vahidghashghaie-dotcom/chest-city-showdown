@@ -242,6 +242,9 @@ Next to the blue cable-car pad by the theme park is the Ride Shop, an open stall
 ## Detailed city buildings
 City buildings have glass in their windows, with frames, cross bars and sills (some have flower boxes). There are trim bands between floors, chunky corner columns and a darker base. Ground floors have shop windows beside the door and a striped awning over it. Some buildings have balconies with railings and potted plants (you can step out onto them from upstairs), and rooftops have a low edge wall plus air-conditioning units, water tanks, solar panels, antennas with a red light and roof-access huts. The details are placed the same way every time, so saved games keep the same city, and they still crumble with the building when it collapses.
 
+## Starter pack
+Every time you start a game, continue one, or wake up after being knocked out (by another player, a yeti, the werewolf or a wild animal), you have at least $890 and every weapon unlocked with full ammo. If you already had more money, you keep it.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

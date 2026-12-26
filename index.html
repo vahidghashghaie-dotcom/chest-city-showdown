@@ -1589,6 +1589,8 @@ function showErr(m){$('errm').textContent=String(m||'Unknown error');$('err').st
 addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/pointer ?lock/i.test(String(r.message||r)))return;showErr(r&&r.message||r)});
 function start(cont){try{startInner(cont)}catch(e){if(cont){clearSave();try{startInner(false);toast('Your old save could not load, so here is a new game','#fff');return}catch(e2){showErr(e2.message);return}}showErr(e.message)}}
 function validSave(sv){return sv&&typeof sv==='object'&&Array.isArray(sv.own)&&Array.isArray(sv.ammo)&&isFinite(sv.wave)&&sv.wave>=1}
+// every time you start or wake up after a knockout: at least $890 and every weapon, fully loaded
+function starterPack(){if(!P)return;P.coins=Math.max(P.coins|0,890);P.own=GUNS.map(()=>1);P.ammo=GUNS.map(G=>G.ammo);try{renderBelt()}catch(e){}}
 function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();clearAll();NIGHT.on=null;if(!cont){CLK.m=8*60;CLK.day=1;saveClk();TOWN.reset=true;TOWN.day=0;WED.day=0;WED.cur=null}P=newPlayer();
  let sv=cont?loadSave():null;if(sv&&!validSave(sv))sv=null;wave=0;score=0;kills=0;toSpawn=0;between=0;
  if(sv){wave=Math.floor(sv.wave)-1;score=+sv.score||0;kills=+sv.kills||0;P.hp=isFinite(sv.hp)&&sv.hp>0?Math.min(100,sv.hp):100;const am=sv.ammo.map(a=>a<0?Infinity:a);
@@ -1596,7 +1598,7 @@ function startInner(cont){initAudio();if(AC&&AC.state==='suspended')AC.resume();
    if(isFinite(sv.x)&&isFinite(sv.z)){P.p.set(sv.x,isFinite(sv.y)?sv.y:0,sv.z);solve(P.p,.45,P.p.y)}P.yaw=isFinite(sv.yaw)?sv.yaw:0}
   else{const OLD=[0,2,3,5,7,8];sv.own.forEach((o,i)=>{if(o){P.own[OLD[i]]=1;P.ammo[OLD[i]]=am[i]}});P.cur=OLD[sv.cur]||0}}else clearSave();
  P.coins=sv&&isFinite(sv.coins)?Math.max(0,sv.coins|0):25;P.food=sv&&Array.isArray(sv.food)?sv.food.filter(n=>FOODHP[n]).slice(0,12):[];P.bag=sv&&Array.isArray(sv.bag)?sv.bag.filter(n=>ITEMS.some(i=>i.n===n)).slice(0,10):[];if(sv&&sv.pet&&PETS[sv.pet])givePet(sv.pet,true);
- setVM(P.cur);refillAnimals();for(let k=0;k<5;k++)spawnCop();for(let k=0;k<7;k++)spawnChest();nextWave();renderBelt();
+ starterPack();setVM(P.cur);refillAnimals();for(let k=0;k<5;k++)spawnCop();for(let k=0;k<7;k++)spawnChest();nextWave();renderBelt();
  for(const id of['menu','over','pause'])$(id).style.display='none';$('hud').style.display='block';$('ret').style.display='block';VM.visible=true;
  state='play';saveT=10;save(false);lockReq()}
 function nextWave(){wave++;toSpawn=Math.min(16,3+wave*2);spT=1.5;if(P)topUpTown();banner('Wave '+wave);save(wave>1)}
@@ -2030,7 +2032,7 @@ function mpHit(o,d,head){const k='p_'+o.peer.replace(/[^A-Za-z0-9_-]/g,'');MP.hi
  if(head)toast('🎯 Headshot on '+(mpClean(o.st.n)||'a player')+'!','#ffd166')}
 function mpDamaged(d,o){if(P.jail||MATCH||(state!=='play'&&state!=='phone'))return;P.hp-=d;$('hurt').style.opacity=.6;setTimeout(()=>$('hurt').style.opacity=0,120);
  if(P.hp<=0){P.hp=100;MP.ko++;MP.kb=o.peer;MP.last='';if(P.drive)try{toggleCar()}catch(e){}if(state==='phone')phClose();
-  if(MYH)P.p.set(MYH.x+MYH.f*2.4,0,MYH.z);else P.p.set(0,0,0);P.vy=0;toast('💥 '+(mpClean(o.st.n)||'A player')+' knocked you out! You woke up at home.','#ff6b6b')}}
+  if(MYH)P.p.set(MYH.x+MYH.f*2.4,0,MYH.z);else P.p.set(0,0,0);P.vy=0;starterPack();toast('💥 '+(mpClean(o.st.n)||'A player')+' knocked you out! You woke up at home.','#ff6b6b')}}
 function mpPvp(o,s){const mine=s.h&&typeof s.h==='object'?+s.h['p_'+MP.myPeer.replace(/[^A-Za-z0-9_-]/g,'')]||0:0;
  if(o.hseen===undefined)o.hseen=mine;else if(mine>o.hseen){const d=mine-o.hseen;o.hseen=mine;mpDamaged(Math.min(d,100),o)}
  const ko=+s.ko||0;if(o.koSeen===undefined)o.koSeen=ko;else if(ko>o.koSeen){o.koSeen=ko;if(s.kb===MP.myPeer)toast('🏆 You knocked out '+(mpClean(s.n)||'a player')+'!','#ffd166');else toast('💥 '+(mpClean(s.n)||'A player')+' was knocked out!','#fff')}}
@@ -2340,9 +2342,9 @@ function mtHurt(b,d,nc){if(b.dead)return;b.hp-=d;b.hit=.12;b.angry=15;const q=b.
   toast(nc?'🪓 The cavemen beat the werewolf!':b.k==='yeti'?'❄️ You beat the yeti! +$'+r:'🐺 You beat the werewolf! +$'+r,'#ffd166');if(b.k==='yeti')setTimeout(()=>mtSpawnYeti(),60000);else{MT.wolf=null;MT.wolfT=45}}}
 function mtBoom(p,rad,dmg){for(const b of MT.mobs.slice()){const d=Math.hypot(p.x-b.p.x,p.z-b.p.z,p.y-2);if(d<rad+1.5)mtHurt(b,dmg*(1-Math.min(1,d/(rad+1.5))*.6))}}
 function mtKO(b){if(P.jail||state!=='play')return;sfx('roar');shake=Math.max(shake,.5);$('hurt').style.opacity=.95;setTimeout(()=>$('hurt').style.opacity=0,400);
- if(P.drive)try{toggleCar()}catch(e){}if(P.sit||P.watch)try{stopAct()}catch(e){}P.hp=100;const lost=Math.min(10,P.coins);P.coins-=lost;P.vy=0;
+ if(P.drive)try{toggleCar()}catch(e){}if(P.sit||P.watch)try{stopAct()}catch(e){}P.hp=100;const lost=Math.max(0,Math.min(10,(P.coins|0)-890));P.coins-=lost;P.vy=0;
  P.p.set(MTCAMP.x+rnd(-2,2),0,MTCAMP.z+9);P.yaw=Math.PI;if(b.k==='wolf'){b.leave=1}else{b.angry=0;b.rest=6;b.calm=20}
- toast((b.k==='animal'?'The '+b.nm+' knocked you out!':b.k==='yeti'?'❄️ The yeti knocked you out in one hit!':'🐺 The werewolf knocked you out in one hit!')+' You woke up at the campsite'+(lost?' and lost $'+lost:'')+'.','#ff6b6b')}
+ starterPack();toast((b.k==='animal'?'The '+b.nm+' knocked you out!':b.k==='yeti'?'❄️ The yeti knocked you out in one hit!':'🐺 The werewolf knocked you out in one hit!')+' You woke up at the campsite'+(lost?' and lost $'+lost:'')+'.','#ff6b6b')}
 function mtAnim(b,dt,mv){b.walk+=mv*2.2;const sw=Math.sin(b.walk)*.6*Math.min(1,mv/(dt*2+1e-4)/4);b.m.legs[0].rotation.x=sw;b.m.legs[1].rotation.x=-sw;
  const up=b.angry>0?-1.2:0;b.m.arms[0].rotation.x=up-sw*.8;b.m.arms[1].rotation.x=up+sw*.8;b.m.g.position.set(b.p.x,Math.abs(Math.sin(b.walk))*.12,b.p.z);b.m.g.rotation.y=b.yaw;
  if(b.hit>0){b.hit-=dt;b.m.g.scale.setScalar(1.06)}else b.m.g.scale.setScalar(1)}
