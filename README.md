@@ -269,6 +269,9 @@ On touch screens there's a row of extra buttons for things that used to need a k
 ## Shotgun
 The shotgun fires one big, accurate slug per shot that does 90 damage, instead of a spray of small pellets.
 
+## Realistic people
+In Realistic graphics mode (the default), people look more natural: real-sized eyes with coloured centres, eyebrows, a nose, lips and a chin, a neck and shirt collar, buttons and a pocket, short sleeves with bare arms, hands with fingers and a thumb, and normal shoes. In Cartoon mode (switch it in the pause menu) they keep the big-eyed cartoon look. People who appear after you switch modes use the new style, and pressing Restart rebuilds everyone.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
