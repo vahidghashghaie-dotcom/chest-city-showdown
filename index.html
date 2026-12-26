@@ -341,6 +341,51 @@ function winZ(x,z1,z2,y,m,tm){const a=x-TH/2,b=x+TH/2,c=(z1+z2)/2;slab(a,z1,b,z2
  for(const[p,q]of[[z1,z1+1],[c-.5,c+.5],[z2-1,z2]])slab(a,p,b,q,y+1.1,y+3.1,m)}
 function winX(z,x1,x2,y,m,tm){const a=z-TH/2,b=z+TH/2,c=(x1+x2)/2;slab(x1,a,x2,b,y,y+1.1,tm);slab(x1,a,x2,b,y+3.1,y+FH,m);
  for(const[p,q]of[[x1,x1+1],[c-.5,c+.5],[x2-1,x2]])slab(p,a,q,b,y+1.1,y+3.1,m)}
+// ---------- nicer city buildings: glass, window frames, sills, floor trims, corner columns, balconies, awnings and rooftops
+const GLASSM=new THREE.MeshToonMaterial({color:'#a8dadc',gradientMap:grad,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false});
+const SHOPG=new THREE.MeshToonMaterial({color:'#355070',gradientMap:grad});
+function bDeco(x1,z1,x2,z2,nf,dx,dz,col){let ds=((Math.round(x1*7919)*73856093)^(Math.round(z1*7907)*19349663))>>>0||1;const DR=()=>{ds^=ds<<13;ds^=ds>>>17;ds^=ds<<5;return(ds>>>0)/4294967296},dpick=a=>a[DR()*a.length|0],drnd=(a,b)=>a+DR()*(b-a);
+ const C=new THREE.Color(col),trim=C.clone().lerp(new THREE.Color('#ffffff'),.5).getStyle(),dark=C.clone().multiplyScalar(.72).getStyle(),frame=DR()<.5?'#f8f9fa':'#3d405b',
+ aw=dpick(['#e63946','#2a9d8f','#f4a261','#3a86ff','#9b5de5']),flowers=['#ff70a6','#ffd166','#ff4d6d','#9b5de5','#ffffff'],balc=DR()<.45,TOP=nf*FH;
+ const walls=[{ax:'z',f:x1,o:-1,a:z1,b:z2,door:dx<0},{ax:'z',f:x2,o:1,a:z1,b:z2,door:dx>0},{ax:'x',f:z1,o:-1,a:x1,b:x2,door:dz<0},{ax:'x',f:z2,o:1,a:x1,b:x2,door:dz>0}];
+ // box on a wall: u = centre along the wall, out = how far it sticks out, off = gap from the wall face (negative = inside the wall)
+ const put=(w,u,y,along,h,out,c,off=0)=>{const f=w.f+w.o*(TH/2+off+out/2);if(w.ax==='z')fb(c,f,y,u,out,h,along);else fb(c,u,y,f,along,h,out)};
+ for(const w of walls){const c=(w.a+w.b)/2,L=w.b-w.a;
+  // trim band between floors
+  for(let k=1;k<nf;k++)put(w,c,k*FH-.34,L+.3,.3,.12,trim);
+  // upper windows: glass, frame, cross bars and a sill (sometimes a flower box)
+  for(let k=1;k<nf;k++){const y=k*FH;for(const[p,q]of[[w.a+1,c-.5],[c+.5,w.b-1]]){if(q-p<.3)continue;const m=(p+q)/2,ww=q-p;
+   put(w,m,y+1.1,ww,2,.04,GLASSM,-TH/2-.02);put(w,m,y+3,ww+.16,.14,.07,frame);put(w,p-.04,y+1.1,.1,1.9,.07,frame);put(w,q+.04,y+1.1,.1,1.9,.07,frame);
+   put(w,m,y+1.1,.07,1.9,.05,frame);put(w,m,y+2.25,ww,.06,.05,frame);put(w,m,y+.98,ww+.35,.12,.24,trim);
+   if(!balc||!w.door){if(DR()<.22){put(w,m,y+1.1,ww*.85,.26,.3,'#7f5539');for(let i=0;i<4;i++){const u=p+ww*(.2+i*.2);put(w,u,y+1.36,.16,.16,.16,dpick(flowers),.06)}}}}}
+  // ground floor shop windows beside the door, or plain windows on walls without a door
+  const gw=w.door?[[w.a+1,c-2],[c+2,w.b-1]]:[[w.a+1,c-.5],[c+.5,w.b-1]];
+  for(const[p,q]of gw){if(q-p<.8)continue;const m=(p+q)/2,ww=q-p;put(w,m,.8,ww,2,.03,SHOPG,.01);put(w,m,2.8,ww+.16,.14,.08,frame);put(w,p-.04,.8,.1,2,.08,frame);put(w,q+.04,.8,.1,2,.08,frame);put(w,m,.66,ww+.3,.14,.2,trim);
+   for(let i=1;i<3;i++)put(w,p+ww*i/3,.8,.06,2,.05,frame)}
+  // base and an awning over the door
+  put(w,c,0,L+.3,.45,.1,dark);
+  if(w.door){for(let i=0;i<6;i++){const u=c-1.75+i*.7,col=i%2?'#ffffff':aw,g=new THREE.BoxGeometry(w.ax==='z'?1.35:.7,.08,w.ax==='z'?.7:1.35);g.rotateX(w.ax==='x'?w.o*.35:0).rotateZ(w.ax==='z'?-w.o*.35:0);
+    const f=w.f+w.o*(TH/2+.62);if(w.ax==='z')g.translate(f,3.55,u);else g.translate(u,3.55,f);BK(mat(col),g)}
+   put(w,c,3.25,4.3,.12,.1,aw,1.2)}
+  // balconies on the front, with railings you can lean on
+  if(balc&&w.door)for(let k=1;k<nf;k++){const y=k*FH,p=w.a+.7,q=w.b-.7,D=1.25,m=(p+q)/2;put(w,m,y-.18,q-p,.2,D,'#adb5bd');
+   const f1=w.f+w.o*TH/2,f2=w.f+w.o*(TH/2+D);if(w.ax==='z')addSurf({x1:Math.min(f1,f2),x2:Math.max(f1,f2),z1:p,z2:q,y});else addSurf({x1:p,x2:q,z1:Math.min(f1,f2),z2:Math.max(f1,f2),y});
+   put(w,m,y+1,q-p,.08,.08,'#495057',D-.08);for(let i=0;i<=Math.floor(q-p);i++)put(w,p+i*(q-p)/Math.floor(q-p),y,.05,1,.05,'#495057',D-.06);
+   for(const e of[p,q])put(w,e,y,.06,1.05,D,'#495057');
+   if(w.ax==='z'){const xa=Math.min(f2-w.o*.1,f2),xb=Math.max(f2-w.o*.1,f2);addBox(xa,p,xb,q,y+1.05,y);addBox(Math.min(f1,f2),p-.05,Math.max(f1,f2),p+.05,y+1.05,y);addBox(Math.min(f1,f2),q-.05,Math.max(f1,f2),q+.05,y+1.05,y)}
+   else{const za=Math.min(f2-w.o*.1,f2),zb=Math.max(f2-w.o*.1,f2);addBox(p,za,q,zb,y+1.05,y);addBox(p-.05,Math.min(f1,f2),p+.05,Math.max(f1,f2),y+1.05,y);addBox(q-.05,Math.min(f1,f2),q+.05,Math.max(f1,f2),y+1.05,y)}
+   if(DR()<.6){fb(dpick(flowers),w.ax==='z'?f1+w.o*.4:p+.5,y,w.ax==='z'?p+.5:f1+w.o*.4,.4,.5,.4);fb('#2d6a4f',w.ax==='z'?f1+w.o*.4:p+.5,y+.5,w.ax==='z'?p+.5:f1+w.o*.4,.5,.35,.5)}}}
+ // corner columns
+ for(const[x,z]of[[x1,z1],[x1,z2],[x2,z1],[x2,z2]])fb(trim,x,0,z,TH+.36,TOP,TH+.36);
+ // rooftop: a low wall around the edge, plus things people put on roofs
+ const R=TOP+.6;fb(trim,(x1+x2)/2,R,z1-.2,x2-x1+.6,.7,.25);fb(trim,(x1+x2)/2,R,z2+.2,x2-x1+.6,.7,.25);fb(trim,x1-.2,R,(z1+z2)/2,.25,.7,z2-z1+.6);fb(trim,x2+.2,R,(z1+z2)/2,.25,.7,z2-z1+.6);
+ const rx=()=>drnd(x1+1.5,x2-1.5),rz=()=>drnd(z1+1.5,z2-1.5);
+ for(let i=0,n=1+(DR()*3|0);i<n;i++){const x=rx(),z=rz();fb('#ced4da',x,R,z,1.2,.8,1);fb('#868e96',x,R+.8,z,.9,.06,.7);BK(mat('#495057'),new THREE.CylinderGeometry(.3,.3,.04,12).translate(x,R+.45,z+.52).rotateX(0))}
+ if(DR()<.55){const x=rx(),z=rz();for(const a of[-.5,.5])for(const b of[-.5,.5])fb('#6c757d',x+a,R,z+b,.1,1.4,.1);BK(mat('#8d6e63'),new THREE.CylinderGeometry(.85,.85,1.6,14).translate(x,R+2.2,z));BK(mat('#6d4c41'),new THREE.ConeGeometry(.95,.5,14).translate(x,R+3.25,z))}
+ if(DR()<.5){const x=rx(),z=rz();for(let i=0;i<3;i++){const g=new THREE.BoxGeometry(1.6,.06,1).rotateX(-.4).translate(x,R+.5,z+(i-1)*1.1);BK(mat('#1d3557'),g)}fb('#adb5bd',x,R,z,1.4,.3,.08)}
+ if(DR()<.6){const x=rx(),z=rz();fb('#adb5bd',x,R,z,.08,3.2,.08);fb('#adb5bd',x,R+2.4,z,.9,.05,.05);BK(bmat('#ff4d6d'),new THREE.SphereGeometry(.09,8,6).translate(x,R+3.25,z))}
+ if(DR()<.45){const x=rx(),z=rz();fb(dark,x,R,z,2,2.3,2);fb(trim,x,R+2.3,z,2.3,.15,2.3);fb('#5c4033',x,R,z+1.01,.9,1.9,.04)}}
+
 function building(cx,cz,w,d,dx,dz){const B={id:BLDS.length,x1:cx-w/2,x2:cx+w/2,z1:cz-d/2,z2:cz+d/2,hp:100,parts:[],boxes:[],surfs:[]};BLDS.push(B);CURB=B;building0(cx,cz,w,d,dx,dz);CURB=null}
 function building0(cx,cz,w,d,dx,dz){const x1=cx-w/2,x2=cx+w/2,z1=cz-d/2,z2=cz+d/2,col=pick(COLS),m=mat(col),tm=mat('#3d4466'),
  fm=mat(pick(['#d9b382','#c7a27a','#b5c7d9','#e0c9a6','#f2b5c4'])),nf=RNG()<.42?1:2+(RNG()*3|0);
@@ -357,6 +402,7 @@ function building0(cx,cz,w,d,dx,dz){const x1=cx-w/2,x2=cx+w/2,z1=cz-d/2,z2=cz+d/
   for(let i=0;i<6;i++){const h=y+FH*i/6;addBox(xa+L*i/6,zs1,xa+L*(i+1)/6,zs2,h,h-1.2);boxes[boxes.length-1].rp=1}}
  slab(x1-.3,z1-.3,x2+.3,z2+.3,nf*FH,nf*FH+.6,tm);
  for(let k=0;k<nf;k++)furnish(k?k*FH:.04,X1,X2,Z1,Z2,cx,cz,sz,dx);
+ bDeco(x1,z1,x2,z2,nf,dx,dz,col);
  interiors.push({cx,cz,w,d,nf,sz})}
 const fb=(c,x,y,z,w,h,d)=>BK(typeof c==='string'?mat(c):c,new THREE.BoxGeometry(w,h,d).translate(x,y+h/2,z));
 const SEATS=[],TVS=[],SHELVES=[],FAB=['#e76f51','#2a9d8f','#e9c46a','#8ecae6','#b5838d'],WOOD='#8b5a2b',BOOKS=['#e63946','#457b9d','#f4a261','#2a9d8f','#ffd166'],RUGS=['#ef476f','#118ab2','#06d6a0','#ffd166','#9b5de5'];
