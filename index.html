@@ -1361,8 +1361,8 @@ function poseLimbs(v){const rL=v.lL.rotation.x,rR=v.lR.rotation.x;v.gun.rotation
  if(v.gun.children.length){v.aR.rotation.set(-1.35,0,0);v.eR.rotation.x=-.15;if(v.two){v.aL.rotation.set(-1.2,0,.5);v.eL.rotation.x=-.55}else if(rL<-1){v.aL.rotation.set(-.55,0,.05);v.eL.rotation.x=-.75}else{v.aL.rotation.set(rR*.75,0,.07);v.eL.rotation.x=-.25-Math.max(0,-rR)*.5}}
  else if(rL<-1){v.aL.rotation.set(-.55,0,.05);v.aR.rotation.set(-.55,0,-.05);v.eL.rotation.x=v.eR.rotation.x=-.75}
  else{v.aL.rotation.set(rR*.75,0,.07);v.aR.rotation.set(rL*.75,0,-.07);v.eL.rotation.x=-.25-Math.max(0,-rR)*.5;v.eR.rotation.x=-.25-Math.max(0,-rL)*.5}}
-function person(shirt,skin,hat){const g=new THREE.Group(),pants=pick(['#2b2d42','#3d5a80','#5c4033','#495057','#264653']),hair=pick(HAIRC),style=RNG()*4|0,shoe=pick(SHOEC);
- const G=bodyGeos(shirt,skin,pants,hair,style,shoe,!!hat),M=(geo,x,y,z,sh)=>{const m=new THREE.Mesh(geo,PMAT);m.position.set(x,y,z);m.castShadow=!!sh;m.receiveShadow=true;return m};
+function person(shirt,skin,hat,noHair){const g=new THREE.Group(),pants=pick(['#2b2d42','#3d5a80','#5c4033','#495057','#264653']),hair=pick(HAIRC),style=RNG()*4|0,shoe=pick(SHOEC);
+ const G=bodyGeos(shirt,skin,pants,hair,style,shoe,!!hat||!!noHair),M=(geo,x,y,z,sh)=>{const m=new THREE.Mesh(geo,PMAT);m.position.set(x,y,z);m.castShadow=!!sh;m.receiveShadow=true;return m};
  const body=M(G.body,0,1.55,0,1),head=M(G.head,0,2.55,0,1);const ob=new THREE.Mesh(G.body,OUT);ob.scale.setScalar(1.05);body.add(ob);const oh=new THREE.Mesh(G.head,OUT);oh.scale.setScalar(1.05);head.add(oh);
  const lL=new THREE.Group(),lR=new THREE.Group(),kL=new THREE.Group(),kR=new THREE.Group();lL.position.set(-.17,1.02,0);lR.position.set(.17,1.02,0);kL.position.y=kR.position.y=-.52;
  const MO=geo=>{const m=M(geo,0,0,0),o=new THREE.Mesh(geo,OUT);o.scale.set(1.08,1,1.08);m.add(o);return m};
@@ -1406,7 +1406,7 @@ const HOMES={city:{x1:-H+6,x2:H-6,z1:-H+6,z2:H-6},suburb:{x1:-WB+5,x2:-H-5,z1:-9
  tomb:{x1:PYR.x-4.6,x2:PYR.x+3.6,z1:-4.8,z2:4.8},desert:{x1:H+8,x2:WB-5,z1:-70,z2:70},jungleN:{x1:-70,x2:70,z1:-WB+5,z2:-H-28}};
 function homeSpot(h,minD){for(let k=0;k<60;k++){const p=V(rnd(h.x1,h.x2),rnd(h.z1,h.z2));if(free(p,1)&&!inJailA(p.x,p.z,2)&&(!P||flat(p,P.p)>minD))return p}return V((h.x1+h.x2)/2,(h.z1+h.z2)/2)}
 function spawnEnemy(kind='fighter',homeN=null){const eg=kind==='egypt',civ=kind==='calm'||eg,po=kind==='poacher',bd=kind==='bandit',girl=kind==='calm'&&Math.random()<.5;
- const v=person(eg?'#f8f4e3':civ?pick(['#ffadad','#caffbf','#9bf6ff','#fdffb6','#ffc6ff','#ffd6a5']):po?'#6b705c':bd?'#3d405b':pick(SHIRTS),eg?'#c68642':pick(SKINS),po?'#8d6e63':kind==='calm'&&!girl&&Math.random()<.4?pick(['#ffffff','#f4a261']):null);
+ const v=person(eg?'#f8f4e3':civ?pick(['#ffadad','#caffbf','#9bf6ff','#fdffb6','#ffc6ff','#ffd6a5']):po?'#6b705c':bd?'#3d405b':pick(SHIRTS),eg?'#c68642':pick(SKINS),po?'#8d6e63':kind==='calm'&&!girl&&Math.random()<.4?pick(['#ffffff','#f4a261']):null,girl);
  if(girl){const hc=pick(['#3d2314','#6f4518','#e9c46a','#b5651d','#1b1b2f','#c1440e']),sk=pick(['#ff70a6','#9b5de5','#4cc9f0','#f15bb5','#ffd166','#06d6a0']);v.girl=true;
   v.g.add(mesh(new THREE.SphereGeometry(.56,14,8,0,Math.PI*2,0,Math.PI/2.1).rotateX(-.45),hc,0,2.6,-.05,1.04,false),mesh(new THREE.CylinderGeometry(.56,.85,.55,14),sk,0,.98,0,1.05,false));
   if(Math.random()<.5)v.g.add(mesh(new THREE.BoxGeometry(.95,1.05,.24),hc,0,2.2,-.34,1.04,false));else{const pt=mesh(new THREE.CylinderGeometry(.13,.06,.8,8),hc,0,2.4,-.62,1.04,false);pt.rotation.x=.5;v.g.add(pt,mesh(new THREE.SphereGeometry(.12,8,6),sk,0,2.72,-.52,0,false))}
@@ -1919,7 +1919,7 @@ function workStep(e,dt){if(workBusy(e)){if(e.wk){e.wk=null;e.lL.rotation.x=e.lR.
 // --- kids who go to school
 const TOWN={kids:[],ready:false,day:0,reset:false};
 const KSHIRT=['#ff6b6b','#4cc9f0','#ffd23f','#06d6a0','#9b5de5','#ff9f1c'];
-function kidModel(girl){const v=person(pick(KSHIRT),pick(SKINS),girl?null:(Math.random()<.4?pick(['#e63946','#3a86ff']):null));if(girl){const hc=pick(['#3d2314','#6f4518','#e9c46a','#1b1b2f']);v.g.add(mesh(new THREE.SphereGeometry(.56,12,8,0,Math.PI*2,0,Math.PI/2.1).rotateX(-.45),hc,0,2.6,-.05,1.04,false),mesh(new THREE.BoxGeometry(.95,.9,.24),hc,0,2.2,-.34,1.04,false))}
+function kidModel(girl){const v=person(pick(KSHIRT),pick(SKINS),girl?null:(Math.random()<.4?pick(['#e63946','#3a86ff']):null),girl);if(girl){const hc=pick(['#3d2314','#6f4518','#e9c46a','#1b1b2f']);v.g.add(mesh(new THREE.SphereGeometry(.56,12,8,0,Math.PI*2,0,Math.PI/2.1).rotateX(-.45),hc,0,2.6,-.05,1.04,false),mesh(new THREE.BoxGeometry(.95,.9,.24),hc,0,2.2,-.34,1.04,false))}
  v.g.scale.setScalar(.6);S.add(v.g);return v}
 function addKid(n,girl,h,saveIt){const v=kidModel(girl);const k=Object.assign(v,{n,girl,h,p:hIn(h),route:[],at:'home',goal:'home',seat:SCSEATS[TOWN.kids.length%SCSEATS.length],yaw:0});k.p.y=0;k.g.visible=false;TOWN.kids.push(k);if(saveIt)saveTown();return k}
 function saveTown(){try{localStorage.setItem('ccs-town',JSON.stringify({kids:TOWN.kids.map(k=>({n:k.n,girl:k.girl,hi:HOUSES.indexOf(k.h)}))}))}catch(e){}}
