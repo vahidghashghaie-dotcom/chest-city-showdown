@@ -1419,17 +1419,61 @@ function person(shirt,skin,hat,noHair){const g=new THREE.Group(),pants=pick(['#2
  const gun=new THREE.Group();gun.position.set(0,-.46,.04);gun.scale.setScalar(.8);eR.add(gun);
  const v={g,lL,lR,gun,skin,shirt,walk:0,yaw:0,hitT:0,kL,kR,aL,aR,eL,eR};body.onBeforeRender=()=>poseLimbs(v);return v}
 
-function setGun(w,tier){const G=GUNS[tier],g=w.gun;while(g.children.length)g.remove(g.children[0]);
- if(G.star){g.add(mesh(STARG,G.c,0,.05,.15,1.1))}
- else if(G.melee){const bl=G.magic?bmat('#d9a6ff'):mat('#e8eef5'),L=G.magic?2.1:1.7;
-  g.add(mesh(new THREE.BoxGeometry(.12,.2,.5),'#4a2c1a',0,0,0),mesh(new THREE.BoxGeometry(.7,.14,.14),G.magic?'#4ee6ff':'#ffc93c',0,0,.3,1.1),
-   mesh(new THREE.BoxGeometry(.07,.26,L),bl,0,0,.35+L/2,1.08),mesh(new THREE.ConeGeometry(.13,.35,4).rotateX(Math.PI/2),bl,0,0,.35+L+.15));
-  if(G.magic)g.add(mesh(new THREE.BoxGeometry(.08,.06,L),bmat('#ffffff'),0,0,.35+L/2),mesh(new THREE.OctahedronGeometry(.13),bmat('#4ee6ff'),0,0,.3))}
- else if(G.rocket){g.add(mesh(new THREE.CylinderGeometry(.22,.26,1.9,12).rotateX(Math.PI/2),G.c,0,.15,.25,1.08),mesh(new THREE.CylinderGeometry(.28,.28,.22,12).rotateX(Math.PI/2),'#1b1b2f',0,.15,1.2));
-  if(G.home)g.add(mesh(new THREE.BoxGeometry(.5,.12,.6),'#1b1b2f',0,.45,.1))}
- else{const L=.6+tier*.25,T=.2+tier*.03;g.add(mesh(new THREE.BoxGeometry(T,T+.06,L),G.c,0,0,L/2-.15,1.1),mesh(new THREE.BoxGeometry(.14,.32,.16),'#1b1b2f',0,-.2,0));
-  if(tier===3)for(const s of[-1,1])g.add(mesh(new THREE.CylinderGeometry(.05,.05,L+.3,6).rotateX(Math.PI/2),'#666',s*.09,.1,L/2))}
+function setGun(w,tier){const G=GUNS[tier],g=w.gun;while(g.children.length)g.remove(g.children[0]);w.spin=null;if(!GUNMAT)GUNMAT=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad});
+ if(G.star){g.add(mesh(STARG,G.c,0,.05,.15,1.1),mesh(new THREE.CylinderGeometry(.07,.07,.06,12),'#495057',0,.05,.15,0,false))}
+ else if(G.melee){const s=SWC[tier]||(SWC[tier]=(()=>{const r=swordParts(G),geo=mergeCG(r.P);return{geo,out:geo.clone().scale(1.12,1.12,1.02),glow:r.glow.length?mergeCG(r.glow):null}})());
+  g.add(new THREE.Mesh(s.geo,GUNMAT),new THREE.Mesh(s.out,OUT));if(s.glow){if(!GUNGLOW)GUNGLOW=new THREE.MeshBasicMaterial({vertexColors:true});g.add(new THREE.Mesh(s.glow,GUNGLOW))}}
+ else{const C=gunCache(tier);g.add(new THREE.Mesh(C.geo,GUNMAT),new THREE.Mesh(C.out,OUT));if(C.spin){const sp=new THREE.Mesh(C.spin,GUNMAT);sp.position.copy(C.spinPos);sp.add(new THREE.Mesh(C.spinOut,OUT));g.add(sp);w.spin=sp}}
  g.add(mesh(HAND,w.skin,0,-.12,0))}
+const SWC={};
+// ---------- detailed weapon models (each built once as one combined piece so held guns stay fast)
+var GUNMAT=null,GUNGLOW=null;const GUNC={};
+function gunParts(tier){const G=GUNS[tier],c=G.c,P=[],D='#2b2d42',K='#1b1b2f',M='#495057',W='#8b5a2b',spin=[];
+ const B=(w,h,d,col,x,y,z,rx=0,a=P)=>a.push(cg(new THREE.BoxGeometry(w,h,d).rotateX(rx).translate(x,y,z),col)),
+  Cz=(r1,r2,l,col,x,y,z,seg=12,a=P)=>a.push(cg(new THREE.CylinderGeometry(r1,r2,l,seg).rotateX(Math.PI/2).translate(x,y,z),col)),
+  Sp=(r,col,x,y,z,a=P)=>a.push(cg(new THREE.SphereGeometry(r,8,6).translate(x,y,z),col)),
+  Cn=(r,l,col,x,y,z,seg=10,a=P)=>a.push(cg(new THREE.ConeGeometry(r,l,seg).rotateX(Math.PI/2).translate(x,y,z),col));
+ let tip=.5,tipY=.1;
+ if(tier===0){// pistol
+  B(.16,.12,.5,D,0,.02,.18);B(.18,.14,.56,c,0,.15,.2);for(let i=0;i<4;i++)B(.186,.1,.018,K,0,.15,-.04+i*.04);B(.186,.025,.42,'#ffffff',0,.1,.24);
+  Cz(.04,.04,.06,'#111',0,.15,.5);B(.035,.04,.04,'#111',0,.24,.44);B(.09,.04,.03,'#111',0,.24,-.04);
+  B(.15,.36,.17,'#3d405b',0,-.17,-.02,-.25);for(let i=0;i<3;i++)B(.155,.02,.15,K,0,-.1-i*.08,-.01+i*.02,-.25);
+  B(.03,.02,.17,D,0,-.08,.1);B(.03,.09,.02,D,0,-.04,.19);B(.02,.07,.02,'#111',0,-.04,.09);tip=.53;tipY=.15}
+ else if(tier===2){// shotgun
+  B(.18,.2,.42,D,0,.05,.1);B(.19,.03,.3,c,0,.12,.1);Cz(.05,.05,1.0,M,0,.12,.78);Cz(.045,.045,.8,'#343a40',0,.02,.66);
+  Cz(.085,.085,.3,c,0,.03,.62);for(let i=0;i<4;i++)Cz(.088,.088,.02,K,0,.03,.5+i*.08);Sp(.025,'#ffd166',0,.18,1.25);
+  B(.14,.22,.5,W,0,-.04,-.32,.12);B(.15,.26,.04,K,0,-.08,-.58,.12);B(.12,.28,.14,'#6d4c2f',0,-.15,-.03,-.3);B(.03,.02,.15,D,0,-.08,.12);tip=1.28;tipY=.12}
+ else if(tier===3){// rifle with a scope
+  B(.16,.2,.55,D,0,.05,.15);B(.15,.15,.5,c,0,.06,.66);B(.06,.03,.5,'#111',0,.15,.66);for(let i=0;i<5;i++)B(.155,.03,.04,K,0,.06,.47+i*.1);
+  Cz(.035,.035,.45,'#111',0,.07,1.12);Cz(.06,.05,.12,'#111',0,.07,1.38);
+  Cz(.065,.065,.44,K,0,.28,.2);Cz(.085,.07,.08,K,0,.28,.44);Cz(.07,.085,.07,K,0,.28,-.05);Cz(.062,.062,.01,'#4cc9f0',0,.28,.485);Cz(.06,.06,.01,'#4cc9f0',0,.28,-.09);B(.04,.08,.04,'#111',0,.2,.08);B(.04,.08,.04,'#111',0,.2,.32);
+  B(.1,.32,.14,'#343a40',0,-.16,.32,.25);B(.11,.26,.13,D,0,-.14,-.03,-.3);B(.12,.18,.42,D,0,.01,-.3);B(.125,.04,.3,c,0,.06,-.3);B(.13,.24,.05,'#111',0,-.01,-.52);tip=1.44;tipY=.07}
+ else if(tier===5){// minigun with spinning barrels
+  B(.34,.32,.5,c,0,0,.1);B(.345,.05,.5,K,0,.12,.1);Cz(.13,.13,.14,'#343a40',0,0,-.22);B(.06,.06,.34,K,0,.27,.1);B(.04,.12,.04,K,0,.2,-.04);B(.04,.12,.04,K,0,.2,.24);
+  B(.18,.22,.26,'#556b2f',.28,-.06,.04);B(.185,.04,.265,'#3a5a40',.28,.04,.04);for(let i=0;i<5;i++)B(.06,.03,.04,'#d4a373',.16,.04,-.02+i*.05);B(.12,.26,.14,K,0,-.26,0);
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;Cz(.03,.03,.9,'#6c757d',Math.cos(a)*.09,Math.sin(a)*.09,0,8,spin)}Cz(.135,.135,.05,K,0,0,-.33,14,spin);Cz(.135,.135,.05,K,0,0,.35,14,spin);Cz(.03,.03,.95,'#111',0,0,0,8,spin);
+  tip=1.22;tipY=0}
+ else if(tier===7){// bazooka with a warhead poking out
+  Cz(.2,.2,1.9,c,0,.15,.25,14);Cz(.26,.22,.18,K,0,.15,1.2,14);Cz(.2,.23,.12,K,0,.15,-.68,14);Cz(.205,.205,.06,'#ffd166',0,.15,.72,14);Cz(.205,.205,.06,'#ffd166',0,.15,-.3,14);
+  Cn(.15,.36,'#2d6a4f',0,.15,1.46);Cz(.15,.15,.08,'#2d6a4f',0,.15,1.25);B(.06,.18,.06,'#111',.2,.32,.62);B(.05,.12,.05,'#111',.2,.3,.12);B(.16,.04,.6,'#111',.2,.24,.37);
+  B(.12,.3,.14,K,0,-.16,.05,-.2);B(.1,.26,.12,K,0,-.12,.55);B(.14,.08,.3,'#3d405b',0,.0,-.1);tip=1.6;tipY=.15}
+ else if(tier===8){// triple-tube rocket launcher with a targeting screen
+  for(const[x,y]of[[-.13,.1],[.13,.1],[0,.33]]){Cz(.12,.12,1.7,c,x,y,.25,12);Cz(.14,.14,.12,K,x,y,1.1,12);Cn(.09,.24,'#ffd166',x,y,1.2,8)}
+  B(.42,.12,.4,K,0,-.02,.1);B(.3,.2,.3,K,0,.6,.05);B(.24,.13,.012,'#4cc9f0',0,.6,-.105);B(.012,.3,.012,'#adb5bd',.12,.85,.1);Sp(.03,'#ff4d6d',.12,1.0,.1);
+  B(.12,.3,.14,K,0,-.2,.05,-.2);B(.1,.26,.12,K,0,-.16,.6);B(.4,.1,.3,'#3d405b',0,0,-.45);tip=1.3;tipY=.2}
+ else{const L=.6+tier*.25,T=.2+tier*.03;B(T,T+.06,L,c,0,0,L/2-.15);B(.14,.32,.16,K,0,-.2,0);tip=L-.15;tipY=0}
+ return{P,spin,tip,tipY}}
+function gunCache(tier){if(GUNC[tier])return GUNC[tier];const r=gunParts(tier),geo=mergeCG(r.P);geo.computeBoundingBox();const c=new THREE.Vector3();geo.boundingBox.getCenter(c);
+ const out=geo.clone().translate(-c.x,-c.y,-c.z).scale(1.07,1.1,1.03).translate(c.x,c.y,c.z);const o={geo,out,tip:r.tip,tipY:r.tipY};
+ if(r.spin.length){o.spin=mergeCG(r.spin);o.spinOut=o.spin.clone().scale(1.08,1.08,1.02);o.spinPos=new THREE.Vector3(0,0,.78)}return GUNC[tier]=o}
+function swordParts(G){const P=[],glow=[],L=G.magic?2.1:1.7,bl=G.magic?'#d9a6ff':'#e8eef5',gd=G.magic?'#4ee6ff':'#ffc93c';
+ const B=(w,h,d,col,x,y,z,a=P)=>a.push(cg(new THREE.BoxGeometry(w,h,d).translate(x,y,z),col));
+ B(.11,.17,.42,'#4a2c1a',0,0,0);for(let i=0;i<5;i++)B(.12,.18,.03,'#2b1a10',0,0,-.17+i*.08);P.push(cg(new THREE.SphereGeometry(.1,10,8).translate(0,0,-.25),gd));
+ B(.62,.1,.12,gd,0,0,.27);P.push(cg(new THREE.SphereGeometry(.08,8,6).translate(-.33,0,.27),gd),cg(new THREE.SphereGeometry(.08,8,6).translate(.33,0,.27),gd));
+ P.push(cg(new THREE.OctahedronGeometry(.08).translate(0,0,.27),G.magic?'#ff4d6d':'#e63946'));
+ const blade=G.magic?glow:P;B(.06,.25,L,bl,0,0,.35+L/2,blade);B(.065,.05,L*.9,G.magic?'#ffffff':'#adb5bd',0,0,.35+L*.47,blade);
+ blade.push(cg(new THREE.ConeGeometry(.125,.36,4).rotateX(Math.PI/2).scale(.5,1,1).translate(0,0,.35+L+.17),bl));return{P,glow}}
+
 const STARG=(()=>{const sh=new THREE.Shape();for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=i%2?.11:.36;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(r,0)}
  return new THREE.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:false}).rotateX(Math.PI/2)})(),WAVEG=new THREE.TorusGeometry(1.1,.13,6,18,Math.PI).rotateX(Math.PI/2);
 const BARB=new THREE.PlaneGeometry(1.6,.28),BARF=new THREE.PlaneGeometry(1.48,.16).translate(.74,0,0);
@@ -1441,7 +1485,7 @@ const VMG={gun:new THREE.Group(),skin:'#ffd9b0'};VMG.gun.rotation.y=Math.PI;VMG.
 VM.add(mesh(new THREE.CylinderGeometry(.07,.09,.6,10).rotateX(Math.PI/2),'#2f80ff',.02,-.07,.3,0,false));
 const flash=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),bmat('#fff3a0'));flash.visible=false;VM.add(flash);
 function setVM(t){setGun(VMG,t);VMG.gun.traverse(o=>{o.castShadow=false});const G=GUNS[t],L=G.rocket?1.35:.6+Math.min(t,5)*.18;flash.position.set(0,G.rocket?.06:0,-L*.42);
- VMG.gun.rotation.set(G.melee?.9:0,Math.PI,0);VMG.gun.scale.setScalar(G.melee?.5:G.star?.38:.42)}
+ VMG.gun.rotation.set(G.melee?.9:0,Math.PI,0);VMG.gun.scale.setScalar(G.melee?.5:G.star?.38:.42);if(!G.melee&&!G.star){const C=gunCache(t);flash.position.set(0,C.tipY*.42,-C.tip*.42)}}
 
 // ---------- game state
 let state='menu',wave=0,score=0,kills=0,toSpawn=0,spT=0,between=0,shake=0,T=0,firing=false,saveT=10,locked=false,noLock=false;
@@ -1536,7 +1580,7 @@ function banner(msg){const el=$('banner');el.textContent=msg;el.classList.add('s
 // ---------- shooting
 const BG=new THREE.SphereGeometry(1,8,6),RG=new THREE.CylinderGeometry(.16,.24,1.1,8).rotateX(Math.PI/2),tv=new THREE.Vector3();
 const dirOf=(y,p)=>new THREE.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));
-function fire(o,yaw,pitch,tier,foe,col,mult=1){const G=GUNS[tier],sp=G.spread+(foe?.045:0);
+function fire(o,yaw,pitch,tier,foe,col,mult=1){const G=GUNS[tier],sp=G.spread+(foe?.045:0);if(o&&o.spin)o.spin.rotation.z+=.9;
  for(let k=0;k<G.pellets;k++){const a=yaw+(Math.random()-.5)*2*sp+(G.rocket&&G.pellets>1?(k-1)*.09:0),b=pitch+(Math.random()-.5)*2*sp*.6;
   const d=dirOf(a,b),q=o.clone(),m=G.rocket?new THREE.Mesh(RG,mat(G.c)):G.star?mesh(STARG,G.c,0,0,0,1.12,false):new THREE.Mesh(BG,bmat(col||(foe?'#ff3355':G.c)));
   if(!G.star)m.scale.setScalar(G.rocket?.7:foe?.16:G.size);m.position.copy(q);if(G.rocket)m.lookAt(tv.copy(q).add(d));S.add(m);
@@ -1553,7 +1597,7 @@ function swing(){const G=GUNS[P.cur];P.swing=.28;sfx(G.magic?'magic':'swoosh');
  if(G.magic){const f=dirOf(P.yaw,P.pitch),q=cam.position.clone().addScaledVector(f,.8);q.y-=.15;const m=new THREE.Mesh(WAVEG,bmat('#d9a6ff'));
   m.position.copy(q);m.lookAt(tv.copy(q).add(f));S.add(m);shots.push({m,p:q,v:f.multiplyScalar(34),dmg:80,foe:false,life:.9,wv:1,pierce:99,sm:0})}}
 function playerShoot(){const G=GUNS[P.cur];if(G.melee)return swing();const f=dirOf(P.yaw,P.pitch),o=cam.position.clone().addScaledVector(f,.5);o.y-=.1;
- fire(o,P.yaw,P.pitch,P.cur,false);P.kick=G.rocket?.2:G.star?.03:.07;P.fl=G.star?0:.05;sfx(G.rocket?'launch':G.star?'swoosh':P.cur>=2?'heavy':'shot')}
+ if(VMG.spin)VMG.spin.rotation.z+=.9;fire(o,P.yaw,P.pitch,P.cur,false);P.kick=G.rocket?.2:G.star?.03:.07;P.fl=G.star?0:.05;sfx(G.rocket?'launch':G.star?'swoosh':P.cur>=2?'heavy':'shot')}
 
 // ---------- HUD
 const belt=$('belt');

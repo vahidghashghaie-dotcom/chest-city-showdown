@@ -248,6 +248,9 @@ Every time you start a game, continue one, or wake up after being knocked out (b
 ## Getting married
 Talk to a grown-up in town (T) and ask "Will you marry me?". Most people say yes (Claude decides, and gives a reason if it's no). Then go to the chapel next to the furniture store and stand next to them at the front. The minister asks if you promise to be best friends forever, you both say "I do!", and confetti flies. Your husband or wife has a 💕 above their head, follows you for a while after the wedding, and knows they're married to you when you chat. You can only be married to one person, and it's remembered when you continue your game.
 
+## Detailed weapons
+Every weapon has a detailed model of our own design: the pistol has a slide with grip lines, sights and a trigger guard. The shotgun has a pump grip, a tube under the barrel and a wooden stock. The rifle has a scope with blue lenses, a rail, a magazine and a stock. The minigun has six barrels that spin as you fire, plus an ammo box with a bullet belt. The bazooka shows its green warhead, with yellow stripes and a sight. The rocket launcher has three tubes and a glowing targeting screen with an antenna. Swords have wrapped handles, a gem in the guard and a shiny edge, and the Ultra Magic Sword's blade glows. People in town hold the same detailed guns, each built as a single piece so the game stays fast.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
