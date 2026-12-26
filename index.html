@@ -1444,7 +1444,7 @@ function gunParts(tier){const G=GUNS[tier],c=G.c,P=[],D='#2b2d42',K='#1b1b2f',M=
  let tip=.5,tipY=.1;
  if(tier===0){// pistol
   B(.16,.12,.5,D,0,.02,.18);B(.18,.14,.56,c,0,.15,.2);for(let i=0;i<4;i++)B(.186,.1,.018,K,0,.15,-.04+i*.04);B(.186,.025,.42,'#ffffff',0,.1,.24);
-  Cz(.04,.04,.06,'#111',0,.15,.5);B(.035,.04,.04,'#111',0,.24,.44);B(.09,.04,.03,'#111',0,.24,-.04);
+  Cz(.04,.04,.06,'#111',0,.15,.5);B(.035,.045,.04,'#111',0,.24,.44);B(.03,.03,.03,'#ff3b3b',0,.27,.44);B(.035,.06,.03,'#111',-.04,.245,-.04);B(.035,.06,.03,'#111',.04,.245,-.04);
   B(.15,.36,.17,'#3d405b',0,-.17,-.02,-.25);for(let i=0;i<3;i++)B(.155,.02,.15,K,0,-.1-i*.08,-.01+i*.02,-.25);
   B(.03,.02,.17,D,0,-.08,.1);B(.03,.09,.02,D,0,-.04,.19);B(.02,.07,.02,'#111',0,-.04,.09);tip=.53;tipY=.15}
  else if(tier===2){// shotgun
@@ -2712,7 +2712,7 @@ function updPlayerWedding(dt){
  if(P.spouse&&(!SPOUSE||!foes.includes(SPOUSE))){MT.spT=(MT.spT||0)-dt;if(MT.spT<=0){MT.spT=3;const c=foes.find(f=>f.kind==='calm'&&!f.res&&!f.wed&&!f.spouse&&!!f.girl===!!P.spouse.girl&&!f.pspouse&&!f.hostile);
   if(c){c.nm=P.spouse.nm;c.pspouse=true;heartTag(c);SPOUSE=c;if(MYH)c.p.set(MYH.x+MYH.f*4,0,MYH.z+2);else c.p.set(P.p.x+3,0,P.p.z+3);c.home=null;c.g.position.copy(c.p)}}}}
 // ---------- aiming down the rifle scope (hold right-click)
-const AIMG={Pistol:[44,'1.5× SIGHT'],Rifle:[22,'4× SCOPE'],Shotgun:[38,'2× SIGHT'],Bazooka:[30,'3× SIGHT']};
+const AIMG={Pistol:[56,'',1],Rifle:[22,'4× SCOPE'],Shotgun:[38,'2× SIGHT'],Bazooka:[30,'3× SIGHT']};
 function canScope(){return P&&state==='play'&&GUNS[P.cur]&&!!AIMG[GUNS[P.cur].n]&&!P.drive&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&!P.jail}
 const SCOPE=document.createElement('div');SCOPE.id='scopeOv';SCOPE.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;z-index:6;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 31vmin,rgba(0,0,0,.92) 31.4vmin,#000 33vmin)';
 SCOPE.innerHTML='<div style="position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 6vmin rgba(0,0,0,.55),0 0 0 .6vmin #111"></div>'+
@@ -2720,8 +2720,8 @@ SCOPE.innerHTML='<div style="position:absolute;left:50%;top:50%;width:62vmin;hei
  '<div style="position:absolute;top:50%;left:calc(50% - 31vmin);height:2px;width:62vmin;margin-top:-1px;background:linear-gradient(90deg,#111 0,#111 44%,transparent 44%,transparent 56%,#111 56%)"></div>'+
  '<div style="position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b3b"></div>'+
  '<div style="position:absolute;left:50%;top:calc(50% - 29vmin);transform:translateX(-50%);font:700 12px Nunito,sans-serif;color:#9ef01a;letter-spacing:1px">4× SCOPE</div>';document.body.appendChild(SCOPE);
-function updScope(){const on=!!(P&&P.aim)&&cam.fov<46;if(on){const lb=SCOPE.lastChild,t=(AIMG[GUNS[P.cur].n]||[0,''])[1];if(lb.textContent!==t)lb.textContent=t}SCOPE.style.display=on?'block':'none';if(on){VM.visible=false;P.aimHid=true}else if(P&&P.aimHid){P.aimHid=false;if(state==='play'&&!P.drive&&!P.heli&&!P.tp)VM.visible=true}
- const ch=document.getElementById('ret');if(ch)ch.style.visibility=on?'hidden':''}
+function updScope(){const ironS=!!(P&&P.aim&&(AIMG[GUNS[P.cur].n]||[])[2]);const on=!!(P&&P.aim)&&!ironS&&cam.fov<46;{const ch=document.getElementById('ret');if(ch&&ironS)ch.style.visibility=(P.ads||0)>.6?'hidden':''}if(on){const lb=SCOPE.lastChild,t=(AIMG[GUNS[P.cur].n]||[0,''])[1];if(lb.textContent!==t)lb.textContent=t}SCOPE.style.display=on?'block':'none';if(on){VM.visible=false;P.aimHid=true}else if(P&&P.aimHid){P.aimHid=false;if(state==='play'&&!P.drive&&!P.heli&&!P.tp)VM.visible=true}
+ const ch=document.getElementById('ret');if(ch&&!ironS)ch.style.visibility=on?'hidden':''}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -3570,7 +3570,8 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  if(shake>0){cam.position.x+=rnd(-1,1)*shake*.3;cam.position.y+=rnd(-1,1)*shake*.3;shake=Math.max(0,shake-dt*2)}
  cam.rotation.set(P.pitch,P.yaw+Math.PI,0);
  P.kick=Math.max(0,P.kick-dt*1.2);P.fl-=dt;flash.visible=P.fl>0;
- VM.position.set(.26+Math.cos(P.bob*.5)*.012,-.27+Math.abs(Math.sin(P.bob))*.02-P.kick*.2,-.72+P.kick*.6);VM.rotation.x=P.kick*1.2;P.swing=Math.max(0,(P.swing||0)-dt);
+ {const ads=!!(P.aim&&(AIMG[GUNS[P.cur].n]||[])[2]);P.ads=Math.max(0,Math.min(1,(P.ads||0)+(ads?dt:-dt)*6));const a=P.ads,e=a*a*(3-2*a);
+  VM.position.set((.26+Math.cos(P.bob*.5)*.012)*(1-e),(-.27+Math.abs(Math.sin(P.bob))*.02)*(1-e)+e*-.118-P.kick*(.2-e*.12),(-.72*(1-e)+e*-.5)+P.kick*(.6-e*.35));VM.rotation.x=P.kick*(1.2-e*.7)}P.swing=Math.max(0,(P.swing||0)-dt);
  if(GUNS[P.cur].melee){const t=P.swing>0?1-P.swing/.28:1;VMG.gun.rotation.x=P.swing>0?1.5-t*2.1:.9;VM.rotation.z=P.swing>0?(.5-t)*1.3:0}else VM.rotation.z=0;
  sun.position.set(P.p.x+25,50,P.p.z+15);sun.target.position.set(P.p.x,0,P.p.z);
  P.cool-=dt;if(firing&&!P.jail&&!P.heli&&P.cool<=0&&P.ammo[P.cur]>0){playerShoot();P.cool=GUNS[P.cur].rate;
