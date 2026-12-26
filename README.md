@@ -251,6 +251,9 @@ Talk to a grown-up in town (T) and ask "Will you marry me?". Most people say yes
 ## Detailed weapons
 Every weapon has a detailed model of our own design: the pistol has a slide with grip lines, sights and a trigger guard. The shotgun has a pump grip, a tube under the barrel and a wooden stock. The rifle has a scope with blue lenses, a rail, a magazine and a stock. The minigun has six barrels that spin as you fire, plus an ammo box with a bullet belt. The bazooka shows its green warhead, with yellow stripes and a sight. The rocket launcher has three tubes and a glowing targeting screen with an antenna. Swords have wrapped handles, a gem in the guard and a shiny edge, and the Ultra Magic Sword's blade glows. People in town hold the same detailed guns, each built as a single piece so the game stays fast.
 
+## Avatar Shop
+Next to the Ride Shop is the Avatar Shop, with a purple-and-white striped roof and a mannequin wearing your current look. Right-click the counter to buy costumes: Superhero ($60), Ninja ($80), Pirate ($100), Astronaut ($120), Knight ($150), Robot ($180), Dino Suit ($200) and Golden VIP ($300). Costumes you own can be worn again for free, and switching back to Classic is free too. Other players see your costume, and your sleeve and hand in first person match it. Press V for an over-the-shoulder view to see yourself (V again to go back). Your costumes are remembered.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
