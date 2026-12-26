@@ -254,6 +254,9 @@ Every weapon has a detailed model of our own design: the pistol has a slide with
 ## Avatar Shop
 Next to the Ride Shop is the Avatar Shop, with a purple-and-white striped roof and a mannequin wearing your current look. Right-click the counter to buy costumes: Superhero ($60), Ninja ($80), Pirate ($100), Astronaut ($120), Knight ($150), Robot ($180), Dino Suit ($200) and Golden VIP ($300). Costumes you own can be worn again for free, and switching back to Classic is free too. Other players see your costume, and your sleeve and hand in first person match it. Press V for an over-the-shoulder view to see yourself (V again to go back). Your costumes are remembered.
 
+## Rifle scope
+With the rifle, hold right-click to look down its scope. The view zooms in about 4×, with crosshairs, a red dot and a dark ring around the edge. Shots are much more accurate and the mouse turns more slowly for careful aiming. Let go to go back to normal. If you're looking at something you can use (a door, a person, a shop), right-click still does that instead.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

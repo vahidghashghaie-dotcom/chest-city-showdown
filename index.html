@@ -1580,7 +1580,7 @@ function banner(msg){const el=$('banner');el.textContent=msg;el.classList.add('s
 // ---------- shooting
 const BG=new THREE.SphereGeometry(1,8,6),RG=new THREE.CylinderGeometry(.16,.24,1.1,8).rotateX(Math.PI/2),tv=new THREE.Vector3();
 const dirOf=(y,p)=>new THREE.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));
-function fire(o,yaw,pitch,tier,foe,col,mult=1){const G=GUNS[tier],sp=G.spread+(foe?.045:0);if(o&&o.spin)o.spin.rotation.z+=.9;
+function fire(o,yaw,pitch,tier,foe,col,mult=1){const G=GUNS[tier],sp=(G.spread+(foe?.045:0))*(!foe&&P&&P.aim?.08:1);if(o&&o.spin)o.spin.rotation.z+=.9;
  for(let k=0;k<G.pellets;k++){const a=yaw+(Math.random()-.5)*2*sp+(G.rocket&&G.pellets>1?(k-1)*.09:0),b=pitch+(Math.random()-.5)*2*sp*.6;
   const d=dirOf(a,b),q=o.clone(),m=G.rocket?new THREE.Mesh(RG,mat(G.c)):G.star?mesh(STARG,G.c,0,0,0,1.12,false):new THREE.Mesh(BG,bmat(col||(foe?'#ff3355':G.c)));
   if(!G.star)m.scale.setScalar(G.rocket?.7:foe?.16:G.size);m.position.copy(q);if(G.rocket)m.lookAt(tv.copy(q).add(d));S.add(m);
@@ -1686,10 +1686,10 @@ let lockAt=0;document.addEventListener('pointerlockchange',()=>{locked=document.
  if(state==='play'&&!noLock){if(performance.now()-lockAt<1500)lockFail();else pause()}});
 document.addEventListener('pointerlockerror',()=>{lockFail()});
 const MOUSEP={x:-1,y:-1};addEventListener('mousemove',e=>{MOUSEP.x=e.clientX;MOUSEP.y=e.clientY});document.addEventListener('mouseleave',()=>{MOUSEP.x=-1});
-addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive||P.watch)return;if(P.ride){P.rYaw=Math.max(-2.6,Math.min(2.6,P.rYaw-e.movementX*SENS));P.rPitch=Math.max(-1,Math.min(1,P.rPitch-e.movementY*SENS));return}P.yaw-=e.movementX*SENS;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS))});
+addEventListener('mousemove',e=>{if(state!=='play'||touch||!(locked||noLock)||P.drive||P.watch)return;if(P.ride){P.rYaw=Math.max(-2.6,Math.min(2.6,P.rYaw-e.movementX*SENS));P.rPitch=Math.max(-1,Math.min(1,P.rPitch-e.movementY*SENS));return}const sk=P.aim?.3:1;P.yaw-=e.movementX*SENS*sk;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-e.movementY*SENS*sk))});
 host.addEventListener('contextmenu',e=>e.preventDefault());
-host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){LASER.hold=true;interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
-addEventListener('mouseup',e=>{firing=false;if(e.button===2)LASER.hold=false});addEventListener('blur',()=>{LASER.hold=false;LASER.g=false});
+host.addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){LASER.hold=true;if(canScope()&&!lookTarget()&&!talkTarget()){P.aim=true;sfx('tick',.4)}else interact();if(!locked)lockReq();return}if(e.button!==0)return;if(!locked&&!noLock){lockReq();return}if(!locked&&noLock)lockReq(true);if(CAM.on){takePhoto();return}firing=true});
+addEventListener('mouseup',e=>{firing=false;if(e.button===2){LASER.hold=false;if(P)P.aim=false}});addEventListener('blur',()=>{LASER.hold=false;LASER.g=false;if(P)P.aim=false});
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&state==='play'&&!(e.target&&e.target.tagName==='INPUT'))LASER.g=true});addEventListener('keyup',e=>{if(e.code==='KeyG')LASER.g=false});
 addEventListener('wheel',e=>{if(state==='play'&&!touch)cycle(Math.sign(e.deltaY))},{passive:true});
 function jump(){if(P&&P.ride)return;if(P&&P.sit)return stopAct();if(P&&P.gr){P.vy=P.slideT>0?8.2:7.2;P.gr=false;P.slideT=0}else if(P&&!P.heli&&!P.drive&&P.p.y-groundAt(P.p.x,P.p.z,P.p.y)>4){P.glide=!P.glide;if(P.glide){sfx('swoosh');P.sky=false}}}
@@ -2613,7 +2613,7 @@ function buildAvatarShop(){const k=RIDEK;let x=k.x-10,z=k.z+1.6;for(const[dx,dz]
  AVMAN=avatarModel(AVS.cur);AVMAN.g.position.set(x-2,.3,z);AVMAN.g.rotation.y=0;S.add(AVMAN.g);addBox(x-2.8,z-.8,x-1.2,z+.8,3);
  AVSHOP={x:x+1.5,z:z-1.6,y:0,avshop:1}}
 // third-person view so you can see your own avatar
-function updAvatarView(dt){const tp=P&&P.tp&&state==='play'&&!P.drive&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.jail;
+function updAvatarView(dt){const tp=P&&P.tp&&!P.aim&&state==='play'&&!P.drive&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.jail;
  if(tp){if(!MYAV){MYAV=avatarModel(AVS.cur);S.add(MYAV.g)}const v=MYAV,f=dirOf(P.yaw,0);v.g.visible=true;v.g.position.set(P.p.x,P.p.y+(P.mount?(P.mount.kind==='skate'||P.mount.kind==='scooter'||P.mount.kind==='escoot'?.15:P.mount.kind==='hover'?.4:.5):0),P.p.z);v.g.rotation.y=P.yaw;
   const sp=Math.hypot(P.vx||0,P.vz||0);v.wk=(v.wk||0)+dt*sp*1.1;const s=P.mount?0:Math.sin(v.wk)*Math.min(.8,sp/8);v.lL.rotation.x=s;v.lR.rotation.x=-s;v.aL.rotation.x=-s*.7;v.aR.rotation.x=-1.3;
   if(v.gt!==P.cur){v.gt=P.cur;setGun(v,P.cur)}
@@ -2700,6 +2700,16 @@ function updPlayerWedding(dt){
    if(w.t>=10)endPlayerWedding(true)}}
  if(P.spouse&&(!SPOUSE||!foes.includes(SPOUSE))){MT.spT=(MT.spT||0)-dt;if(MT.spT<=0){MT.spT=3;const c=foes.find(f=>f.kind==='calm'&&!f.res&&!f.wed&&!f.spouse&&!!f.girl===!!P.spouse.girl&&!f.pspouse&&!f.hostile);
   if(c){c.nm=P.spouse.nm;c.pspouse=true;heartTag(c);SPOUSE=c;if(MYH)c.p.set(MYH.x+MYH.f*4,0,MYH.z+2);else c.p.set(P.p.x+3,0,P.p.z+3);c.home=null;c.g.position.copy(c.p)}}}}
+// ---------- aiming down the rifle scope (hold right-click)
+function canScope(){return P&&state==='play'&&GUNS[P.cur]&&GUNS[P.cur].n==='Rifle'&&!P.drive&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.swim&&!P.jail}
+const SCOPE=document.createElement('div');SCOPE.id='scopeOv';SCOPE.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;z-index:6;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 31vmin,rgba(0,0,0,.92) 31.4vmin,#000 33vmin)';
+SCOPE.innerHTML='<div style="position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 6vmin rgba(0,0,0,.55),0 0 0 .6vmin #111"></div>'+
+ '<div style="position:absolute;left:50%;top:calc(50% - 31vmin);width:2px;height:62vmin;margin-left:-1px;background:linear-gradient(#111 0,#111 44%,transparent 44%,transparent 56%,#111 56%)"></div>'+
+ '<div style="position:absolute;top:50%;left:calc(50% - 31vmin);height:2px;width:62vmin;margin-top:-1px;background:linear-gradient(90deg,#111 0,#111 44%,transparent 44%,transparent 56%,#111 56%)"></div>'+
+ '<div style="position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b3b"></div>'+
+ '<div style="position:absolute;left:50%;top:calc(50% - 29vmin);transform:translateX(-50%);font:700 12px Nunito,sans-serif;color:#9ef01a;letter-spacing:1px">4× SCOPE</div>';document.body.appendChild(SCOPE);
+function updScope(){const on=!!(P&&P.aim)&&cam.fov<45;SCOPE.style.display=on?'block':'none';if(on){VM.visible=false;P.aimHid=true}else if(P&&P.aimHid){P.aimHid=false;if(state==='play'&&!P.drive&&!P.heli&&!P.tp)VM.visible=true}
+ const ch=document.getElementById('ret');if(ch)ch.style.visibility=on?'hidden':''}
 function petPet(){if(!PET)return;sfx('tick');const c=PET.p.clone();c.y+=1.1;for(let k=0;k<8;k++)part(CG,'#ff4d6d',c,rv(1.5,2),.3,.3,.3,-1);
  toast(pick(['Your '+PET.name.toLowerCase()+' loves you!','Good '+PET.name.toLowerCase()+'!','Your '+PET.name.toLowerCase()+' is so happy!']),'#ff70a6')}
 function openShop(kind,i){if(state!=='play')return;state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}const L=$('shopList');L.innerHTML='';
@@ -3539,7 +3549,7 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  const g=groundAt(P.p.x,P.p.z,P.p.y);const hAbove=P.p.y-g;if(P.sky&&!P.glide&&P.vy<-14&&hAbove<30){P.glide=true;P.sky=false;sfx('swoosh');toast('🪂 Glider open!','#4cc9f0')}
  P.vy-=20*dt;if(P.glide)P.vy=Math.max(P.vy,-3.4)+(P.vy<-3.4?(-3.4-P.vy)*Math.min(1,dt*4):0);const vyHit=P.vy;let ny=P.p.y+P.vy*dt;if(ny<=g||(P.vy<=0&&ny-g<.45)){ny=g;P.vy=0}P.p.y=ny;const wasAir=!P.gr;P.gr=ny===g;
  if(P.gr&&wasAir){if(P.glide){P.glide=false;sfx('tick')}else if(vyHit<-14.5&&!P.jail&&!(P.p.x>JC.x1&&P.p.x<JC.x2&&P.p.z>JC.z1&&P.p.z<JC.z2)){const d=Math.round((-vyHit-14.5)*3.3);P.hp-=d;shake=Math.max(shake,.4);sfx('heavy',.5);toast('Ouch! Fall damage -'+d,'#ff6b6b');if(P.hp<=0)gameOver()}P.sky=false}
- GLIDER.visible=!!P.glide;{const tf=P.glide?84:P.slideT>0?82:sprint&&Math.hypot(P.vx,P.vz)>10?79:72;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}}
+ GLIDER.visible=!!P.glide;{if(P.aim&&!canScope())P.aim=false;updScope();const tf=P.aim?22:P.glide?84:P.slideT>0?82:sprint&&Math.hypot(P.vx,P.vz)>10?79:72;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}}
  if(P.gr&&!P.sit&&P.p.x>JC.x1+.6&&P.p.x<JC.x2-.6&&P.p.z>JC.z1+.6&&P.p.z<JC.z2-.6&&g>.5){P.vy=keys.Space?15:9;P.gr=false;if(keys.Space&&!P.sbT){P.sbT=1;toast('SUPER BOUNCE!','#ff4d6d')}sfx('tick')}else if(!keys.Space)P.sbT=0;
  if(ml>.1&&P.gr)P.bob+=dt*spd*1.4;
  const by=Math.sin(P.bob)*(P.slideT>0||P.mount?0:.06);P.eye=(P.eye||1.7)+(((P.mount?1.7+RIDET[P.mount.kind].eye:P.slideT>0?.85:P.crouch?1.1:1.7))-(P.eye||1.7))*Math.min(1,dt*12);cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:P.eye)+by,P.p.z);updAvatarView(dt);
