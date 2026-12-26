@@ -257,6 +257,9 @@ Next to the Ride Shop is the Avatar Shop, with a purple-and-white striped roof a
 ## Rifle scope
 With the rifle, hold right-click to look down its scope. The view zooms in about 4×, with crosshairs, a red dot and a dark ring around the edge. Shots are much more accurate and the mouse turns more slowly for careful aiming. Let go to go back to normal. If you're looking at something you can use (a door, a person, a shop), right-click still does that instead.
 
+## Zoom
+Hold X to zoom in with any weapon (the mouse turns more slowly while zoomed so you can aim carefully). Let go to zoom back out. Eating food from your food bag is now on the B key.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
