@@ -463,13 +463,38 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){BUCK=new Map();const x0=-H+ST+i*CELL,z0
   if(park||RNG()<.16){gx.fillStyle='#86d26f';gx.fillRect((lx+1+H)*K,(lz+1+H)*K,9*K,9*K);
    tree(cx+rnd(-2.8,-1.2),cz+rnd(-2.5,2.5));if(RNG()<.7)tree(cx+rnd(1.2,2.8),cz+rnd(-2.5,2.5))}
   else building(cx,cz,rnd(8,9.6),rnd(8,9.6),a?1:-1,b?1:-1)}flush()}
+// ---------- detailed cars (three body styles, each one combined piece)
+var CARMAT=null,CARWHG=null;const CARGC={};
+function CARWH(){if(CARWHG)return CARWHG;const P=[],Cx=(r,l,c,x=0)=>P.push(cg(new THREE.CylinderGeometry(r,r,l,16).rotateZ(Math.PI/2).translate(x,0,0),c));
+ Cx(.45,.36,'#1f1f24');Cx(.3,.38,'#ced4da');Cx(.12,.4,'#6c757d');for(let i=0;i<5;i++){const a=i/5*Math.PI*2;P.push(cg(new THREE.BoxGeometry(.39,.05,.24).translate(0,.13,0).rotateX(a),'#adb5bd'))}return CARWHG=mergeCG(P)}
+function carGeo(sty,col){const key=sty+col;if(CARGC[key])return CARGC[key];const P=[],D=(c,f)=>new THREE.Color(c).multiplyScalar(f).getStyle(),dk=D(col,.78),G='#22324a',K='#1b1b2f',M='#6c757d';
+ const B=(w,h,d,c,x,y,z,rx=0)=>P.push(cg(new THREE.BoxGeometry(w,h,d).rotateX(rx).translate(x,y,z),c));
+ const H=sty===2?.25:0,len=sty===1?3.9:4.2,zb=sty===1?-.15:0,cz=sty===1?-.35:sty===2?-.45:-.2,cl=sty===1?1.8:sty===2?2.6:2.0;
+ // body, with a lighter top edge and a darker stripe low down
+ B(2.08,.62,len,col,0,.72+H*.5,zb);B(2,.14,len-.12,col,0,1.1+H,zb);B(2.1,.12,len*.92,dk,0,.55+H*.4,zb);
+ // hood and boot slope gently
+ B(1.96,.12,1.05,col,0,1.2+H,1.45,.12);if(sty!==1)B(1.96,.12,.8,col,0,1.2+H,-1.65-zb,-.12);
+ // cabin: roof, pillars and glass
+ const ch=sty===2?.85:.7,cy=1.25+H+ch/2;B(1.74,.1,cl*.78,col,0,cy+ch/2,cz);
+ B(1.66,ch*.92,.06,G,0,cy,cz+cl/2-.02,-.45);B(1.66,ch*.92,.06,G,0,cy,cz-cl/2+.02,.45);
+ for(const sx of[-1,1]){B(.05,ch*.8,cl*.72,G,sx*.85,cy,cz);B(.08,ch,.08,col,sx*.84,cy,cz+cl*.38);B(.08,ch,.08,col,sx*.84,cy,cz-cl*.38);B(.08,ch*.85,.07,col,sx*.86,cy,cz)}
+ for(const sx of[-1,1]){// doors, handles, mirrors, wheel arches
+  B(.02,.6,.03,K,sx*1.045,.85+H*.5,cz+.05);if(sty!==1)B(.02,.6,.03,K,sx*1.045,.85+H*.5,cz-.95);B(.03,.06,.2,M,sx*1.06,1.0+H*.5,cz+.4);B(.03,.06,.2,M,sx*1.06,1.0+H*.5,cz-.55);
+  B(.2,.13,.1,col,sx*1.08,1.33+H,cz+cl/2-.15);B(.02,.1,.08,'#bde0fe',sx*1.19,1.33+H,cz+cl/2-.15);
+  for(const wz of[1.32,-1.32])B(.06,.16,1.05,K,sx*1.05,.98+H*.3,wz)}
+ // bumpers, grille, plates and lights
+ B(2.14,.26,.24,'#495057',0,.42,len/2+zb+.04);B(2.14,.26,.24,'#495057',0,.42,-len/2+zb-.04);B(1.0,.26,.05,K,0,.76+H*.4,len/2+zb+.01);for(let i=0;i<3;i++)B(.96,.03,.06,M,0,.68+H*.4+i*.08,len/2+zb+.02);
+ B(.52,.16,.03,'#f8f9fa',0,.45,len/2+zb+.17);B(.52,.16,.03,'#f8f9fa',0,.45,-len/2+zb-.17);
+ for(const sx of[-.66,.66]){B(.42,.2,.06,'#fff8c4',sx,.85+H*.4,len/2+zb+.01);B(.38,.18,.06,'#ff3b3b',sx,.88+H*.4,-len/2+zb-.01)}
+ if(sty===2){B(1.5,.06,.08,M,0,cy+ch/2+.1,cz+.6);B(1.5,.06,.08,M,0,cy+ch/2+.1,cz-.6);for(const sx of[-.7,.7])B(.06,.1,1.4,M,sx,cy+ch/2+.06,cz)}
+ const geo=mergeCG(P);geo.computeBoundingBox();const c=new THREE.Vector3();geo.boundingBox.getCenter(c);const out=geo.clone().translate(-c.x,-c.y,-c.z).scale(1.035,1.05,1.025).translate(c.x,c.y,c.z);return CARGC[key]={geo,out}}
 const WH=new THREE.CylinderGeometry(.45,.45,.4,12).rotateZ(Math.PI/2),CARB=new THREE.BoxGeometry(2.1,1,4.2),CARC=new THREE.BoxGeometry(1.8,.8,2.2);
 const cars=[],LITE=new THREE.BoxGeometry(.4,.25,.1);
 function car(x,z,alongX){const g=new THREE.Group(),wheels=[];
- g.add(mesh(CARB,pick(['#ff4d6d','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ffffff']),0,.85,0,1.05),mesh(CARC,'#cfe8ff',0,1.7,-.2,1.05));
- for(const sx of[-.6,.6])g.add(mesh(LITE,'#fff3a0',sx,.95,2.12,0,false),mesh(LITE,'#ff3b3b',sx,.95,-2.12,0,false));
- for(const[wx,wz]of[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]]){const w=mesh(WH,'#222',wx,.45,wz,0,false);w.rotation.order='YXZ';wheels.push(w);g.add(w)}
- const yaw=alongX?Math.PI/2:0;g.position.set(x,0,z);g.rotation.y=yaw;try{mergeKids(g,new Set(wheels))}catch(e){}S.add(g);cars.push({g,p:g.position,yaw,spd:0,st:0,wheels})}
+ const col=pick(['#ff4d6d','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ffffff']),sty=((Math.round(x*13)^Math.round(z*7))>>>0)%3,C=carGeo(sty,col);
+ if(!CARMAT)CARMAT=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad});const bm=new THREE.Mesh(C.geo,CARMAT);bm.castShadow=true;g.add(bm,new THREE.Mesh(C.out,OUT));
+ for(const[wx,wz]of[[-.98,1.32],[.98,1.32],[-.98,-1.32],[.98,-1.32]]){const w=new THREE.Mesh(CARWH(),CARMAT);w.position.set(wx,.45,wz);w.rotation.order='YXZ';wheels.push(w);g.add(w)}
+ const yaw=alongX?Math.PI/2:0;g.position.set(x,0,z);g.rotation.y=yaw;S.add(g);cars.push({g,p:g.position,yaw,spd:0,st:0,wheels})}
 function inCar(x,z,c,m=0){const dx=x-c.p.x,dz=z-c.p.z;if(dx*dx+dz*dz>(2.4+m)**2)return false;const s=Math.sin(c.yaw),co=Math.cos(c.yaw);
  return Math.abs(dx*co-dz*s)<1.05+m&&Math.abs(dx*s+dz*co)<2.1+m}
 function carPush(p,r,c){const dx=p.x-c.p.x,dz=p.z-c.p.z;if(dx*dx+dz*dz>(r+2.4)**2)return;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co,

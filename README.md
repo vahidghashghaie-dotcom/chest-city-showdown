@@ -275,6 +275,9 @@ In Realistic graphics mode (the default), people look more natural: real-sized e
 ## Medkits and reviving
 The Medkit is item 10 on your weapon bar (press 0). You start with 3, and you can buy more at the grocery for $20. Hold it and right-click (or left-click): if you're looking at a friend, you heal them by 50, or revive them if they're down. If no one is in front of you, you heal yourself by 50. When your health runs out you go down for 30 seconds: you can't move, you see a countdown, and other players get a message. If a friend uses a medkit on you in time (or your husband or wife runs over to help), you get back up with half health and keep your money. You can't revive yourself. If no one saves you before the timer ends, you lose all your money.
 
+## Detailed cars
+Cars come in three body styles: sedan, hatchback and SUV (with a roof rack). Each has a shaped body with a sloped hood, glass windows and windshield, roof pillars, door lines and handles, side mirrors, wheel arches, bumpers, a grille, number plates, headlights and tail lights, plus wheels with silver spoked rims that spin and steer. Each car is a single combined piece, so the game stays fast.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
