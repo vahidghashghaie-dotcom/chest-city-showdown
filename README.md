@@ -284,7 +284,7 @@ There's a hospital in the park, east of the cable car pad. It has a red cross on
 
 ## Hero style people
 
-People now have a chunky, stylish hero look by default, with bold faces, big gloves, chunky boots, knee pads and a belt with pouches. Each person wears one of four original outfits: a hoodie, a tactical vest, an open jacket over a T-shirt, or a tracksuit with stripes. Many also carry a backpack. The Graphics button in the pause menu switches between Hero style, Realistic and Cartoon.
+People now have a chunky, stylish hero look by default, with smooth shoulders joined to the body, bold faces, big gloves, chunky boots, knee pads and a belt with pouches. Each person wears one of four original outfits: a hoodie, a tactical vest, an open jacket over a T-shirt, or a tracksuit with stripes. Many also carry a backpack. The Graphics button in the pause menu switches between Hero style, Realistic and Cartoon.
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
