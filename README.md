@@ -282,6 +282,10 @@ Cars come in three body styles: sedan, hatchback and SUV (with a roof rack). Eac
 
 There's a hospital in the park, east of the cable car pad. It has a red cross on the roof, and the minimap shows it as a white circle with a red cross. Walk up to the doctor at the counter and right-click to get healed to full health for $20. If you're already healthy, or you don't have $20, the doctor will tell you.
 
+## Hero style people
+
+People now have a chunky, stylish hero look by default, with bold faces, big gloves, chunky boots, knee pads and a belt with pouches. Each person wears one of four original outfits: a hoodie, a tactical vest, an open jacket over a T-shirt, or a tracksuit with stripes. Many also carry a backpack. The Graphics button in the pause menu switches between Hero style, Realistic and Cartoon.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
