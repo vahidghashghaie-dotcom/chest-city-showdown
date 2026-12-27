@@ -278,6 +278,10 @@ The Medkit is item 10 on your weapon bar (press 0). You start with 3, and you ca
 ## Detailed cars
 Cars come in three body styles: sedan, hatchback and SUV (with a roof rack). Each has a shaped body with a sloped hood, glass windows and windshield, roof pillars, door lines and handles, side mirrors, wheel arches, bumpers, a grille, number plates, headlights and tail lights, plus wheels with silver spoked rims that spin and steer. Each car is a single combined piece, so the game stays fast.
 
+## Hospital
+
+There's a hospital in the park, east of the cable car pad. It has a red cross on the roof, and the minimap shows it as a white circle with a red cross. Walk up to the doctor at the counter and right-click to get healed to full health for $20. If you're already healthy, or you don't have $20, the doctor will tell you.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
