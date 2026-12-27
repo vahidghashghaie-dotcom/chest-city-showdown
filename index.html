@@ -1419,7 +1419,7 @@ function bodyGeos(shirt,skin,pants,hair,style,shoe,hat){const RL=realP(),HR=RL&&
    pal=[shirt,skin,pants].join(''),hs=[...pal].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7),
    glove=['#2b2d42','#1b1b2f',acc,'#5c4033'][hs%4],boot=['#3d2817','#1b1b2f','#495057',shoe][(hs>>3)%4],belt='#2b1d14',dk='#1b1b2f',
    outfit=style,bling=(hs>>5)%3!==0,longS=outfit!==1,tee=['#f8f9fa','#ffd166','#1b1b2f','#e63946'][(hs>>7)%4];
-  const bp=[Sp(.43,shirt,0,.2,0,1.08,.72,.64,18,12),cg(new THREE.CylinderGeometry(.13,.13,1.02,16).rotateZ(Math.PI/2).scale(1,1,1.05).translate(0,.35,0),shirt),B(.7,.14,.27,shirt,0,.36,0),Cy(.37,.29,.5,shirt,0,-.05,0,.66,16),Cy(.3,.33,.3,pants,0,-.52,0,.72,16),
+  const bp=[cg(new THREE.CylinderGeometry(.13,.13,1.02,16).rotateZ(Math.PI/2).scale(1,1,1.05).translate(0,.35,0),shirt),B(.7,.14,.27,shirt,0,.36,0),Cy(.44,.3,.8,shirt,0,.05,0,.62,18),Cy(.3,.33,.3,pants,0,-.52,0,.72,16),
    Cy(.34,.34,.075,belt,0,-.37,0,.74,16),B(.13,.09,.03,'#ffd166',0,-.37,.255),B(.12,.13,.09,D(belt,1.3),-.27,-.42,.13),B(.12,.13,.09,D(belt,1.3),.27,-.42,.13),
    Cy(.12,.13,.22,skin,0,.6,0,1,12)];
   if(outfit===0)bp.push(Sp(.25,shD,0,.47,-.17,1.35,.6,.8,12,8),B(.42,.17,.03,shD,0,-.17,.22),B(.02,.2,.02,'#f8f9fa',-.07,.32,.27),B(.02,.2,.02,'#f8f9fa',.07,.32,.27),Cy(.2,.24,.1,shD,0,.47,0,.9,14));
