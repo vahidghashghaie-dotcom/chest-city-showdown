@@ -243,7 +243,7 @@ Next to the blue cable-car pad by the theme park is the Ride Shop, an open stall
 City buildings have glass in their windows, with frames, cross bars and sills (some have flower boxes). There are trim bands between floors, chunky corner columns and a darker base. Ground floors have shop windows beside the door and a striped awning over it. Some buildings have balconies with railings and potted plants (you can step out onto them from upstairs), and rooftops have a low edge wall plus air-conditioning units, water tanks, solar panels, antennas with a red light and roof-access huts. The details are placed the same way every time, so saved games keep the same city, and they still crumble with the building when it collapses.
 
 ## Starter pack
-Every time you start a game, continue one, or wake up after being knocked out (by another player, a yeti, the werewolf or a wild animal), you have at least $890 and every weapon unlocked with full ammo. If you already had more money, you keep it.
+Every time you start or continue a game you have at least $890 and every weapon unlocked with full ammo (if you already had more money, you keep it). After you're knocked out you get your weapons back, but not the money (see below).
 
 ## Getting married
 Talk to a grown-up in town (T) and ask "Will you marry me?". Most people say yes (Claude decides, and gives a reason if it's no). Then go to the chapel next to the furniture store and stand next to them at the front. The minister asks if you promise to be best friends forever, you both say "I do!", and confetti flies. Your husband or wife has a 💕 above their head, follows you for a while after the wedding, and knows they're married to you when you chat. You can only be married to one person, and it's remembered when you continue your game.
@@ -271,6 +271,9 @@ The shotgun fires one big, accurate slug per shot that does 90 damage, instead o
 
 ## Realistic people
 In Realistic graphics mode (the default), people look more natural: real-sized eyes with coloured centres, eyebrows, a nose, lips and a chin, a neck and shirt collar, buttons and a pocket, short sleeves with bare arms, hands with fingers and a thumb, and normal shoes. In Cartoon mode (switch it in the pause menu) they keep the big-eyed cartoon look. People who appear after you switch modes use the new style, and pressing Restart rebuilds everyone.
+
+## Medkits and reviving
+The Medkit is item 10 on your weapon bar (press 0). You start with 3, and you can buy more at the grocery for $20. Hold it and right-click (or left-click): if you're looking at a friend, you heal them by 50, or revive them if they're down. If no one is in front of you, you heal yourself by 50. When your health runs out you go down for 30 seconds: you can't move, you see a countdown, and other players get a message. If a friend uses a medkit on you in time (or your husband or wife runs over to help), you get back up with half health and keep your money. You can't revive yourself. If no one saves you before the timer ends, you lose all your money.
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
