@@ -338,7 +338,7 @@ On your phone, call 000 and choose Police or Ambulance. The ambulance drives to 
 
 About half of your boxing opponents are now girls, and each boxer has a name (like Ava, Zara, Max or Kai).
 
-A 🏆 LEADERBOARD board stands next to the boxing ring. Right-click it, or win or lose a match, to see the strongest boxers ranked by boxing wins and then strength level. The list includes:
+A 🏆 LEADERBOARD board stands next to the boxing ring. Right-click it, or win or lose a match, to see the strongest boxers. They are ranked by strength level, so anyone stronger is always higher, with boxing wins only breaking ties. The list includes:
 - you
 - players who saved their scores
 - players online right now (🟢)

@@ -2864,23 +2864,23 @@ const BOARD={rows:[],id:null,db:null,saved:'',open:false};
 const CHAMPS=[{n:'Iron Ivy',w:12,lv:15},{n:'Big Bruno',w:8,lv:11},{n:'Speedy Sam',w:5,lv:7},{n:'Rocky Rae',w:3,lv:4},{n:'Coach Ray',w:1,lv:2}];
 setTimeout(async()=>{try{if(!window.claude||typeof claude.use!=='function')return;const db=await claude.use('db');if(!db)return;BOARD.db=db;
  try{const u=await claude.use('user');if(u)BOARD.id=await u.id()}catch(e){}
- db.collection('boxboard').orderBy('w','desc').limit(25).onSnapshot(s=>{BOARD.rows=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,n:String(v.n||'Player').slice(0,16),w:Math.max(0,v.w|0),lv:Math.max(0,v.lv|0)}});if(BOARD.open)boardShow()},()=>{});
+ db.collection('boxboard').orderBy('lv','desc').limit(25).onSnapshot(s=>{BOARD.rows=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,n:String(v.n||'Player').slice(0,16),w:Math.max(0,v.w|0),lv:Math.max(0,v.lv|0)}});if(BOARD.open)boardShow()},()=>{});
  boardSave()}catch(e){}},0);
 function boardSave(){if(!BOARD.db||!BOARD.id||(!BOXW&&!STR.lv))return;const v={n:String(MP.me.n||'Player').slice(0,16),w:BOXW,lv:STR.lv},k=JSON.stringify(v);if(k===BOARD.saved)return;BOARD.saved=k;
  try{BOARD.db.doc('boxboard/'+BOARD.id).set(Object.assign({},v,{t:Date.now()})).catch(()=>{BOARD.saved=''})}catch(e){BOARD.saved=''}}
 function boardList(){const L=[],seen=new Set(),add=(r,tag)=>{const key=(r.id||r.n)+'';if(seen.has(key))return;seen.add(key);L.push(Object.assign({tag},r))};
  add({id:BOARD.id||'me',n:String(MP.me.n||'You').slice(0,16),w:BOXW,lv:STR.lv,me:1},'you');
  for(const r of BOARD.rows)if(r.id!==BOARD.id)add(r,'');
- for(const o of MP.peers.values()){const s=o.st||{};if(!s.n)continue;const n=String(mpClean(s.n)||'Player').slice(0,16);if(L.some(x=>x.n===n))continue;add({id:'peer'+o.peer,n,w:Math.max(0,s.bw|0),lv:Math.max(0,s.sl|0)},'online')}
+ for(const o of MP.peers.values()){const s=o.st||{};if(!s.n)continue;const n=String(mpClean(s.n)||'Player').slice(0,16),w=Math.max(0,s.bw|0),lv=Math.max(0,s.sl|0),ex=L.find(x=>x.n===n&&!x.me);if(ex){ex.w=Math.max(ex.w,w);ex.lv=Math.max(ex.lv,lv);ex.tag='online';continue}add({id:'peer'+o.peer,n,w,lv},'online')}
  for(const c of CHAMPS)add(Object.assign({id:'champ'+c.n},c),'champ');
- return L.sort((a,b)=>b.w-a.w||b.lv-a.lv)}
+ return L.sort((a,b)=>b.lv-a.lv||b.w-a.w||(a.me?-1:b.me?1:0))}
 function boardShow(){let el=$('lboard');if(!el){el=document.createElement('div');el.id='lboard';el.className='card';el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;padding:14px 18px;width:min(92vw,420px);max-height:80vh;overflow:auto;font-size:15px';document.body.appendChild(el);
   addEventListener('keydown',e=>{if(BOARD.open&&(e.code==='Escape'||e.code==='KeyQ'))boardHide()})}
  BOARD.open=true;el.textContent='';const h=document.createElement('div');h.style.cssText='font-size:21px;text-align:center;margin-bottom:8px';h.textContent='🏆 Strongest Boxers';el.appendChild(h);
  const L=boardList(),meI=L.findIndex(r=>r.me);L.slice(0,10).forEach((r,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;'+(r.me?'background:#ffd166;':i%2?'background:rgba(0,0,0,.05);':'');
-  const c=(t,st)=>{const s=document.createElement('span');s.textContent=t;if(st)s.style.cssText=st;row.appendChild(s)};c(i<3?['🥇','🥈','🥉'][i]:(i+1)+'.','width:28px;text-align:center');c(r.n+(r.me?' (you)':r.tag==='online'?' 🟢':r.tag==='champ'?' ⭐':''),'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap');c('🥊 '+r.w,'width:56px');c('💪 '+r.lv,'width:56px');el.appendChild(row)});
- if(meI>=10){const m=document.createElement('div');m.style.cssText='margin-top:6px;text-align:center';m.textContent='You are #'+(meI+1)+' with 🥊 '+BOXW+' wins and 💪 strength '+STR.lv;el.appendChild(m)}
- const f=document.createElement('div');f.style.cssText='margin-top:8px;font-size:12px;text-align:center;opacity:.75';f.textContent='🥊 boxing wins · 💪 strength level · 🟢 playing now · ⭐ town champion';el.appendChild(f);
+  const c=(t,st)=>{const s=document.createElement('span');s.textContent=t;if(st)s.style.cssText=st;row.appendChild(s)};c(i<3?['🥇','🥈','🥉'][i]:(i+1)+'.','width:28px;text-align:center');c(r.n+(r.me?' (you)':r.tag==='online'?' 🟢':r.tag==='champ'?' ⭐':''),'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap');c('💪 '+r.lv,'width:60px;font-weight:bold');c('🥊 '+r.w,'width:56px');el.appendChild(row)});
+ if(meI>=10){const m=document.createElement('div');m.style.cssText='margin-top:6px;text-align:center';m.textContent='You are #'+(meI+1)+' with 💪 strength '+STR.lv+' and 🥊 '+BOXW+' wins';el.appendChild(m)}
+ const f=document.createElement('div');f.style.cssText='margin-top:8px;font-size:12px;text-align:center;opacity:.75';f.textContent='Ranked by 💪 strength (stronger is higher), then 🥊 boxing wins · 🟢 playing now · ⭐ town champion';el.appendChild(f);
  const b=document.createElement('button');b.className='bkb';b.textContent='Close';b.style.cssText='display:block;margin:10px auto 0';b.onclick=boardHide;el.appendChild(b);el.style.display='block';if(state==='play'){state='shopping';firing=false;try{document.exitPointerLock()}catch(e){}}}
 function boardHide(){BOARD.open=false;const el=$('lboard');if(el)el.style.display='none';if(state==='shopping'&&$('shopMenu').style.display!=='block'){state='play';lockReq()}}
 // ---- townspeople go to the gym to work out and to the doctor for a check-up
