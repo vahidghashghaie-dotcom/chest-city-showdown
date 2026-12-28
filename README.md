@@ -290,6 +290,10 @@ People now have a chunky, stylish hero look by default, with straight shoulders 
 
 If you're wanted and driving, the police can catch you once your car is stopped or going slowly. You get pulled over and pay a fine instead of going to jail: $100 for 1 star, $200 for 2 stars, $300 for 3 stars. If you don't have enough, they take what you have. Drive fast to get away.
 
+## See other players' cars and gliders
+
+When another player is driving, you see their car in the same colour and style they're driving, with their name above it. When another player is falling with their glider open, you see the glider above them.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
