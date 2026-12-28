@@ -1430,15 +1430,15 @@ function bodyGeos(shirt,skin,pants,hair,style,shoe,hat){const RL=realP(),HR=RL&&
   if(bling)bp.push(B(.5,.56,.22,acc,0,.08,-.37),B(.44,.18,.06,D(acc,.75),0,-.08,-.49),Sp(.06,'#ffd166',0,.2,-.49,1,1,.5,8,6),B(.06,.62,.04,dk,-.17,.12,.255),B(.06,.62,.04,dk,.17,.12,.255));
   const body=mergeCG(bp);
   // head: strong jaw, bold brows, confident smirk
-  const iris=pick(['#3a6ea5','#2d6a4f','#5c3d24','#3d2817','#4cc9f0']),hp=[Sp(.46,skin,0,-.02,0,.9,1.18,.95,24,18),
-   Sp(.08,skin,-.42,0,0,.5,1,.8),Sp(.08,skin,.42,0,0,.5,1,.8),Sp(.052,skD,0,-.05,.43,.9,1.3,1.2,8,6),Sp(.045,skD,0,-.11,.44,1.4,.6,.8,8,6)];
+  const iris=pick(['#3a6ea5','#2d6a4f','#5c3d24','#3d2817','#4cc9f0']),hp=[Sp(.46,skin,0,-.04,0,.85,1.3,.95,24,18),
+   Sp(.08,skin,-.39,0,0,.5,1,.8),Sp(.08,skin,.39,0,0,.5,1,.8),Sp(.052,skD,0,-.05,.43,.9,1.3,1.2,8,6),Sp(.045,skD,0,-.11,.44,1.4,.6,.8,8,6)];
   for(const sx of[-1,1])hp.push(Sp(.082,'#ffffff',sx*.16,.07,.385,1,.78,.5,12,8),Sp(.05,iris,sx*.16,.065,.425,1,1,.45,10,8),Sp(.024,'#111',sx*.16,.065,.445,1,1,.4,8,6),Sp(.012,'#fff',sx*.16+.02,.085,.455,1,1,.4,6,4),
    cg(new THREE.BoxGeometry(.19,.05,.05).rotateZ(sx*-.16).translate(sx*.16,.18,.4),hd),Sp(.05,D(skin,.95),sx*.21,-.1,.36,1,.6,.35,8,6));
   hp.push(cg(new THREE.BoxGeometry(.15,.028,.02).rotateZ(.12).translate(.02,-.21,.418),'#7a2e2e'),Sp(.02,'#7a2e2e',.095,-.2,.415,1,1,.5,6,4));
-  if(!hat){if(style===0){hp.push(cg(new THREE.SphereGeometry(.485,18,10,0,Math.PI*2,0,Math.PI/2.2).translate(0,.07,-.02),hair));for(let i=0;i<5;i++)hp.push(cg(new THREE.ConeGeometry(.1,.34,6).rotateX(-.9).rotateZ((i-2)*.25).translate((i-2)*.11,.48,.18),i%2?hair:hd))}
-   else if(style===1){hp.push(cg(new THREE.SphereGeometry(.48,18,10,0,Math.PI*2,0,Math.PI/2.4).translate(0,.08,-.02),hair));for(let i=0;i<10;i++){const a=i/10*6.28;hp.push(cg(new THREE.ConeGeometry(.09,.3,5).rotateX(Math.sin(a)*.6-.2).rotateZ(-Math.cos(a)*.6).translate(Math.cos(a)*.2,.5,Math.sin(a)*.2-.02),i%3?hair:hd))}}
-   else if(style===2){for(let i=0;i<16;i++){const a=i/16*6.28;hp.push(Sp(.15,i%2?hair:hd,Math.cos(a)*.36,.3+(i%3)*.04,Math.sin(a)*.34-.06,1,1,1,8,6))}hp.push(Sp(.25,hair,0,.44,-.05,1.1,.9,1,10,8))}
-   else hp.push(cg(new THREE.SphereGeometry(.485,18,10,0,Math.PI*2,0,Math.PI/2.3).translate(0,.08,-.03),hair),Sp(.2,hair,0,.28,-.42,1,1,1,10,8),Cy(.09,.04,.42,hd,0,.02,-.55,1,8),Sp(.16,hair,-.2,.36,.28,1.5,.45,.9,10,6))}
+  if(!hat){if(style===0){hp.push(cg(new THREE.SphereGeometry(.485,18,10,0,Math.PI*2,0,Math.PI/2.2).scale(.9,1.24,1).translate(0,.04,-.02),hair));for(let i=0;i<5;i++)hp.push(cg(new THREE.ConeGeometry(.1,.34,6).rotateX(-.9).rotateZ((i-2)*.25).translate((i-2)*.1,.58,.16),i%2?hair:hd))}
+   else if(style===1){hp.push(cg(new THREE.SphereGeometry(.48,18,10,0,Math.PI*2,0,Math.PI/2.4).scale(.9,1.24,1).translate(0,.05,-.02),hair));for(let i=0;i<10;i++){const a=i/10*6.28;hp.push(cg(new THREE.ConeGeometry(.09,.3,5).rotateX(Math.sin(a)*.6-.2).rotateZ(-Math.cos(a)*.6).translate(Math.cos(a)*.19,.6,Math.sin(a)*.2-.02),i%3?hair:hd))}}
+   else if(style===2){for(let i=0;i<16;i++){const a=i/16*6.28;hp.push(Sp(.15,i%2?hair:hd,Math.cos(a)*.33,.36+(i%3)*.04,Math.sin(a)*.34-.06,1,1,1,8,6))}hp.push(Sp(.25,hair,0,.52,-.05,1.05,.9,1,10,8))}
+   else hp.push(cg(new THREE.SphereGeometry(.485,18,10,0,Math.PI*2,0,Math.PI/2.3).scale(.9,1.24,1).translate(0,.05,-.03),hair),Sp(.2,hair,0,.3,-.42,1,1,1,10,8),Cy(.09,.04,.42,hd,0,.04,-.55,1,8),Sp(.16,hair,-.18,.44,.26,1.4,.45,.9,10,6))}
   const head=mergeCG(hp);
   const pk=D(pants,.75);
   const thigh=mergeCG([Cy(.16,.14,.52,pants,0,-.26,0,1,12),Sp(.16,pants,0,0,0,1,.8,1,12,8),Sp(.14,pants,0,-.52,0,1,1,1,12,8),B(.06,.18,.15,pk,.15,-.28,0),B(.065,.03,.16,D(pk,.8),.15,-.19,0)].concat(outfit===3?[B(.03,.5,.03,'#f8f9fa',.155,-.26,0)]:[])),
