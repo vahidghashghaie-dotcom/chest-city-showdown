@@ -298,6 +298,14 @@ When another player is driving, you see their car in the same colour and style t
 
 The pistol now holds 200 bullets instead of unlimited. When it runs out you switch to your next gun, and opening a chest refills it.
 
+## Chests, ammo bag, gym and fists
+
+- **Chests:** when you open a chest you see what's inside. That includes every weapon getting refilled, plus an **AMMO BOX** showing how much ammo it holds. Each weapon gets that much ammo, and anything extra goes into your **ammo bag** (🎒).
+- **Reload (R):** press R to refill your gun from your ammo bag. If there's nothing to reload, R still does its usual job.
+- **Fists (X):** press X to switch to your fists. Normal fists do the least damage of any weapon (8).
+- **Gym:** find the orange 🏋️ on the minimap. Inside, press **L** to lift weights. Every 10 lifts raises your strength by one level (up to level 20), and each level adds 6 damage to your punches. Your strength is saved.
+- **Zoom** has moved to **Z**.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
