@@ -318,6 +318,22 @@ Press N to switch to your fists and punch. If you're standing at a door, N still
 
 Right-click no longer talks to people or sells to them. Press F (or T) to talk to someone. To sell, ask them in the chat, for example "do you want to buy my toy robot?". If they say yes, the sale happens and you get the money. If they say no, you keep your item.
 
+## Boxing ring
+
+Find the red 🥊 on the minimap and right-click the boxer coach to start a match. You box with your fists, and the health bars for you and your opponent show at the top. Nobody can die in boxing: if you'd be knocked out, the match just ends and your real health isn't touched. Win to earn prize money; each win makes the next boxer tougher. Train at the gym to punch harder.
+
+## Townspeople visit the gym and doctor
+
+People in town now walk to the gym to lift weights and to the hospital to sit on the beds or wait for the doctor, then head back out.
+
+## Bodies
+
+When someone dies, their body lies on the ground with a red pool by their side. It fades away after about 30 seconds.
+
+## Call 000 for an ambulance
+
+On your phone, call 000 and choose Police or Ambulance. The ambulance drives to you with flashing lights. A paramedic heals you to full health for free, or takes away people lying on the ground nearby.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
