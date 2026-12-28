@@ -286,6 +286,10 @@ There's a hospital in the park, east of the cable car pad. It has a red cross on
 
 People now have a chunky, stylish hero look by default, with straight shoulders that run flat into the arms and a flat chest that lines up with the tummy, smooth oval heads with bold faces, big gloves, chunky boots, knee pads and a belt with pouches. Each person wears one of four original outfits: a hoodie, a tactical vest, an open jacket over a T-shirt, or a tracksuit with stripes. Many also carry a backpack. The Graphics button in the pause menu switches between Hero style, Realistic and Cartoon.
 
+## Pulled over in a car
+
+If you're wanted and driving, the police can catch you once your car is stopped or going slowly. You get pulled over and pay a fine instead of going to jail: $100 for 1 star, $200 for 2 stars, $300 for 3 stars. If you don't have enough, they take what you have. Drive fast to get away.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
