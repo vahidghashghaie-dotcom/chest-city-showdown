@@ -294,6 +294,10 @@ If you're wanted and driving, the police can catch you once your car is stopped 
 
 When another player is driving, you see their car in the same colour and style they're driving, with their name above it. When another player is falling with their glider open, you see the glider above them.
 
+## Pistol ammo
+
+The pistol now holds 200 bullets instead of unlimited. When it runs out you switch to your next gun, and opening a chest refills it.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

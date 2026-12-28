@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
     <div class="row"><span id="ptn"></span><span id="fd">Food 0</span></div>
     <button id="pauseB" class="sv alt2">Pause</button><button id="hudRestart" class="sv alt2">Restart game</button><div class="svr"><button id="homeB" class="sv" style="background:#06d6a0;color:#1b1b2f">Go home (H)</button><button id="phoneB" class="sv" style="background:#9b5de5;color:#fff">Phone (P)</button></div></div>
   <div id="mpChip" class="card" style="display:none;position:absolute;left:50%;top:52px;transform:translateX(-50%);padding:3px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis"></div><div id="laserChip" class="card" style="display:none;position:absolute;left:50%;bottom:162px;transform:translateX(-50%);padding:3px 12px;font-weight:900;font-size:13px;background:#ff1744;color:#fff">👀 Laser eyes · hold G</div><div id="carChip" class="card" style="display:none;position:absolute;left:50%;bottom:162px;transform:translateX(-50%);padding:3px 12px;font-weight:900;font-size:13px;color:#fff"></div><div id="clk" class="card">☀️ 8:00 AM · Day 1</div><div id="map" class="card"><canvas id="mm" width="300" height="300"></canvas></div>
-  <div id="ammo" class="card disp">∞</div>
+  <div id="ammo" class="card disp">Pistol  200</div>
   <div id="belt"></div>
   <div id="toast" class="card disp"></div>
   <div id="banner" class="disp"></div>
@@ -248,7 +248,7 @@ body.touch .gpad{display:flex}
 {
 const $=id=>document.getElementById(id);
 const GUNS=[
- {n:'Pistol',c:'#ffd23f',dmg:25,rate:.3,spd:55,spread:.012,pellets:1,ammo:Infinity,size:.1},
+ {n:'Pistol',c:'#ffd23f',dmg:25,rate:.3,spd:55,spread:.012,pellets:1,ammo:200,size:.1},
  {n:'Ninja Star',c:'#9aa7b8',dmg:38,rate:.3,spd:42,spread:.01,pellets:1,ammo:40,star:1,pierce:2},
  {n:'Shotgun',c:'#ff8c42',dmg:90,rate:.7,spd:55,spread:.015,pellets:1,ammo:30,size:.14},
  {n:'Rifle',c:'#4ecdc4',dmg:42,rate:.13,spd:85,spread:.006,pellets:1,ammo:100,size:.08},
@@ -3711,7 +3711,7 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  if(GUNS[P.cur].melee){const t=P.swing>0?1-P.swing/.28:1;VMG.gun.rotation.x=P.swing>0?1.5-t*2.1:.9;VM.rotation.z=P.swing>0?(.5-t)*1.3:0}else VM.rotation.z=0;
  sun.position.set(P.p.x+25,50,P.p.z+15);sun.target.position.set(P.p.x,0,P.p.z);
  P.cool-=dt;if(firing&&!P.jail&&!P.heli&&P.cool<=0&&P.ammo[P.cur]>0){playerShoot();P.cool=GUNS[P.cur].rate;
-  if(P.ammo[P.cur]!==Infinity&&--P.ammo[P.cur]<=0){toast(GUNS[P.cur].n+' is empty!','#fff');cycle(-1)}}}
+  if(P.ammo[P.cur]!==Infinity&&--P.ammo[P.cur]<=0){toast(GUNS[P.cur].n+' is empty! Open a chest to refill.','#fff');{const L=GUNS.length;let j=-1;for(let k=1;k<L;k++){const i=(P.cur+k)%L;if(P.own[i]&&P.ammo[i]>0&&!GUNS[i].med){j=i;break}}if(j>=0)equip(j);else renderBelt()}}}}
 function common(dt){updCops(dt);updJail(dt);
  if(toSpawn>0){spT-=dt;if(spT<=0){spawnEnemy();toSpawn--;spT=.45}}
  else if(!foes.some(e=>e.fighter)&&!between){between=3;const bonus=150*wave;score+=bonus;banner('Wave cleared! +'+bonus)}
