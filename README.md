@@ -306,6 +306,18 @@ The pistol now holds 200 bullets instead of unlimited. When it runs out you swit
 - **Gym:** find the orange 🏋️ on the minimap. Inside, press **L** to lift weights. Every 10 lifts raises your strength by one level (up to level 20), and each level adds 6 damage to your punches. Your strength is saved.
 - **Zoom** has moved to **Z**.
 
+## Other players' army and police
+
+If the army or police are after another player, you can see the soldiers, police officers, mech and helicopter chasing them. You can attack them too, but you instantly become wanted with 3 stars and the army comes straight for you. Damage you do is real: it hurts that player's army or police.
+
+## Punch with N
+
+Press N to switch to your fists and punch. If you're standing at a door, N still knocks.
+
+## Talking and selling with F
+
+Right-click no longer talks to people or sells to them. Press F (or T) to talk to someone. To sell, ask them in the chat, for example "do you want to buy my toy robot?". If they say yes, the sale happens and you get the money. If they say no, you keep your item.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
