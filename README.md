@@ -303,7 +303,7 @@ The pistol now holds 200 bullets instead of unlimited. When it runs out you swit
 - **Chests:** when you open a chest you see what's inside. That includes every weapon getting refilled, plus an **AMMO BOX** showing how much ammo it holds. Each weapon gets that much ammo, and anything extra goes into your **ammo bag** (🎒).
 - **Reload (R):** press R to refill your gun from your ammo bag. If there's nothing to reload, R still does its usual job.
 - **Fists (X):** press X to switch to your fists. Normal fists do the least damage of any weapon (8).
-- **Gym:** find the orange 🏋️ on the minimap. Inside, press **L** to lift weights. Every 10 lifts raises your strength by one level (up to level 20), and each level adds 6 damage to your punches. Your strength is saved.
+- **Gym:** find the orange 🏋️ on the minimap. Inside, press **L** to lift weights. Every 10 lifts raises your strength by one level, with no maximum, and each level adds 6 damage to your punches. Your strength is saved.
 - **Zoom** has moved to **Z**.
 
 ## Other players' army and police
@@ -333,6 +333,16 @@ When someone dies, their body lies on the ground with a red pool by their side. 
 ## Call 000 for an ambulance
 
 On your phone, call 000 and choose Police or Ambulance. The ambulance drives to you with flashing lights. A paramedic heals you to full health for free, or takes away people lying on the ground nearby.
+
+## Girl boxers and the boxing leaderboard
+
+About half of your boxing opponents are now girls, and each boxer has a name (like Ava, Zara, Max or Kai).
+
+A 🏆 LEADERBOARD board stands next to the boxing ring. Right-click it, or win or lose a match, to see the strongest boxers ranked by boxing wins and then strength level. The list includes:
+- you
+- players who saved their scores
+- players online right now (🟢)
+- the town champions (⭐)
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
