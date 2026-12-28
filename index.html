@@ -2846,7 +2846,7 @@ function boxPunch(G,D){const b=BOX,dx=b.op.x-P.p.x,dz=b.op.z-P.p.z,d=Math.hypot(
 function endBox(won){const b=BOX;if(!b||!b.on)return;b.on=false;S.remove(b.o.g);
  if(won){const prize=50+BOXW*25;BOXW++;try{localStorage.setItem('ccs-boxw',BOXW)}catch(e){}P.coins=(P.coins|0)+prize;banner('🏆 YOU WIN!');sfx('chest');toast('You knocked out '+(b.nm||'the boxer')+'! +$'+prize+'. The next boxer will be tougher.','#ffd166')}
  else{banner('💫 KNOCKED OUT!');toast((b.nm||'The boxer')+" knocked you out! Don't worry, nobody dies in boxing. Train at the gym and try again.",'#fff')}
- P.p.set(BOXR.x+1.2,0,BOXR.z+6);P.yaw=Math.PI;boxHud();boardSave();setTimeout(()=>{if(state==='play')boardShow()},1800)}
+ P.p.set(BOXR.x+1.2,0,BOXR.z+6);P.yaw=Math.PI;boxHud();boardSave()}
 {let lt=performance.now();(function bl(){const n=performance.now(),dt=Math.min(.1,(n-lt)/1000);lt=n;const b=BOX;
  if(b&&b.on){if(state!=='play'||!P||P.jail){endBox(false)}else{
   if(P.cur!==FI)equip(FI);P.p.x=Math.max(BOXR.x-3.1,Math.min(BOXR.x+3.1,P.p.x));P.p.z=Math.max(BOXR.z-3.1,Math.min(BOXR.z+3.1,P.p.z));
