@@ -354,6 +354,21 @@ The gym has two stronger lifting stations on the benches by the back wall:
 
 Stand next to a bench and press L. If you aren't strong enough yet, it tells you what level you need. Anywhere else in the gym, L uses the normal weights (+1).
 
+## Better graphics on Snow Mountain and in the Wild Valley
+
+- **Werewolf:** a muscly chest, shaggy fur tufts, a mane, glowing yellow eyes, an open jaw with fangs, pointed ears, claws, torn purple shorts and a bushy tail.
+- **Yetis:** shaggy fur all over, a blue face with a frosty brow, glowing icy eyes, little ice horns, fangs, big hands and icy claws.
+- **Wild animals:** all rebuilt with more detail:
+  - an elephant with big pink-lined ears, a curling trunk, tusks and toenails
+  - a rhino with armour folds and two horns
+  - a lion with a big mane
+  - a tiger with stripes and white cheeks
+  - brown and polar bears with fur tufts and claws
+  - a silverback gorilla
+  - a crocodile with ridged back scales and teeth
+- **Snow:** snowflakes fall while you're in the snowy area.
+- **Savannah:** golden tufts of tall grass, flat-topped acacia trees and termite mounds.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
