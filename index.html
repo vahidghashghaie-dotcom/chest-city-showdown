@@ -259,7 +259,7 @@ const GUNS=[
  {n:'Rocket Launcher',c:'#ff2e9a',dmg:150,rate:.85,spd:32,spread:.01,pellets:3,ammo:12,rocket:1,rad:5.6,home:1},
  {n:'Medkit',c:'#ff4d6d',med:true,dmg:0,rate:.6,spd:1,spread:0,pellets:1,ammo:3,size:.1},
  {n:'Fists',c:'#f1c27d',dmg:8,rate:.38,melee:1,fist:1,reach:2.3,arc:1,ammo:Infinity}];
-const FI=GUNS.length-1;let STR={lv:0,xp:0};try{const o=JSON.parse(localStorage.getItem('ccs-str')||'{}');STR.lv=Math.max(0,o.lv|0);STR.xp=Math.max(0,o.xp|0);STR.x3=Math.max(0,o.x3|0);STR.x5=Math.max(0,o.x5|0)}catch(e){}
+const FI=GUNS.length-1;let STR={lv:0,xp:0};try{const o=JSON.parse(localStorage.getItem('ccs-str')||'{}');STR.lv=Math.max(0,o.lv|0);STR.xp=Math.max(0,o.xp|0);STR.x3=Math.max(0,o.x3|0);STR.x5=Math.max(0,o.x5|0);STR.x15=Math.max(0,o.x15|0)}catch(e){}
 const fistDmg=()=>8+STR.lv*6;function bestGun(){for(let i=FI-1;i>=0;i--)if(P.own[i])return i;return 0}
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touch');
 $('ladder').innerHTML=GUNS.filter(g=>!g.fist).map((g,i,A)=>`<span><i style="background:${g.c}"></i>${g.n}</span>${i<A.length-1?'→':''}`).join('');
@@ -2807,7 +2807,8 @@ function buildGym(){const a=AVSHOP,r=RIDEK,hm=MT.home;let x=null,z=null,bd=1e9;
  pb('#bde0fe',x,1,z-3.6,6,2,.06);// mirror
  for(const bx of[x-3.2,x+3.2]){pb('#1b1b2f',bx,.45,z-1,.6,.12,1.8);pb('#6c757d',bx-.25,0,z-1,.08,.45,.08);pb('#6c757d',bx+.25,0,z-1,.08,.45,.08);pb('#adb5bd',bx-.5,0,z-1.8,.08,1.2,.08);pb('#adb5bd',bx+.5,0,z-1.8,.08,1.2,.08);
   const hv=bx<x,pc=hv?'#ff9f1c':'#9b5de5',ps=hv?.62:.8;pb('#adb5bd',bx,1.15,z-1.8,1.9,.06,.06);for(const sx of[-1,1]){pb(pc,bx+sx*.8,1.15-ps/2,z-1.8,.14,ps,ps);pb(pc,bx+sx*.95,1.15-ps*.4,z-1.8,.1,ps*.8,ps*.8)}addBox(bx-.4,z-1.9,bx+.4,z-.1,.6)}
- sign('🟠 HEAVY +3 · Lv 5','#ff9f1c',x-3.2,2.6,z-3.55,0,2.6);sign('🟣 MEGA +5 · Lv 10','#9b5de5',x+3.2,2.6,z-3.55,0,2.6);
+ sign('🟠 HEAVY +3 · Lv 5','#ff9f1c',x-3.2,2.6,z-3.55,0,2.6);sign('🟣 MEGA +5 · Lv 10','#9b5de5',x+3.2,2.6,z-3.55,0,2.6);sign('🟡 TITAN +15 · Lv 20','#b8860b',x,3.3,z-3.55,0,2.8);
+ pb('#ffd700',x,0,z+.2,2.6,.1,1.6);for(const sx of[-1,1]){pb('#495057',x+sx*1.05,.1,z+.2,.12,.75,.12);pb('#ffd700',x+sx*1.15,.85-.5,z+.2,.16,1,1);pb('#e9c46a',x+sx*1.32,.85-.4,z+.2,.12,.8,.8)}pb('#adb5bd',x,.82,z+.2,2.9,.07,.07);addBox(x-1.5,z-.1,x-.9,z+.5,1);addBox(x+.9,z-.1,x+1.5,z+.5,1);
  pb('#495057',x,0,z-2.9,2.6,.9,.5);for(let k=0;k<5;k++){const dx=x-1.05+k*.52;pb('#1b1b2f',dx,.92,z-2.9,.12,.12,.32);pb('#3a86ff',dx,.92,z-2.75,.2,.2,.06);pb('#3a86ff',dx,.92,z-3.05,.2,.2,.06)}addBox(x-1.3,z-3.2,x+1.3,z-2.6,.95);
  pb('#06d6a0',x,.15,z+1.2,3,.04,1.6);
  if(own)flush();sign('🏋️ GYM','#ff9f1c',x,5.3,z+4.3,0,4);
@@ -2815,16 +2816,16 @@ function buildGym(){const a=AVSHOP,r=RIDEK,hm=MT.home;let x=null,z=null,bd=1e9;
  const DB=new THREE.Group();DB.add(mesh(new THREE.CylinderGeometry(.03,.03,.7,8).rotateZ(Math.PI/2),'#adb5bd',0,0,0,0,false));for(const sx of[-.3,.3])DB.add(mesh(new THREE.CylinderGeometry(.13,.13,.1,14).rotateZ(Math.PI/2),'#e63946',sx,0,0,0,false));DB.visible=false;cam.add(DB);DB.position.set(0,-.6,-1);
  GYM={x,z,DB,lift:0,was:false}}
 const inGym=()=>GYM&&P&&Math.abs(P.p.x-GYM.x)<5.3&&Math.abs(P.p.z-GYM.z)<4.1&&P.p.y<2;
-function gymStation(){if(!GYM)return null;for(const[bx,g,need,nm,col]of[[GYM.x-3.2,3,5,'heavy barbell','#ff9f1c'],[GYM.x+3.2,5,10,'mega barbell','#9b5de5']])if(Math.abs(P.p.x-bx)<1.4&&P.p.z>GYM.z-3.4&&P.p.z<GYM.z+1.2)return{g,need,nm,col,k:'x'+g};return{g:1,need:0,nm:'weights',col:'#e63946',k:'xp'}}
+function gymStation(){if(!GYM)return null;if(Math.abs(P.p.x-GYM.x)<1.6&&P.p.z>GYM.z-1.3&&P.p.z<GYM.z+2)return{g:15,need:20,nm:'titan barbell',col:'#ffd700',k:'x15'};for(const[bx,g,need,nm,col]of[[GYM.x-3.2,3,5,'heavy barbell','#ff9f1c'],[GYM.x+3.2,5,10,'mega barbell','#9b5de5']])if(Math.abs(P.p.x-bx)<1.4&&P.p.z>GYM.z-3.4&&P.p.z<GYM.z+1.2)return{g,need,nm,col,k:'x'+g};return{g:1,need:0,nm:'weights',col:'#e63946',k:'xp'}}
 function gymLift(){if(!GYM||!P)return;const now=performance.now()/1000;if(now-(P.liftAt||-9)<.6)return;const st=gymStation();
  if(STR.lv<st.need){P.liftAt=now;sfx('tick');toast('🔒 The '+st.nm+' is too heavy! You need strength level '+st.need+' (you are level '+STR.lv+'). Use the normal weights to get stronger.','#e63946');return}
- P.liftAt=now;GYM.lift=.65;sfx('tick');for(const m of GYM.DB.children.slice(1))if(m.material){if(!m.userData.own){m.material=m.material.clone();m.userData.own=1}m.material.color.set(st.col)}GYM.DB.scale.setScalar(st.g===5?1.5:st.g===3?1.25:1);
+ P.liftAt=now;GYM.lift=.65;sfx('tick');for(const m of GYM.DB.children.slice(1))if(m.material){if(!m.userData.own){m.material=m.material.clone();m.userData.own=1}m.material.color.set(st.col)}GYM.DB.scale.setScalar(st.g===15?1.9:st.g===5?1.5:st.g===3?1.25:1);
  STR[st.k]=(STR[st.k]|0)+1;if(STR[st.k]>=10){STR[st.k]=0;STR.lv+=st.g;sfx('chest');banner('💪 STRONGER! +'+st.g);toast('Strength level '+STR.lv+'! Your fists now do '+fistDmg()+' damage.','#ffd166');boardSave()}
- else toast((st.g>1?(st.g===5?'🟣 Mega':'🟠 Heavy')+' lift! ':'🏋️ Lift! ')+STR[st.k]+'/10 → +'+st.g+' strength','#fff');
+ else toast((st.g>1?(st.g===15?'🟡 Titan':st.g===5?'🟣 Mega':'🟠 Heavy')+' lift! ':'🏋️ Lift! ')+STR[st.k]+'/10 → +'+st.g+' strength','#fff');
  try{localStorage.setItem('ccs-str',JSON.stringify(STR))}catch(e){}renderBelt()}
 addEventListener('keydown',e=>{if(e.code!=='KeyL'||e.repeat||state!=='play'||!P||P.drive||P.heli||MATCH)return;if(inGym())gymLift();else{const o=lookTarget();if(!(o&&o.bed))toast('🏋️ Go to the gym (orange 🏋️ on the map) and press L to lift weights.','#fff')}});
 {let lt=performance.now();(function gl(){const n=performance.now(),dt=Math.min(.1,(n-lt)/1000);lt=n;if(GYM){if(GYM.lift>0){GYM.lift-=dt;const t=1-Math.max(0,GYM.lift)/.65;GYM.DB.visible=true;GYM.DB.position.y=-.6+Math.sin(t*Math.PI)*.38}else GYM.DB.visible=false;
- const ig=state==='play'&&inGym();if(ig&&!GYM.was)toast('🏋️ Welcome to the gym! Press L to lift. Normal weights +1 · 🟠 Heavy +3 (Lv 5) · 🟣 Mega +5 (Lv 10). You are level '+STR.lv+'.','#ffd166');GYM.was=ig}requestAnimationFrame(gl)})()}
+ const ig=state==='play'&&inGym();if(ig&&!GYM.was)toast('🏋️ Welcome to the gym! Press L to lift. Normal weights +1 · 🟠 Heavy +3 (Lv 5) · 🟣 Mega +5 (Lv 10) · 🟡 Titan +15 (Lv 20). You are level '+STR.lv+'.','#ffd166');GYM.was=ig}requestAnimationFrame(gl)})()}
 // ---- boxing ring: fists only, nobody dies; a knockout just ends the match
 let BOXK=null,BOX=null,BOXR=null,BOARDK=null;let BOXW=0;try{BOXW=Math.max(0,localStorage.getItem('ccs-boxw')|0)}catch(e){}
 function buildBoxing(){const a=AVSHOP,r=RIDEK,hm=MT.home;let x=null,z=null,bd=1e9;
@@ -2890,7 +2891,7 @@ function boardShow(){let el=$('lboard');if(!el){el=document.createElement('div')
 function boardHide(){BOARD.open=false;const el=$('lboard');if(el)el.style.display='none';if(state==='shopping'&&$('shopMenu').style.display!=='block'){state='play';lockReq()}}
 // ---- townspeople go to the gym to work out and to the doctor for a check-up
 const ERR={t:5};
-function errSpots(kind){if(kind==='gym'&&GYM){const x=GYM.x,z=GYM.z;return[{x:x-3.2,z:z-.2,y:Math.PI,lift:1},{x:x+3.2,z:z-.2,y:Math.PI,lift:1},{x:x-.8,z:z+1.2,y:Math.PI,lift:1},{x:x+.8,z:z+1.4,y:Math.PI,lift:1}].map(o=>Object.assign(o,{door:V(x,z+3.2),out:V(x,z+6)}))}
+function errSpots(kind){if(kind==='gym'&&GYM){const x=GYM.x,z=GYM.z;return[{x:x-3.2,z:z-.2,y:Math.PI,lift:1},{x:x+3.2,z:z-.2,y:Math.PI,lift:1},{x:x-2.2,z:z+1.9,y:Math.PI,lift:1},{x:x+2.2,z:z+1.9,y:Math.PI,lift:1}].map(o=>Object.assign(o,{door:V(x,z+3.2),out:V(x,z+6)}))}
  if(kind==='doc'&&HOSPK){const x=HOSPK.dx,z=HOSPK.dz;return[{x:x-3.6,z:z-1.6,y:Math.PI/2,bed:1},{x:x+3.6,z:z-1.6,y:-Math.PI/2,bed:1},{x:x-1,z:z+2.3,y:Math.PI,wait:1},{x:x+1.2,z:z+2.4,y:Math.PI,wait:1}].map(o=>Object.assign(o,{door:V(x,z+3.2),out:V(x,z+6)}))}return[]}
 function errandTick(dt){if(state!=='play')return;if((ERR.t-=dt)>0)return;ERR.t=4+Math.random()*4;const busy=foes.filter(f=>f.err);if(busy.length>=6)return;
  const kind=Math.random()<.5?'gym':'doc',spots=errSpots(kind).filter(sp=>!busy.some(f=>f.err.sp.x===sp.x&&f.err.sp.z===sp.z));if(!spots.length)return;
