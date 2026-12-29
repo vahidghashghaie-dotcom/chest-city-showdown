@@ -344,6 +344,14 @@ A 🏆 LEADERBOARD board stands next to the boxing ring. Right-click it to see t
 - players online right now (🟢)
 - the town champions (⭐)
 
+## Heavy and mega barbells
+
+The gym has two stronger lifting stations on the benches by the back wall:
+- **🟠 Heavy barbell** (left bench): you need strength level 5. Every 10 lifts gives **+3** strength.
+- **🟣 Mega barbell** (right bench): you need strength level 10. Every 10 lifts gives **+5** strength.
+
+Stand next to a bench and press L. If you aren't strong enough yet, it tells you what level you need. Anywhere else in the gym, L uses the normal weights (+1).
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
