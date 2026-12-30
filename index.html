@@ -2220,7 +2220,7 @@ function updMP(dt){if(!MP.room)return;if((MP.tsync-=dt)<=0){MP.tsync=1;mpClock()
   if(s.s==='heli'&&!o.hm){o.hm=makeHeli('#e76f51');S.add(o.hm)}if(o.hm&&o.hm.visible){o.hm.position.set(o.g.position.x,o.g.position.y,o.g.position.z);o.hm.rotation.y=o.g.rotation.y;o.hm.userData.rot.rotation.y+=dt*28}if(o.tn!==s.n){S.remove(o.tag);o.tag=mpTag((o.guest?'🌍 ':'🎮 ')+(mpClean(s.n)||'Player'),'#ffd166');S.add(o.tag);o.tn=s.n}
   const g=o.g,k=Math.min(1,dt*10),ox=g.position.x,oz=g.position.z;g.position.x+=(s.x-ox)*k;g.position.z+=(s.z-oz)*k;const ty=s.s==='swim'?-.9:s.s==='sit'?-.5:(+s.y||0);g.position.y+=(ty-g.position.y)*k;
   let dr=(+s.r||0)-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*k;const mv=Math.hypot(s.x-ox,s.z-oz);o.walk=(o.walk||0)+mv*3;const sw=mv>.01&&s.s==='play'?Math.sin(o.walk)*.7:0;o.v.lL.rotation.x=s.s==='sit'||s.s==='drive'?-1.45:sw;o.v.lR.rotation.x=s.s==='sit'||s.s==='drive'?-1.45:-sw;
-  o.tag.position.set(g.position.x,g.position.y+(o.bub?4.3:3.2)+(s.gl&&s.s==='play'?2.6:0),g.position.z);
+  o.tag.position.set(g.position.x,g.position.y+(o.bub?4.3:3.2)+(s.gl&&s.s==='play'?2.6:0)+((o.msz||1)-1)*3.2,g.position.z);
   if(!o.hb){const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x1b1b2f,depthTest:false,transparent:true,opacity:.8}));bg.scale.set(1.3,.13,1);bg.renderOrder=8;const fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x06d6a0,depthTest:false}));fg.renderOrder=9;fg.center.set(0,.5);fg.scale.set(1.22,.08,1);o.hb={bg,fg};S.add(bg,fg)}
   {const hp=Math.max(0,Math.min(100,isFinite(+s.hp)?+s.hp:100)),y=o.tag.position.y-.36;o.hb.bg.position.set(g.position.x,y,g.position.z);o.hb.fg.scale.x=Math.max(.001,1.22*hp/100);o.hb.fg.material.color.setHex(hp>60?0x06d6a0:hp>30?0xffd166:0xff4d6d);
    cam.updateMatrixWorld();tv.set(-.61,0,0).applyQuaternion(cam.quaternion);o.hb.fg.position.set(g.position.x+tv.x,y+tv.y,g.position.z+tv.z);o.hb.bg.visible=o.hb.fg.visible=true}}
@@ -2790,7 +2790,7 @@ function mpGhosts(o,dt){const L=o.g&&o.g.visible&&Array.isArray(o.st.ar)?o.st.ar
 function ghostShotAt(p){for(const o of MP.peers.values()){if(!o.gh)continue;for(const G of o.gh.values()){const q=G.g.position;if(G.k==='h'){if(Math.hypot(p.x-q.x,p.z-q.z)<3&&Math.abs(p.y-q.y-1.8)<2)return{o,G}}else if(G.k==='m'){if(Math.hypot(p.x-q.x,p.z-q.z)<2.2&&p.y<8.6)return{o,G}}else if(Math.hypot(p.x-q.x,p.z-q.z)<.8&&p.y<3)return{o,G}}}return null}
 function ghostHit(h,d){const k='p_'+h.o.peer.replace(/[^A-Za-z0-9_-]/g,'');MP.ah=MP.ah||{};MP.ah[k]=MP.ah[k]||{};MP.ah[k][h.G.id]=(+MP.ah[k][h.G.id]||0)+Math.round(d);MP.last='';const c=h.G.g.position.clone();c.y=h.G.k==='h'?c.y+1.5:1.6;spark(c,0xffffff);sfx('tick');
  if(!P.jail&&!(wanted>=3&&ARMY.on)){wanted=3;wantT=40;copLethal=true;toast(h.G.k==='c'?'🚨 You attacked the police! You are WANTED and the army is coming for you!':'🪖 You attacked the army! You are WANTED and the army is coming straight for you!','#e63946');sfx('siren');if(!ARMY.on)armyArrive()}else wantT=Math.max(wantT,40)}
-function mpVeh(o){const s=o.st,vis=o.g&&o.g.visible,drv=vis&&s.s==='drive',gl=vis&&!!s.gl&&s.s==='play';
+function mpVeh(o){if(o.v&&o.g)o.msz=applyMuscles(o.v,o.st.sl|0,o.av);const s=o.st,vis=o.g&&o.g.visible,drv=vis&&s.s==='drive',gl=vis&&!!s.gl&&s.s==='play';
  const col=/^#[0-9a-f]{6}$/i.test(s.cc)?s.cc:'#3a86ff',sty=[0,1,2].includes(+s.cs)?+s.cs:0,key=col+sty;
  if(o.car&&(!drv||o.car.key!==key)){S.remove(o.car.g);o.car=null}
  if(drv&&!o.car){const C=carGeo(sty,col),g=new THREE.Group();if(!CARMAT)CARMAT=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad});g.add(new THREE.Mesh(C.geo,CARMAT),new THREE.Mesh(C.out,OUT));
@@ -2847,8 +2847,19 @@ function buildAvatarShop(){const k=RIDEK;let x=k.x-10,z=k.z+1.6;for(const[dx,dz]
  AVMAN=avatarModel(AVS.cur);AVMAN.g.position.set(x-2,.3,z);AVMAN.g.rotation.y=0;S.add(AVMAN.g);addBox(x-2.8,z-.8,x-1.2,z+.8,3);
  AVSHOP={x:x+1.5,z:z-1.6,y:0,avshop:1}}
 // third-person view so you can see your own avatar
+// ---- muscles: strong players get pecs, a 4-pack (50+), a 6-pack (100+), big arms, and grow bigger up to a maximum size (strength 300)
+const MUSMAX=300;const musScale=lv=>1+Math.min(Math.max(0,lv|0),MUSMAX)/MUSMAX*.6;
+function applyMuscles(v,lv,avk){if(!v||!v.g)return 1;lv=Math.max(0,lv|0);const tier=lv>=100?3:lv>=50?2:lv>=20?1:0,sc=musScale(lv),A=AVT[avk],suit=avk==='astro'||avk==='knight'||avk==='robot'||avk==='dino'||avk==='ninja';
+ const base=A?(suit?new THREE.Color(A.sh).multiplyScalar(.85).getStyle():A.sk):'#e0ac69',sh=new THREE.Color(base).multiplyScalar(.8).getStyle(),sleeve=A?A.sh:'#3a86ff',k=tier+'|'+base+'|'+Math.round(sc*20);
+ if(v.musK!==k){v.musK=k;for(const m of v.mus||[])m.parent&&m.parent.remove(m);v.mus=[];
+  if(tier){const add=(par,geo,c,x,y,z,ol)=>{const m=mesh(geo,c,x,y,z,ol||0,false);par.add(m);v.mus.push(m);return m};const big=Math.min(1.5,1+lv/400);
+   add(v.g,new THREE.SphereGeometry(.2,16,12).scale(1,2.1,.28),base,0,1.6,.245);
+   for(const sx of[-1,1])add(v.g,new THREE.SphereGeometry(.11*big,12,8).scale(1.2,.72,.4),sh,sx*.1,1.87,.285,1.06);
+   if(tier>=2){const rows=tier>=3?3:2;for(let r=0;r<rows;r++)for(const sx of[-1,1])add(v.g,new THREE.SphereGeometry(.052,10,8).scale(1.1,.85,.45),sh,sx*.058,1.66-r*.13,.3,1.08)}
+   if(tier>=3)for(const a of[v.aL,v.aR])if(a){add(a,new THREE.SphereGeometry(.12*big,10,8).scale(1,1.3,1),sleeve,0,-.24,.06,1.04);add(a,new THREE.SphereGeometry(.14*big,10,8),sleeve,0,.02,0,1.04)}}}
+ v.g.scale.setScalar(sc);return sc}
 function updAvatarView(dt){const tp=P&&P.tp&&!P.aim&&state==='play'&&!P.drive&&!P.heli&&!P.sit&&!P.watch&&!P.ride&&!P.jail;
- if(tp){if(!MYAV){MYAV=avatarModel(AVS.cur);S.add(MYAV.g)}const v=MYAV,f=dirOf(P.yaw,0);v.g.visible=true;v.g.position.set(P.p.x,P.p.y+(P.mount?(P.mount.kind==='skate'||P.mount.kind==='scooter'||P.mount.kind==='escoot'?.15:P.mount.kind==='hover'?.4:.5):0),P.p.z);v.g.rotation.y=P.yaw;
+ if(tp){if(!MYAV){MYAV=avatarModel(AVS.cur);S.add(MYAV.g)}const v=MYAV,f=dirOf(P.yaw,0);v.g.visible=true;applyMuscles(v,STR.lv,AVS.cur);v.g.position.set(P.p.x,P.p.y+(P.mount?(P.mount.kind==='skate'||P.mount.kind==='scooter'||P.mount.kind==='escoot'?.15:P.mount.kind==='hover'?.4:.5):0),P.p.z);v.g.rotation.y=P.yaw;
   const sp=Math.hypot(P.vx||0,P.vz||0);v.wk=(v.wk||0)+dt*sp*1.1;const s=P.mount?0:Math.sin(v.wk)*Math.min(.8,sp/8);v.lL.rotation.x=s;v.lR.rotation.x=-s;v.aL.rotation.x=-s*.7;v.aR.rotation.x=-1.3;
   if(v.gt!==P.cur){v.gt=P.cur;setGun(v,P.cur)}
   cam.position.x+=-f.x*3.6-f.z*1.1;cam.position.z+=-f.z*3.6+f.x*1.1;cam.position.y+=.75;VM.visible=false;P.vmHid=true}

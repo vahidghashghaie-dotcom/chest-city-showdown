@@ -369,6 +369,15 @@ Stand next to a bench and press L. If you aren't strong enough yet, it tells you
 - **Snow:** snowflakes fall while you're in the snowy area.
 - **Savannah:** golden tufts of tall grass, flat-topped acacia trees and termite mounds.
 
+## Muscles
+
+The stronger you are, the more muscly your character looks, to you (press V for the behind view) and to other players online:
+- Strength 20+: chest muscles
+- Strength 50+: a 4-pack
+- Strength 100+: a 6-pack and big bulging arms
+
+Your whole body also grows as you get stronger, up to a maximum size at strength 300. After that you just keep getting stronger.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
