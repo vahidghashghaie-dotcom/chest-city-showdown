@@ -1605,7 +1605,7 @@ function spawnEnemy(kind='fighter',homeN=null){const eg=kind==='egypt',civ=kind=
  const allow=Math.min(5,Math.floor((wave-1)/1.5));let t=0;for(let k=0;k<allow;k++)if(Math.random()<.45)t++;t=po?3:[0,1,2,3,5,7][t];
  let home=homeN?HOMES[homeN]:null,res=null,resIn=false;
  if(homeN==='suburb'&&kind==='calm'){const h=HOUSES.find(h=>!h.mine&&(!h.owner||!foes.includes(h.owner)));if(h){h.owner=v;resIn=Math.random()<.4;res={h,wp:[],inside:resIn,t:rnd(6,25),next:resIn?h.in:HOMES.suburb};if(resIn)home=h.in}}Object.assign(v,{kind,homeN,home,fighter:kind==='fighter',hostile:kind==='fighter'||bd,calm:civ,poach:po,res,p:resIn?V(res.h.x+rnd(-1.5,1.5),res.h.z+rnd(-1.5,1.5)):home?homeSpot(home,bd?30:eg?0:15):spot(civ?20:38,po?.85:civ?0:.3),hp:civ?60:55+wave*10,cool:rnd(.8,2),tier:t,wd:rnd(0,6.28),wt:0,det:0,stuck:0,side:pick([-1,1]),bar:hpBar(),fleeT:0});
- try{mergeKids(v.g,keepOf(v))}catch(e){}v.max=v.hp;if(!civ)setGun(v,t);v.bar.f.material.color.set(kind==='fighter'||bd?'#ff4d6d':'#8bea8e');v.g.position.copy(v.p);S.add(v.g);foes.push(v)}
+ try{mergeKids(v.g,keepOf(v))}catch(e){}v.max=v.hp;if(!civ)setGun(v,t);v.bar.f.material.color.set(kind==='fighter'||bd?'#ff4d6d':'#8bea8e');v.g.position.copy(v.p);S.add(v.g);foes.push(v);if(civ&&!v.kid&&Math.random()<.22){v.str=[25,60,120,200,320][Math.random()*5|0];npcBuff(v)}}
 const POP=[['calm','city',6],['calm','suburb',9],['calm','park',4],['egypt','tomb',4],['poacher',null,3],['bandit','desert',3],['bandit','jungleN',2]];
 function resTick(e,dt){const r=e.res;if(e.hostile||e.fleeT>0){if(INV.e===e)INV.e=null;return}
  if(e.follow>T){r.wp=[];return}
@@ -2850,7 +2850,7 @@ function buildAvatarShop(){const k=RIDEK;let x=k.x-10,z=k.z+1.6;for(const[dx,dz]
 // ---- muscles: strong players get pecs, a 4-pack (50+), a 6-pack (100+), big arms, and grow bigger up to a maximum size (strength 300)
 const MUSMAX=300;const musScale=lv=>1+Math.min(Math.max(0,lv|0),MUSMAX)/MUSMAX*.6;
 function applyMuscles(v,lv,avk){if(!v||!v.g)return 1;lv=Math.max(0,lv|0);const tier=lv>=100?3:lv>=50?2:lv>=20?1:0,sc=musScale(lv),A=AVT[avk],suit=avk==='astro'||avk==='knight'||avk==='robot'||avk==='dino'||avk==='ninja';
- const base=A?(suit?new THREE.Color(A.sh).multiplyScalar(.85).getStyle():A.sk):'#e0ac69',sh=new THREE.Color(base).multiplyScalar(.8).getStyle(),sleeve=A?A.sh:'#3a86ff',k=tier+'|'+base+'|'+Math.round(sc*20);
+ const base=A?(suit?new THREE.Color(A.sh).multiplyScalar(.85).getStyle():A.sk):(typeof v.skin==='string'?v.skin:'#e0ac69'),sh=new THREE.Color(base).multiplyScalar(.8).getStyle(),sleeve=A?A.sh:(typeof v.shirt==='string'?v.shirt:'#3a86ff'),k=tier+'|'+base+'|'+Math.round(sc*20);
  if(v.musK!==k){v.musK=k;for(const m of v.mus||[])m.parent&&m.parent.remove(m);v.mus=[];
   if(tier){const add=(par,geo,c,x,y,z,ol)=>{const m=mesh(geo,c,x,y,z,ol||0,false);par.add(m);v.mus.push(m);return m};const big=Math.min(1.5,1+lv/400);
    add(v.g,new THREE.SphereGeometry(.2,16,12).scale(1,2.1,.28),base,0,1.6,.245);
@@ -3009,9 +3009,10 @@ function errandStep(e,dt){const k=e.err;if(e.hostile||e.fleeT>0||e.crim||(CHAT&&
   if(sp.lift){e.g.position.set(sp.x,0,sp.z);const t=T*3+sp.x;e.aL.rotation.x=e.aR.rotation.x=-2.2+Math.sin(t)*.9;e.lL.rotation.x=e.lR.rotation.x=0}
   else if(sp.bed){e.g.position.set(sp.x,.25,sp.z);e.lL.rotation.x=e.lR.rotation.x=-1.45;e.aL.rotation.x=e.aR.rotation.x=0}
   else{e.g.position.set(sp.x,0,sp.z);e.lL.rotation.x=e.lR.rotation.x=0}
-  if((k.t-=dt)<=0){k.ph='back';e.aL.rotation.x=e.aR.rotation.x=0;e.lL.rotation.x=e.lR.rotation.x=0;bubble(e,null);e.route=[sp.door,sp.out,V(sp.out.x+rnd(-8,8),sp.out.z+rnd(4,10))]}return true}
+  if((k.t-=dt)<=0){k.ph='back';if(k.kind==='gym'){e.str=(e.str|0)+20+(Math.random()*30|0);npcBuff(e);if(flat(e.p,P.p)<25){bubble(e,'💪 I got stronger!');setTimeout(()=>bubble(e,null),3000)}}e.aL.rotation.x=e.aR.rotation.x=0;e.lL.rotation.x=e.lR.rotation.x=0;bubble(e,null);e.route=[sp.door,sp.out,V(sp.out.x+rnd(-8,8),sp.out.z+rnd(4,10))]}return true}
  const done=travelStep(e,dt,3.2);e.g.position.set(e.p.x,0,e.p.z);e.g.rotation.y=e.yaw;
  if(done){if(k.ph==='go'){k.ph='at';if(flat(e.p,P.p)<25)bubble(e,k.kind==='gym'?pick(['💪','🏋️ Feel the burn!','Getting strong!']):k.sp.bed?pick(['🤒','Doctor, I feel sick...','🤧']):pick(['Waiting for the doctor...','🩺']));setTimeout(()=>{if(e.err)bubble(e,null)},4000)}else errDone(e)}return true}
+function npcBuff(e){try{applyMuscles(e,e.str|0,null);e.hp=Math.max(e.hp,100+(e.str|0)*.5);e.max=Math.max(e.max||100,e.hp)}catch(x){}}
 function errDone(e){if(!e.err)return;e.err=null;e.route=[];e.aL.rotation.x=e.aR.rotation.x=0;e.lL.rotation.x=e.lR.rotation.x=0;bubble(e,null)}
 {let lt=performance.now();setInterval(()=>{const n=performance.now();errandTick(Math.min(1,(n-lt)/1000));lt=n},250)}
 buildHospital();buildGym();buildBoxing();VMSLEEVE.material=mat(AVT[AVS.cur].sh);VMG.skin=AVT[AVS.cur].sk;
@@ -3519,7 +3520,7 @@ function poolStep(e,dt){const tr=e.pool,W=WATERS[2];tr.t+=dt;let tgt=null,sp=3.4
    else if(tr.ph==='out'&&tgt===tr.edge){tr.atIn=0;if(tr.fs){e.pool=null;e.sw=0;e.g.position.copy(e.p);return}tr.ph='leave';tr.wp=(tr.side==='e'?[V(81,-119)]:[V(81,-142),V(81,-119)]).concat([V(68,-109)])}}
   else{e.yaw=Math.atan2(dx,dz);const m=Math.min(d,sp*dt);e.p.x+=dx/d*m;e.p.z+=dz/d*m;if(tr.ph==='go'||tr.ph==='leave')solve(e.p,.6,0)}}
  const inW=W.d(e.p.x,e.p.z)>.1;e.sw=(e.sw||0)+((inW?1.7:0)-(e.sw||0))*Math.min(1,dt*4);e.walk+=dt*(inW?5:9);const s2=Math.sin(e.walk)*(inW?.4:.7);e.lL.rotation.x=s2;e.lR.rotation.x=-s2;
- if(e.gun)e.gun.visible=!inW;e.g.visible=flat(e.p,cam.position)<105;e.g.position.set(e.p.x,-e.sw+(inW?Math.sin(T*3+e.walk)*.05:0),e.p.z);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
+ if(e.gun)e.gun.visible=!inW;e.g.visible=flat(e.p,cam.position)<105;e.g.position.set(e.p.x,-e.sw+(inW?Math.sin(T*3+e.walk)*.05:0),e.p.z);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar((e.hitT>0?1.12:1)*(e.str?musScale(e.str):1));
  e.bar.g.visible=e.g.visible&&e.hp<e.max;e.bar.g.position.set(e.p.x,3.5-e.sw,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
 // ---------- your house: burglars sometimes try to sneak in (police come for anyone who goes in)
 const BURG={t:60+Math.random()*60};
@@ -3534,7 +3535,7 @@ function burgStep(e,dt){const b=e.burg;b.t+=dt;if(b.ph==='inside'&&b.t>2&&!b.out
  if(t&&!(b.ph==='inside'&&b.t<0&&b.wp.length===4&&flat(e.p,t)<.4)){const dx=t.x-e.p.x,dz=t.z-e.p.z,d=Math.hypot(dx,dz);if(d<.35){b.wp.shift();if(!b.wp.length&&b.out){e.burg=null;e.fleeT=8;return}}else{e.yaw=Math.atan2(dx,dz);const m=Math.min(d,sp*dt);e.p.x+=dx/d*m;e.p.z+=dz/d*m;solve(e.p,.5,0)}
   e.walk+=dt*10;const s2=Math.sin(e.walk)*.7;e.lL.rotation.x=s2;e.lR.rotation.x=-s2}else{e.lL.rotation.x=e.lR.rotation.x=0;e.yaw+=dt*1.5}
  if(!t&&!b.out)b.wp=[V(MYH.x+rnd(-1.4,1.4),MYH.z+rnd(-1.4,1.4))];
- e.g.visible=flat(e.p,cam.position)<105;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
+ e.g.visible=flat(e.p,cam.position)<105;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar((e.hitT>0?1.12:1)*(e.str?musScale(e.str):1));
  e.bar.g.visible=e.g.visible&&e.hp<e.max;e.bar.g.position.set(e.p.x,3.5,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
 // ---------- finding your house: floating marker + Go home button
 const HOMEM=new THREE.Group();{const gm=new THREE.MeshBasicMaterial({color:0x06d6a0});HOMEM.add(new THREE.Mesh(new THREE.BoxGeometry(2.4,1.8,2.4),gm));const r=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.6,4).rotateY(Math.PI/4),new THREE.MeshBasicMaterial({color:0xffffff}));r.position.y=1.7;HOMEM.add(r);
@@ -4036,7 +4037,7 @@ function common(dt){updCops(dt);updJail(dt);
   solve(e.p,.6,0);if(e.home&&!e.hostile&&!(e.follow>T)){const h=e.home;e.p.x=Math.max(h.x1,Math.min(h.x2,e.p.x));e.p.z=Math.max(h.z1,Math.min(h.z2,e.p.z))}
   if(Math.hypot(e.p.x-ox,e.p.z-oz)<sp*dt*.3){e.stuck+=dt;if(e.stuck>.4){e.stuck=0;e.det=rnd(.8,1.6);e.wd=Math.atan2(vx,vz)+pick([-1,1])*rnd(1.2,2.2);e.side*=-1}}else e.stuck=0;
   e.walk+=dt*12*(sees?1:.7);const s=Math.sin(e.walk)*.7;e.lL.rotation.x=s;e.lR.rotation.x=-s;
-  e.g.visible=flat(e.p,cam.position)<105;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar(e.hitT>0?1.12:1);
+  e.g.visible=flat(e.p,cam.position)<105;e.g.position.copy(e.p);e.g.rotation.y=e.yaw;e.hitT-=dt;e.g.scale.setScalar((e.hitT>0?1.12:1)*(e.str?musScale(e.str):1));
   e.bar.g.visible=e.g.visible&&(e.hostile||e.hp<e.max);e.bar.g.position.set(e.p.x,3.5,e.p.z);e.bar.g.quaternion.copy(cam.quaternion);e.bar.f.scale.x=Math.max(.001,e.hp/e.max)}
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];
   if(s.home){let best=null,bd=34;for(const e of foes){const dd=flat(e.p,s.p);if(dd<bd){bd=dd;best=e}}

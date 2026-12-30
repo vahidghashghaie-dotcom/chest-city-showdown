@@ -376,7 +376,7 @@ The stronger you are, the more muscly your character looks, to you (press V for 
 - Strength 50+: a 4-pack
 - Strength 100+: a 6-pack and big bulging arms
 
-Your whole body also grows as you get stronger, up to a maximum size at strength 300. After that you just keep getting stronger. Your view also rises with your size, so when you are bigger you see the world from higher up.
+Your whole body also grows as you get stronger, up to a maximum size at strength 300. After that you just keep getting stronger. Townspeople can be buffed too: about one in five people in town is already strong, with muscles and a bigger body. Anyone who works out at the gym gets a bit stronger each visit and says "💪 I got stronger!". Strong townspeople also take more hits. Your view also rises with your size, so when you are bigger you see the world from higher up.
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
