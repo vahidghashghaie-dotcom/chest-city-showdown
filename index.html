@@ -2865,7 +2865,7 @@ function updAvatarView(dt){const tp=P&&P.tp&&!P.aim&&state==='play'&&!P.drive&&!
  if(tp){if(!MYAV){MYAV=avatarModel(AVS.cur);S.add(MYAV.g)}const v=MYAV,f=dirOf(P.yaw,0);v.g.visible=true;applyMuscles(v,STR.lv,AVS.cur);v.g.position.set(P.p.x,P.p.y+(P.mount?(P.mount.kind==='skate'||P.mount.kind==='scooter'||P.mount.kind==='escoot'?.15:P.mount.kind==='hover'?.4:.5):0),P.p.z);v.g.rotation.y=P.yaw;
   const sp=Math.hypot(P.vx||0,P.vz||0);v.wk=(v.wk||0)+dt*sp*1.1;const s=P.mount?0:Math.sin(v.wk)*Math.min(.8,sp/8);v.lL.rotation.x=s;v.lR.rotation.x=-s;v.aL.rotation.x=-s*.7;v.aR.rotation.x=-1.3;
   if(v.gt!==P.cur){v.gt=P.cur;setGun(v,P.cur)}
-  cam.position.x+=-f.x*3.6-f.z*1.1;cam.position.z+=-f.z*3.6+f.x*1.1;cam.position.y+=.75;VM.visible=false;P.vmHid=true}
+  {const ms=musScale(STR.lv);cam.position.x+=(-f.x*3.6-f.z*1.1)*ms;cam.position.z+=(-f.z*3.6+f.x*1.1)*ms;cam.position.y+=.75*ms}VM.visible=false;P.vmHid=true}
  else{if(MYAV)MYAV.g.visible=false;if(P&&P.vmHid){P.vmHid=false;if(state==='play'&&!P.drive&&!P.heli)VM.visible=true}}}
 
 buildAvatarShop();
