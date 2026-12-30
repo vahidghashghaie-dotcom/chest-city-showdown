@@ -378,6 +378,22 @@ The stronger you are, the more muscly your character looks, to you (press V for 
 
 Your whole body also grows as you get stronger, up to a maximum size at strength 300. After that you just keep getting stronger. Townspeople can be buffed too: about one in five people in town is already strong, with muscles and a bigger body. Anyone who works out at the gym gets a bit stronger each visit and says "💪 I got stronger!". Strong townspeople also take more hits. Your view also rises with your size, so when you are bigger you see the world from higher up.
 
+## Arcade
+
+Find the purple 🕹️ on the minimap. Inside the arcade, right-click a game machine to play. Press Esc or ✕ Close to go back to the city.
+
+- **⚗️ Element Clash:** tap SUMMON to get 🔥 Fire, 💧 Water, 🪨 Earth or 💨 Air. Drag one element onto another to merge them. Two the same level up; two different make a new element:
+  - 🔥+💧 = ♨️ Steam, 🔥+🪨 = 🌋 Lava, 💧+🪨 = 🌱 Plant, 💨+🔥 = ⚡ Lightning, 💨+💧 = ❄️ Ice, 💨+🪨 = 🏜️ Sand
+  - stronger combos like ⛈️ Storm, ⬛ Obsidian, 🌳 Forest, 🌨️ Blizzard, 💎 Crystal, 🌪️ Tornado and ☀️ Sun
+  - legendary 🐉 Dragon, 🦅 Phoenix, 🐙 Kraken, 🗿 Golem and 🌌 Galaxy
+
+  There are 23 elements in all. Press BATTLE to fight the other team's elements. Some elements beat others (water beats fire, for example). Each wave you win earns real game money, and the other team gets stronger.
+- **🐍 Snake:** eat apples and grow longer.
+- **🧱 Brick Breaker:** bounce the ball to break all the bricks.
+- **🐤 Sky Hop:** flap through the gaps.
+
+Every game saves your best score.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
