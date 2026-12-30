@@ -347,10 +347,10 @@ A 🏆 LEADERBOARD board stands next to the boxing ring. Right-click it to see t
 ## Heavy and mega barbells
 
 The gym has two stronger lifting stations on the benches by the back wall:
-- **🟠 Heavy barbell** (left bench): you need strength level 5. Every 10 lifts gives **+3** strength.
-- **🟣 Mega barbell** (right bench): you need strength level 10. Every 10 lifts gives **+5** strength.
+- **🟠 Heavy barbell** (left bench): you need strength level 5. Every lift gives **+3** strength.
+- **🟣 Mega barbell** (right bench): you need strength level 10. Every lift gives **+5** strength.
 
-- **🟡 Titan barbell** (the big gold one in the middle): you need strength level 20. Every 10 lifts gives **+15** strength.
+- **🟡 Titan barbell** (the big gold one in the middle): you need strength level 20. Every lift gives **+15** strength.
 
 Stand next to a bench and press L. If you aren't strong enough yet, it tells you what level you need. Anywhere else in the gym, L uses the normal weights (+1).
 
