@@ -320,7 +320,7 @@ Right-click no longer talks to people or sells to them. Press F (or T) to talk t
 
 ## Boxing ring
 
-Find the red 🥊 on the minimap and right-click the boxer coach to start a match. You box with your fists, and the health bars for you and your opponent show at the top. Nobody can die in boxing: if you'd be knocked out, the match just ends and your real health isn't touched. Win to earn prize money; each win makes the next boxer tougher. Train at the gym to punch harder.
+Find the red 🥊 on the minimap. A yellow plate on the floor on the right side of the ring starts a match: right-click it and you begin on the right side of the ring. You box with your fists, and the health bars for you and your opponent show at the top. Nobody can die in boxing: if you'd be knocked out, the match just ends and your real health isn't touched. Win to earn prize money; each win makes the next boxer tougher. Train at the gym to punch harder.
 
 ## Townspeople visit the gym and doctor
 
