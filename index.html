@@ -3993,7 +3993,7 @@ function walk(dt){if(P.sit&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Ar
  GLIDER.visible=!!P.glide;{if(P.aim&&!canScope())P.aim=false;updScope();const tf=P.aim?(AIMG[GUNS[P.cur].n]||[22])[0]:P.zoom?30:P.glide?84:P.slideT>0?82:sprint&&Math.hypot(P.vx,P.vz)>10?79:72;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}}
  if(P.gr&&!P.sit&&P.p.x>JC.x1+.6&&P.p.x<JC.x2-.6&&P.p.z>JC.z1+.6&&P.p.z<JC.z2-.6&&g>.5){P.vy=keys.Space?15:9;P.gr=false;if(keys.Space&&!P.sbT){P.sbT=1;toast('SUPER BOUNCE!','#ff4d6d')}sfx('tick')}else if(!keys.Space)P.sbT=0;
  if(ml>.1&&P.gr)P.bob+=dt*spd*1.4;
- const by=Math.sin(P.bob)*(P.slideT>0||P.mount?0:.06);P.eye=(P.eye||1.7)+(((P.down?.45:P.mount?1.7+RIDET[P.mount.kind].eye:P.slideT>0?.85:P.crouch?1.1:1.7))-(P.eye||1.7))*Math.min(1,dt*12);cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:P.eye)+by,P.p.z);updAvatarView(dt);
+ const by=Math.sin(P.bob)*(P.slideT>0||P.mount?0:.06);{const bs=P.down?1:musScale(STR.lv);P.eye=(P.eye||1.7)+(((P.down?.45:P.mount?1.7*bs+RIDET[P.mount.kind].eye:P.slideT>0?.85*bs:P.crouch?1.1*bs:1.7*bs))-(P.eye||1.7))*Math.min(1,dt*12)}cam.position.set(P.p.x,P.p.y+(P.sit?P.sit.top-P.sit.fy+.72:P.eye)+by,P.p.z);updAvatarView(dt);
  if(P.sit&&P.sitT<1){P.sitT=Math.min(1,P.sitT+dt*2.2);const k=1-Math.pow(1-P.sitT,3);cam.position.lerpVectors(P.sitA,cam.position,k);
   let dy=P.sit.yaw-P.sitY0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw=P.sitY0+dy*k;P.pitch=P.sitP0+(-.05-P.sitP0)*k}
  if(shake>0){cam.position.x+=rnd(-1,1)*shake*.3;cam.position.y+=rnd(-1,1)*shake*.3;shake=Math.max(0,shake-dt*2)}
