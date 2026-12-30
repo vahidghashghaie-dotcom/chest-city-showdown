@@ -304,8 +304,9 @@ function groundAt(x,z,fy){let g=0;const a=sgrid.get(gk(Math.floor(x/GS),Math.flo
  if(a)for(const o of a)if(x>=o.x1&&x<=o.x2&&z>=o.z1&&z<=o.z2){const h=o.pyr?o.y1-(o.y1-o.y0)*Math.min(1,Math.max(Math.abs(x-o.cx),Math.abs(z-o.cz))/o.hw):o.r?o.y0+(o.y1-o.y0)*Math.max(0,Math.min(1,(x-o.x1)/(o.x2-o.x1))):o.y;if(h<=fy+.7&&h>g)g=h}
  // you can also land on top of anything solid (roofs, walls, crates) when you come down onto it from above
  const bx=grid.get(gk(Math.floor(x/GS),Math.floor(z/GS)));if(bx&&fy>.3)for(const b of bx)if(x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2&&b.h<=fy+.15&&b.h>g)g=b.h;return g}
+const FWSWAP={real:[],ghost:[]};function removeBox(b){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);if(CURB){const j=CURB.boxes.indexOf(b);if(j>=0)CURB.boxes.splice(j,1)}for(const a of grid.values()){const k=a.indexOf(b);if(k>=0)a.splice(k,1)}}
 function addBox(x1,z1,x2,z2,h,y0=0){const b={x1,z1,x2,z2,h,y0};boxes.push(b);if(CURB)CURB.boxes.push(b);
- for(let i=Math.floor(x1/GS);i<=Math.floor(x2/GS);i++)for(let j=Math.floor(z1/GS);j<=Math.floor(z2/GS);j++){const k=gk(i,j);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(b)}}
+ for(let i=Math.floor(x1/GS);i<=Math.floor(x2/GS);i++)for(let j=Math.floor(z1/GS);j<=Math.floor(z2/GS);j++){const k=gk(i,j);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(b)}return b}
 function around(x,z,r){const out=[];for(let i=Math.floor((x-r)/GS);i<=Math.floor((x+r)/GS);i++)for(let j=Math.floor((z-r)/GS);j<=Math.floor((z+r)/GS);j++){const a=grid.get(gk(i,j));if(a)for(const b of a)out.push(b)}return out}
 function solve(p,r,fy=0){for(const b of around(p.x,p.z,r)){if(b.h<=fy+(b.rp?.95:.45)||b.y0>=fy+1.8||p.x+r<b.x1||p.x-r>b.x2||p.z+r<b.z1||p.z-r>b.z2)continue;
  const cx=Math.max(b.x1,Math.min(p.x,b.x2)),cz=Math.max(b.z1,Math.min(p.z,b.z2)),dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
@@ -561,7 +562,7 @@ function signTex(txt,bg,fg){const c=document.createElement('canvas');c.width=512
  x.strokeStyle='#1b1b2f';x.lineWidth=10;x.strokeRect(5,5,502,118);x.fillStyle=fg;x.font='bold 66px "Lilita One", Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,68);return new THREE.CanvasTexture(c)}
 function sign(txt,bg,x,y,z,ry,w=4){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:signTex(txt,bg,'#fff'),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m)}
 function gate(x,z,ry,txt,bg){pb('#ffd166',x,0,z,2.6,.06,2.6);pb('#3d4466',x-1.6*Math.cos(ry),0,z+1.6*Math.sin(ry),.15,2.6,.15);sign(txt,bg,x-1.6*Math.cos(ry),3,z+1.6*Math.sin(ry),ry,3.2)}
-const FW={cx:-38,cy:12.5,cz:141,R:9.5,ang:0,spd:Math.PI*2/30,g:null,cabs:[]},CR={cx:-12,cz:131,ang:0,g:null,horses:[]},DT={x:18,z:134,y:1,t:0,on:false,ring:null},
+const FW={cx:-38,cy:12.5,cz:150.5,R:9.5,ang:0,spd:Math.PI*2/30,g:null,cabs:[]},CR={cx:-12,cz:131,ang:0,g:null,horses:[]},DT={x:18,z:134,y:1,t:0,on:false,ring:null},
  CO={cx:44,cz:137,rx:15,rz:12,pts:[],cum:[],L:0,s0:0,s:0,run:0,on:false,cart:null,i:0};
 {BUCK=new Map();const cz0=(PK.z1+PK.z2)/2;
  pb('#efd3a0',(PK.x1+PK.x2)/2,-.04,cz0,PK.x2-PK.x1,.05,PK.z2-PK.z1);
@@ -576,9 +577,11 @@ const FW={cx:-38,cy:12.5,cz:141,R:9.5,ang:0,spd:Math.PI*2/30,g:null,cabs:[]},CR=
  stall(-26,H+11,'#ff6b6b');stall(26,H+11,'#4cc9f0');stall(-2,PK.z2-5,'#9b5de5');
  SHOPS.forEach(o=>later0.push(()=>sign(FOOD[o.shop].t,FOOD[o.shop].c,o.x,3.15,o.z,Math.PI/2,2.4)));
  // ferris wheel: frame (static) + wheel and cabins (moving)
+ const fwB0=boxes.length;
  for(const sz of[-1.7,1.7]){beam('#3d4466',FW.cx-5,0,FW.cz+sz,FW.cx,FW.cy,FW.cz+sz,.45,.45);beam('#3d4466',FW.cx+5,0,FW.cz+sz,FW.cx,FW.cy,FW.cz+sz,.45,.45);
   for(const sx of[-5,5])addBox(FW.cx+sx-.4,FW.cz+sz-.4,FW.cx+sx+.4,FW.cz+sz+.4,3)}
  beam('#ffd166',FW.cx,FW.cy,FW.cz-2,FW.cx,FW.cy,FW.cz+2,.6,.6);gate(FW.cx,FW.cz-5.5,Math.PI,'FERRIS WHEEL','#e63946');
+ {const nb=boxes.slice(fwB0),dz=141-FW.cz;for(const b of nb)removeBox(b);FWSWAP.real=nb;FWSWAP.ghost=nb.map(b=>addBox(b.x1,b.z1+dz,b.x2,b.z2+dz,b.h,b.y0))}
  // carousel base
  BK(mat('#ffd166'),new THREE.CylinderGeometry(6,6.2,.45,24).translate(CR.cx,.22,CR.cz));BK(mat('#e9c46a'),new THREE.CylinderGeometry(.5,.5,5.4,10).translate(CR.cx,2.7,CR.cz));
  addBox(CR.cx-5.4,CR.cz-5.4,CR.cx+5.4,CR.cz+5.4,1.2);gate(CR.cx,CR.cz-7.6,Math.PI,'MERRY-GO-ROUND','#9b5de5');
@@ -2935,8 +2938,8 @@ addEventListener('keydown',e=>{if(e.code!=='KeyL'||e.repeat||state!=='play'||!P|
 // ---- boxing ring: fists only, nobody dies; a knockout just ends the match
 let BOXK=null,BOX=null,BOXR=null,BOARDK=null;let BOXW=0;try{BOXW=Math.max(0,localStorage.getItem('ccs-boxw')|0)}catch(e){}
 function buildBoxing(){const a=AVSHOP,r=RIDEK,hm=MT.home;let x=null,z=null,bd=1e9;
- const okAt=(bx,bz)=>{if(Math.abs(bx)>WB-9||Math.abs(bz)>WB-9||inCineA(bx,bz,8))return false;if(Math.abs(bx-CHAP.out.x)<16&&bz>CHAP.out.z-8&&bz<CHAP.out.z+30)return false;if(Math.hypot(bx-a.x,bz-a.z)<12||Math.hypot(bx-r.x,bz-r.z)<12||Math.hypot(bx-hm.x,bz-hm.z)<12)return false;if(HOSPK&&Math.hypot(bx-HOSPK.dx,bz-HOSPK.dz)<15)return false;if(GYM&&Math.hypot(bx-GYM.x,bz-GYM.z)<14)return false;for(const r of RIDES)if(Math.hypot(bx-r.x,bz-r.z)<16)return false;
-  for(const[ox,oz]of[[0,0],[-4,-4],[4,-4],[-4,4],[4,4],[0,6],[-5,0],[5,0],[6.3,0],[6,1.6],[6,-1.6]]){if(!free(V(bx+ox,bz+oz),1.2))return false;const gy=groundAt(bx+ox,bz+oz,60);if(gy>1||gy<-.05)return false}return true};
+ const okAt=(bx,bz)=>{if(Math.abs(bx)>WB-9||Math.abs(bz)>WB-9||inCineA(bx,bz,8))return false;if(Math.abs(bx-CHAP.out.x)<16&&bz>CHAP.out.z-8&&bz<CHAP.out.z+30)return false;if(Math.hypot(bx-a.x,bz-a.z)<12||Math.hypot(bx-r.x,bz-r.z)<12||Math.hypot(bx-hm.x,bz-hm.z)<12)return false;if(HOSPK&&Math.hypot(bx-HOSPK.dx,bz-HOSPK.dz)<15)return false;if(GYM&&Math.hypot(bx-GYM.x,bz-GYM.z)<14)return false;
+  for(const[ox,oz]of[[0,0],[-4,-4],[4,-4],[-4,4],[4,4],[0,6],[-5,0],[5,0]]){if(!free(V(bx+ox,bz+oz),1.2))return false;const gy=groundAt(bx+ox,bz+oz,60);if(gy>1||gy<-.05)return false}return true};
  const cx=GYM?GYM.x:hm.x,cz=GYM?GYM.z:hm.z;for(let dx=-50;dx<=50;dx+=3)for(let dz=-50;dz<=50;dz+=3){const bx=cx+dx,bz=cz+dz,d=Math.hypot(dx,dz);if(d<bd&&okAt(bx,bz)){bd=d;x=bx;z=bz}}
  if(x===null)return;const own=!BUCK;if(own)BUCK=new Map();
  pb('#1d3557',x,0,z,7.6,.12,7.6);pb('#e63946',x,.12,z,7,.04,7);
@@ -2944,15 +2947,15 @@ function buildBoxing(){const a=AVSHOP,r=RIDEK,hm=MT.home;let x=null,z=null,bd=1e
  for(const h of[.9,1.4,1.9]){pb('#ffffff',x,h,z-3.5,7,.05,.05);pb('#ffffff',x-3.5,h,z,.05,.05,7);pb('#ffffff',x+3.5,h,z,.05,.05,7);pb('#ffffff',x-2.25,h,z+3.5,2.5,.05,.05);pb('#ffffff',x+2.25,h,z+3.5,2.5,.05,.05)}
  if(own)flush();sign('🥊 BOXING','#e63946',x,3.2,z-3.7,0,4);
  const v=person('#e63946','#8d5524',null,false);for(const arm of[v.aL,v.aR])arm.add(mesh(new THREE.SphereGeometry(.17,10,8),'#e63946',0,-.62,.05,0,false));v.g.position.set(x+1.2,0,z+4.6);v.g.rotation.y=0;S.add(v.g);
- BOXR={x,z,coach:v};{const own3=!BUCK;if(own3)BUCK=new Map();pb('#ffd166',x+5.2,0,z,1.7,.09,1.7);pb('#e9a800',x+5.2,.09,z,1.3,.02,1.3);pb('#5c4033',x+6.3,0,z,.12,1.9,.12);if(own3)flush();sign('🥊 START: right-click the yellow plate','#e9a800',x+6.3,2.05,z,-Math.PI/2,2.6)}BOXK={x:x+5.2,z,y:0,boxk:1};{const bx=x-2.2,bz=z+5;const own2=!BUCK;if(own2)BUCK=new Map();pb('#5c4033',bx-1,0,bz,.15,1.6,.15);pb('#5c4033',bx+1,0,bz,.15,1.6,.15);pb('#1b1b2f',bx,1.5,bz,2.4,1.4,.12);if(own2)flush();sign('🏆 LEADERBOARD','#ffd166',bx,2.25,bz+.08,0,2.2);BOARDK={x:bx,z:bz,y:0,lboard:1}}}
+ const sd=(free(V(x+5.2,z),1)&&free(V(x+6.3,z),.6)&&!RIDES.some(r=>Math.hypot(x+5.2-r.x,z-r.z)<9))?1:-1;BOXR={x,z,coach:v,side:sd};{const own3=!BUCK;if(own3)BUCK=new Map();pb('#ffd166',x+sd*5.2,0,z,1.7,.09,1.7);pb('#e9a800',x+sd*5.2,.09,z,1.3,.02,1.3);pb('#5c4033',x+sd*6.3,0,z,.12,1.9,.12);if(own3)flush();sign('🥊 START: right-click the yellow plate','#e9a800',x+sd*6.3,2.05,z,-sd*Math.PI/2,2.6)}BOXK={x:x+sd*5.2,z,y:0,boxk:1};{const bx=x-2.2,bz=z+5;const own2=!BUCK;if(own2)BUCK=new Map();pb('#5c4033',bx-1,0,bz,.15,1.6,.15);pb('#5c4033',bx+1,0,bz,.15,1.6,.15);pb('#1b1b2f',bx,1.5,bz,2.4,1.4,.12);if(own2)flush();sign('🏆 LEADERBOARD','#ffd166',bx,2.25,bz+.08,0,2.2);BOARDK={x:bx,z:bz,y:0,lboard:1}}}
 function boxHud(){let el=$('boxHud');if(!el){el=document.createElement('div');el.id='boxHud';el.className='card';el.style.cssText='position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:25;padding:6px 14px;font-size:17px;white-space:nowrap;pointer-events:none';document.body.appendChild(el)}
  if(!BOX||!BOX.on){el.style.display='none';return}const bar=(v,c)=>'<span style="display:inline-block;width:110px;height:12px;border:2px solid #1b1b2f;border-radius:6px;vertical-align:middle;background:#eee;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(0,v)+'%;background:'+c+'"></i></span>';
  el.innerHTML='🥊 YOU '+bar(BOX.php,'#06d6a0')+' &nbsp;vs&nbsp; '+bar(BOX.ohp/BOX.omax*100,'#e63946')+' '+(BOX.nm||'BOXER').toUpperCase();el.style.display='block'}
 function startBox(){if(!BOXR||BOX&&BOX.on)return;if(wanted){toast("You can't box while the police are after you!",'#e63946');return}if(P.drive||P.heli||P.mount)return;
  const lv=BOXW,girl=Math.random()<.5,nm=girl?pick(['Mia','Zara','Lily','Ava','Sofia','Chloe','Ruby','Maya']):pick(['Max','Leo','Jack','Ethan','Noah','Liam','Kai','Oscar']),o=person(girl?pick(['#f15bb5','#9b5de5','#e63946','#4cc9f0']):'#1b1b2f',pick(['#f1c27d','#c68642','#8d5524','#e0ac69']),null,girl);
  if(girl){const hc=pick(['#3d2314','#6f4518','#e9c46a','#b5651d','#1b1b2f','#c1440e']);o.g.add(mesh(new THREE.SphereGeometry(.56,14,8,0,Math.PI*2,0,Math.PI/2.1).rotateX(-.45),hc,0,2.6,-.05,1.04,false));const pt=mesh(new THREE.CylinderGeometry(.13,.06,.8,8),hc,0,2.4,-.62,1.04,false);pt.rotation.x=.5;o.g.add(pt,mesh(new THREE.SphereGeometry(.12,8,6),'#ffd166',0,2.72,-.52,0,false))}for(const arm of[o.aL,o.aR])arm.add(mesh(new THREE.SphereGeometry(.17,10,8),'#3a86ff',0,-.62,.05,0,false));
- o.g.position.set(BOXR.x-1.8,.16,BOXR.z);S.add(o.g);BOX={on:true,o,nm,girl,op:V(BOXR.x-1.8,BOXR.z),php:100,omax:100+lv*35,ohp:100+lv*35,odmg:7+lv*2,cool:1.5,hitT:0,end:0};
- P.p.set(BOXR.x+1.8,0,BOXR.z);P.vy=0;P.yaw=-Math.PI/2;P.pitch=0;equip(FI);banner('🥊 FIGHT!');sfx('siren');toast('🥊 Boxing vs '+nm+'! Punch with left-click or N. Nobody dies in boxing.','#ffd166');boxHud()}
+ o.g.position.set(BOXR.x-BOXR.side*1.8,.16,BOXR.z);S.add(o.g);BOX={on:true,o,nm,girl,op:V(BOXR.x-BOXR.side*1.8,BOXR.z),php:100,omax:100+lv*35,ohp:100+lv*35,odmg:7+lv*2,cool:1.5,hitT:0,end:0};
+ P.p.set(BOXR.x+BOXR.side*1.8,0,BOXR.z);P.vy=0;P.yaw=-BOXR.side*Math.PI/2;P.pitch=0;equip(FI);banner('🥊 FIGHT!');sfx('siren');toast('🥊 Boxing vs '+nm+'! Punch with left-click or N. Nobody dies in boxing.','#ffd166');boxHud()}
 function boxPunch(G,D){const b=BOX,dx=b.op.x-P.p.x,dz=b.op.z-P.p.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));
  if(d<2.4&&Math.abs(da)<1.1){b.ohp-=D;b.hitT=.15;const c=b.op.clone();c.y=1.7;spark(c,0xffffff);sfx('tick');if(b.ohp<=0)endBox(true);boxHud()}}
 function endBox(won){const b=BOX;if(!b||!b.on)return;b.on=false;S.remove(b.o.g);
@@ -3015,7 +3018,7 @@ function errandStep(e,dt){const k=e.err;if(e.hostile||e.fleeT>0||e.crim||(CHAT&&
 function npcBuff(e){try{applyMuscles(e,e.str|0,null);e.hp=Math.max(e.hp,100+(e.str|0)*.5);e.max=Math.max(e.max||100,e.hp)}catch(x){}}
 function errDone(e){if(!e.err)return;e.err=null;e.route=[];e.aL.rotation.x=e.aR.rotation.x=0;e.lL.rotation.x=e.lR.rotation.x=0;bubble(e,null)}
 {let lt=performance.now();setInterval(()=>{const n=performance.now();errandTick(Math.min(1,(n-lt)/1000));lt=n},250)}
-buildHospital();buildGym();buildBoxing();VMSLEEVE.material=mat(AVT[AVS.cur].sh);VMG.skin=AVT[AVS.cur].sk;
+buildHospital();buildGym();buildBoxing();for(const b of FWSWAP.ghost)removeBox(b);for(const b of FWSWAP.real)addBox(b.x1,b.z1,b.x2,b.z2,b.h,b.y0);FWSWAP.ghost=[];VMSLEEVE.material=mat(AVT[AVS.cur].sh);VMG.skin=AVT[AVS.cur].sk;
 addEventListener('keydown',ev=>{if(state==='play'&&ev.code==='KeyV'&&!ev.repeat&&P){P.tp=!P.tp;toast(P.tp?'👀 Behind view (V to switch back)':'👁️ First-person view','#fff')}});
 
 // mountain minimap and a tall beam over the cable-car pad so it's easy to find
