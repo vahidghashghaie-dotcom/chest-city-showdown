@@ -1655,7 +1655,7 @@ function part(geo,c,p,v,life,s0,s1,grav,o=1){if(parts.length>420)return;const m=
  m.position.copy(p);m.scale.setScalar(s0);m.rotation.set(rnd(0,6),rnd(0,6),0);S.add(m);parts.push({m,v,life,max:life,s0,s1,grav,o})}
 const rv=(a,up=0)=>new THREE.Vector3(rnd(-a,a),rnd(0,a)+up,rnd(-a,a));
 function spark(p,c){for(let k=0;k<5;k++)part(PG,c,p,rv(5,1.5),.22,.09,.02,10)}
-function boom(p,rad,dmg,byFoe){try{boomBuildings(p,rad,dmg,byFoe);if(!byFoe&&MP.peers.size)mpBoom(p,rad,dmg);if(!byFoe&&MT.mobs.length)mtBoom(p,rad,dmg);if(!byFoe)for(const u of ARMY.units){const q=u.k==='heli'?V(u.p.x,u.p.z):u.p;if(!u.dead&&flat(q,p)<rad+3&&(u.k!=='heli'||Math.abs(p.y-u.alt)<rad+3))armyHurt(u,dmg*.9)}}catch(e){}shake=Math.max(shake,byFoe?.25:.35);sfx('boom',byFoe?Math.max(.2,1-flat(p,P.p)/50):1);
+function boom(p,rad,dmg,byFoe){try{if(rad>=2.5&&Math.random()<.3&&(p.y||0)<2&&typeof startFire==='function')setTimeout(()=>startFire(p.x,p.z),200);boomBuildings(p,rad,dmg,byFoe);if(!byFoe&&MP.peers.size)mpBoom(p,rad,dmg);if(!byFoe&&MT.mobs.length)mtBoom(p,rad,dmg);if(!byFoe)for(const u of ARMY.units){const q=u.k==='heli'?V(u.p.x,u.p.z):u.p;if(!u.dead&&flat(q,p)<rad+3&&(u.k!=='heli'||Math.abs(p.y-u.alt)<rad+3))armyHurt(u,dmg*.9)}}catch(e){}shake=Math.max(shake,byFoe?.25:.35);sfx('boom',byFoe?Math.max(.2,1-flat(p,P.p)/50):1);
  for(let k=0;k<18;k++)part(PG,pick([0xffd23f,0xff8c42,0xff4d6d,0xfff3b0]),p,rv(rad*1.6,1),.5,.6,rad*.45,0,.95);
  for(let k=0;k<10;k++)part(PG,0x6b6b7a,p,rv(3,2),1,.5,1.8,-1,.6);
  if(byFoe){const d=Math.hypot(flat(p,P.p),p.y-P.p.y-1);if(d<rad)hurt(P,dmg*(1-d/rad*.6),true)}
@@ -3780,9 +3780,11 @@ function phContacts(){const b=phScreen('Contacts',phHome);for(const c of BUILTIN
  if(!PH.contacts.length)pel('p','phNote','Ask people for their phone number when you chat with them, and they will be added here!',b)}
 function phCall(num){const who=BUILTIN.concat(PH.contacts).find(c=>c.num===num);const b=phScreen(who?who.n:num,phHome);const st=pel('div','phCalling','📞 Calling '+(who?who.n:num)+'...',b);sfx('tick');
  setTimeout(()=>{if(!document.body.contains(st)||state!=='phone')return;
-  if(num==='000'||num==='911'||num==='112'){st.textContent='🚨 "000, what is your emergency? Do you need the police or an ambulance?"';
+  if(num==='000'||num==='911'||num==='112'){st.textContent='🚨 "000, what is your emergency? Do you need the police, fire brigade or an ambulance?"';
    const o=(t,fn)=>{const x=pel('button','phItem',undefined,b);pel('b',undefined,t,x);x.onclick=fn};
    const clear=()=>{[...b.querySelectorAll('.phItem')].forEach(x=>x.remove())};
+   o('🚒 Fire brigade',()=>{clear();st.textContent='🚒 Fire brigade: "Fire brigade here. Where is the fire?"';
+    o('There\'s a fire near me!',()=>{callFireTruck();b.innerHTML='';pel('div','phCalling',FIRES.length?'🚒 "We\'re on our way! Stay away from the flames."':'🚒 "We checked, but there\'s no fire right now."',b)})});
    o('🚑 Ambulance',()=>{clear();st.textContent='🚑 Ambulance: "Ambulance here. What happened?"';
     o("I'm hurt and need help!",()=>{callAmbulance('heal');b.innerHTML='';pel('div','phCalling','🚑 "Stay where you are. An ambulance is on its way to you now!"',b)});
     o('Someone is lying on the ground!',()=>{callAmbulance('bodies');b.innerHTML='';pel('div','phCalling','🚑 "Thanks for calling. We\'re sending an ambulance to help them!"',b)})});
@@ -3795,6 +3797,54 @@ function phCall(num){const who=BUILTIN.concat(PH.contacts).find(c=>c.num===num);
   const e=foes.find(f=>f.num===num);if(!e){st.textContent=who.n+" doesn't answer. Maybe they went home for the day.";return}
   st.textContent=who.n+' answered!';setTimeout(()=>{phClose();e.onCall=true;openChat(e)},500)},1500)}
 let polCallT=0;
+// ---- fires and the fire brigade (call 000)
+const FIRES=[];let FIREOV=null,TRUCK=null,FIRET=70+Math.random()*60;
+function fireFlameMat(c){return new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false})}
+function startFire(x,z,quiet){if(FIRES.length>=4||Math.abs(x)>WB-3||Math.abs(z)>WB-3)return null;for(const f of FIRES)if(Math.hypot(f.p.x-x,f.p.z-z)<6)return f;
+ const g=new THREE.Group();g.position.set(x,0,z);const fl=[];for(let k=0;k<9;k++){const a=k/9*6.28,r=k?1.1:0,m=new THREE.Mesh(new THREE.ConeGeometry(.55,2.2,7),fireFlameMat(k%3===0?0xffd60a:k%3===1?0xff7b00:0xff3d00));m.position.set(Math.cos(a)*r,1.1,Math.sin(a)*r);m.userData.ph=Math.random()*6;g.add(m);fl.push(m)}
+ const sm=[];for(let k=0;k<7;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.9,8,6),new THREE.MeshBasicMaterial({color:0x555555,transparent:true,opacity:.35,depthWrite:false}));m.userData.t=k/7;g.add(m);sm.push(m)}
+ const ch=new THREE.Mesh(new THREE.CircleGeometry(2.6,16),new THREE.MeshBasicMaterial({color:0x1b1b1b,transparent:true,opacity:.6,depthWrite:false}));ch.rotation.x=-Math.PI/2;ch.position.y=.03;g.add(ch);
+ S.add(g);const f={p:V(x,z),g,fl,sm,hp:100,r:2.4,age:0};FIRES.push(f);if(!quiet&&flat(f.p,P.p)<80)toast('🔥 A fire has started nearby! Stay away from the flames, or call 000 for the fire brigade.','#ff7b00');return f}
+function fireOut(f){const i=FIRES.indexOf(f);if(i>=0)FIRES.splice(i,1);S.remove(f.g)}
+function burnOverlay(on,k){if(!FIREOV){FIREOV=document.createElement('div');FIREOV.id='burnOv';FIREOV.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .15s;background:radial-gradient(ellipse at center,rgba(255,120,0,0) 35%,rgba(255,90,0,.55) 75%,rgba(200,30,0,.85) 100%);font-size:64px;display:flex;align-items:flex-end;justify-content:space-around';FIREOV.textContent='🔥🔥🔥🔥🔥';document.body.appendChild(FIREOV)}
+ FIREOV.style.opacity=on?(.55+Math.sin(performance.now()/90)*.2)*(k||1):0}
+function truckModel(){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(2.4,2.1,4.4),'#d00000',0,1.5,-.8,1.04),mesh(new THREE.BoxGeometry(2.3,1.8,1.8),'#d00000',0,1.35,2.25,1.04),mesh(new THREE.BoxGeometry(2.1,.7,.05),'#8ecae6',0,1.75,3.16,0,false),
+ mesh(new THREE.BoxGeometry(2.44,.22,6.3),'#f8f9fa',0,1.0,.1,0,false),mesh(new THREE.BoxGeometry(2.44,.12,6.3),'#ffd166',0,.82,.1,0,false));
+ for(const sx of[-.55,.55])g.add(mesh(new THREE.BoxGeometry(.1,.1,4.6),'#adb5bd',sx,2.75,-.6,0,false));for(let k=0;k<9;k++)g.add(mesh(new THREE.BoxGeometry(1.1,.06,.06),'#adb5bd',0,2.75,-2.8+k*.55,0,false));
+ for(const[wx,wz]of[[-1.05,2.1],[1.05,2.1],[-1.05,-.6],[1.05,-.6],[-1.05,-2.1],[1.05,-2.1]])g.add(mesh(new THREE.CylinderGeometry(.5,.5,.32,14).rotateZ(Math.PI/2),'#1b1b2f',wx,.5,wz,0,false));
+ const lr=mesh(new THREE.BoxGeometry(.6,.2,.3),'#ff2a2a',-.45,2.35,2.4,0,false),lb=mesh(new THREE.BoxGeometry(.6,.2,.3),'#3a86ff',.45,2.35,2.4,0,false);g.add(lr,lb);g.userData.lights=[lr,lb];return g}
+function callFireTruck(){if(TRUCK)return toast('🚒 The fire truck is already on its way!','#fff');let f=null,bd=1e9;for(const q of FIRES){const d=flat(q.p,P.p);if(d<bd){bd=d;f=q}}
+ if(!f)return toast('🚒 Fire brigade: "We checked, but there\'s no fire right now."','#fff');let st=null;
+ for(let k=0;k<40&&!st;k++){const a=Math.random()*6.28,r=k<30?45:24,q=V(f.p.x+Math.cos(a)*r,f.p.z+Math.sin(a)*r);if(Math.abs(q.x)>WB-4||Math.abs(q.z)>WB-4)continue;let ok=true;for(let t=0;t<=1;t+=3/r){if(!free(V(q.x+(f.p.x-q.x)*t*.8,q.z+(f.p.z-q.z)*t*.8),1.3)){ok=false;break}}if(ok)st=q}
+ if(!st)st=V(f.p.x+8,f.p.z+8);const g=truckModel();g.position.set(st.x,0,st.z);S.add(g);TRUCK={g,p:st,from:st.clone(),f,ph:'go',t:0,crew:[]};sfx('siren')}
+{let lt=performance.now(),burnTick=0;(function fl(){const n=performance.now(),dt=Math.min(.1,(n-lt)/1000);lt=n;const t=n/1000;
+ if(P&&state!=='menu'){
+  // random fires now and then, somewhere you can see
+  if(state==='play'&&!MATCH&&(FIRET-=dt)<=0){FIRET=90+Math.random()*90;if(FIRES.length<2&&!P.jail&&P.p.z<MT_.z1-10){for(let k=0;k<30;k++){const a=Math.random()*6.28,r=25+Math.random()*40,x=P.p.x+Math.cos(a)*r,z=P.p.z+Math.sin(a)*r;if(free(V(x,z),2.5)&&groundAt(x,z,20)<.3&&!WATERS.some(w=>w.d(x,z)>-2)){startFire(x,z);break}}}}
+  for(const f of FIRES){f.age+=dt;const k=Math.max(.15,f.hp/100);for(const m of f.fl){const s=(.7+Math.sin(t*9+m.userData.ph)*.25)*k;m.scale.set(k,s*1.2,k);m.position.y=1.1*s*1.2}
+   for(const m of f.sm){m.userData.t=(m.userData.t+dt*.25)%1;const u=m.userData.t;m.position.set(Math.sin(u*9+f.p.x)*.8,2+u*7,Math.cos(u*7)*.8);m.scale.setScalar((.6+u*1.6)*(.4+k*.6));m.material.opacity=.38*(1-u)*k}
+   if(f.age>240)f.hp-=dt*4;
+   for(const e of foes){if(!e.calm||e.dead)continue;if(flat(e.p,f.p)<7&&!(e.fleeT>0)){e.fleeT=4;if(Math.random()<.3)bubble(e,pick(['🔥 FIRE!','Help! Fire!','Run!']));setTimeout(()=>bubble(e,null),2500)}}}
+  for(let i=FIRES.length-1;i>=0;i--)if(FIRES[i].hp<=0)fireOut(FIRES[i]);
+  // getting burnt
+  let nearF=false;for(const f of FIRES)if(flat(P.p,f.p)<f.r*Math.max(.4,f.hp/100)+.7&&P.p.y<3&&!P.drive&&!P.heli)nearF=true;
+  if(nearF&&state==='play'){if(!(P.burnT>0))toast('🔥 You\'re on fire! Get away from the flames, or jump in water!','#ff3d00');P.burnT=3}
+  if(P.swim&&P.burnT>0){P.burnT=0;toast('💦 The water put out the flames!','#4cc9f0')}
+  if(P.burnT>0&&state==='play'){P.burnT-=dt;burnTick-=dt;if(burnTick<=0){burnTick=.45;hurt(P,nearF?7:4,true)}burnOverlay(true,nearF?1:.65)}else burnOverlay(false);
+  // fire truck
+  const T=TRUCK;if(T){T.t+=dt;const L=T.g.userData.lights,on=Math.floor(T.t*6)%2;L[0].visible=!!on;L[1].visible=!on;
+   const tgt=T.ph==='go'?T.f.p:T.from,dx=tgt.x-T.p.x,dz=tgt.z-T.p.z,d=Math.hypot(dx,dz)||1;
+   if(T.ph==='go'){if(d>7){const sp=Math.min(15,d*1.4);T.p.x+=dx/d*sp*dt;T.p.z+=dz/d*sp*dt;T.g.rotation.y=Math.atan2(dx,dz)}else{T.ph='spray';T.t=0;
+     for(let k=0;k<3;k++){const v=person('#e9c46a',pick(['#f1c27d','#c68642','#8d5524','#e0ac69']),'#d00000',false);const a=Math.atan2(dx,dz)+(k-1)*.7,px=T.f.p.x-Math.sin(a)*4.2,pz=T.f.p.z-Math.cos(a)*4.2;v.g.position.set(px,0,pz);v.g.rotation.y=Math.atan2(T.f.p.x-px,T.f.p.z-pz);
+      for(const sx of[-.32,.32])v.g.add(mesh(new THREE.BoxGeometry(.05,.07,.02),'#f8f9fa',sx,1.6,.3,0,false));v.aR.rotation.x=v.aL.rotation.x=-1.3;S.add(v.g);
+      const sp2=[];for(let q=0;q<10;q++){const m=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),new THREE.MeshBasicMaterial({color:0x8ecae6,transparent:true,opacity:.85}));m.userData.u=q/10;S.add(m);sp2.push(m)}T.crew.push({v,sp:sp2,x:px,z:pz})}
+     toast('🚒 Firefighters: "Stand back! We\'ll put this fire out!"','#ff7b00')}}
+   else if(T.ph==='spray'){for(const c of T.crew)for(const m of c.sp){m.userData.u=(m.userData.u+dt*1.6)%1;const u=m.userData.u;m.position.set(c.x+(T.f.p.x-c.x)*u,1.5+Math.sin(u*Math.PI)*1.6-u*.9,c.z+(T.f.p.z-c.z)*u)}
+    T.f.hp-=dt*22;if(T.f.hp<=0||!FIRES.includes(T.f)){if(FIRES.includes(T.f))fireOut(T.f);T.ph='pack';T.t=0;toast('🚒 Firefighters: "The fire is out! Everyone is safe."','#06d6a0');sfx('chest')}}
+   else if(T.ph==='pack'){if(T.t>2.5){for(const c of T.crew){S.remove(c.v.g);for(const m of c.sp)S.remove(m)}T.crew=[];T.ph='leave'}}
+   else{if(d>2){T.p.x+=dx/d*15*dt;T.p.z+=dz/d*15*dt;T.g.rotation.y=Math.atan2(dx,dz)}else{S.remove(T.g);TRUCK=null}}
+   if(TRUCK)T.g.position.set(T.p.x,0,T.p.z)}}
+ requestAnimationFrame(fl)})()}
 // ---- ambulance (call 000): drives to you, heals you for free, or takes away people lying on the ground
 let AMB=null;
 function ambModel(){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(2.2,2.1,3.4),'#ffffff',0,1.45,-.6,1.04),mesh(new THREE.BoxGeometry(2.1,1.5,1.5),'#ffffff',0,1.15,1.75,1.04),mesh(new THREE.BoxGeometry(1.9,.6,.05),'#8ecae6',0,1.55,2.51,0,false),

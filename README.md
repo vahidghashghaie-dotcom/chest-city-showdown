@@ -405,6 +405,14 @@ Stand next to water and press F to jump in and swim. Press F again to climb out.
 - People no longer have noses, in all three looks (Hero style, Realistic and Cartoon).
 - The shotgun no longer aims. The pistol, rifle and bazooka still aim with right-click.
 
+## Fires and the fire brigade
+
+Fires sometimes break out around the city, and rocket or bazooka explosions can start them too. People run away shouting "FIRE!".
+
+If you get too close, you catch fire. The screen glows orange with flames and you keep burning for a few seconds after you step away. Jumping into water puts you out.
+
+Call 000 on your phone and choose 🚒 Fire brigade. A fire truck drives over with flashing lights, firefighters in helmets spray water on the fire until it's out, and then they drive away.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
