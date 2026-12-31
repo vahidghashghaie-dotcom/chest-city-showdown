@@ -387,12 +387,18 @@ Find the purple 🕹️ on the minimap. Inside the arcade, right-click a game ma
   - stronger combos like ⛈️ Storm, ⬛ Obsidian, 🌳 Forest, 🌨️ Blizzard, 💎 Crystal, 🌪️ Tornado and ☀️ Sun
   - legendary 🐉 Dragon, 🦅 Phoenix, 🐙 Kraken, 🗿 Golem and 🌌 Galaxy
 
+  Every element is its own original creature, like Flamepup, Bubblefin, Pebblor, Puffwisp, Zappix, Frostbit, Treebeast, Yetiflake, Solaris and Cosmo. Level-ups add stars and a glow, and the other team's creatures have angry faces.
+
   There are 23 elements in all. Press BATTLE to fight the other team's elements. Some elements beat others (water beats fire, for example). Each wave you win earns real game money, and the other team gets stronger.
 - **🐍 Snake:** eat apples and grow longer.
 - **🧱 Brick Breaker:** bounce the ball to break all the bricks.
 - **🐤 Sky Hop:** flap through the gaps.
 
 Every game saves your best score.
+
+## Swim with F
+
+Stand next to water and press F to jump in and swim. Press F again to climb out.
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
