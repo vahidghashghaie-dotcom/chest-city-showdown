@@ -400,6 +400,11 @@ Every game saves your best score.
 
 Stand next to water and press F to jump in and swim. Press F again to climb out.
 
+## Small changes
+
+- People no longer have noses, in all three looks (Hero style, Realistic and Cartoon).
+- The shotgun no longer aims. The pistol, rifle and bazooka still aim with right-click.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
