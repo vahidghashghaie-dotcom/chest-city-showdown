@@ -421,6 +421,10 @@ When a player is down, everyone sees them lying on the ground with their name ta
 
 When you are revived or healed, other players now see you standing and walking on two legs straight away. The game always sends whether you are down, so an old "down" can't get stuck.
 
+## Escaping jail
+
+If you get out of the jail building before your time is up, you're free: the IN JAIL timer goes away and other players see you as playing again.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 

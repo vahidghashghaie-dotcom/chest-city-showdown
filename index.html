@@ -1946,7 +1946,7 @@ function arrestPlayer(){if(P.jail)return;if(P.heli){const h=P.heli;h.alt=0;h.g.p
  $('hurt').style.opacity=.9;setTimeout(()=>$('hurt').style.opacity=0,300);sfx('siren');banner('BUSTED!');toast('You are in jail for '+secs+' seconds','#6c757d')}
 function updJail(dt){for(const e of PRIS){e.wt-=dt;if(e.wt<=0){e.wt=rnd(2,5);e.dest=cellSpot();}const ex=e.dest?e.dest.x-e.p.x:0,ez=e.dest?e.dest.z-e.p.z:0,el=Math.hypot(ex,ez);
   if(el>.3){e.yaw=Math.atan2(ex,ez);e.p.x+=ex/el*1.5*dt;e.p.z+=ez/el*1.5*dt;e.walk+=dt*6}const sw=el>.3?Math.sin(e.walk)*.5:0;e.lL.rotation.x=sw;e.lR.rotation.x=-sw;e.g.position.copy(e.p);e.g.rotation.y=e.yaw}
- const jb=$('jailbox');if(P.jail){P.jail-=dt;jb.style.display='block';jb.textContent='IN JAIL · free in '+Math.ceil(Math.max(0,P.jail))+'s';
+ const jb=$('jailbox');if(P.jail&&!inJailA(P.p.x,P.p.z,1.5)){P.jail=0;jb.style.display='none';MP.last='';sfx('chest');banner('ESCAPED!');toast('🏃 You escaped from jail! You are free now.','#8bea8e')}if(P.jail){P.jail-=dt;jb.style.display='block';jb.textContent='IN JAIL · free in '+Math.ceil(Math.max(0,P.jail))+'s';
   if(P.jail<=0){P.jail=0;P.p.set(0,0,JS.z2+2.5);P.yaw=0;jb.style.display='none';toast('You are free! Play fair: let them shoot first.','#8bea8e')}}else jb.style.display='none'}
 function copAt(p){for(const c of COPS)if(flat(p,c.p)<.75&&p.y<3.05)return c;return null}
 function npcAt(p){return copAt(p)||animalAt(p)}
