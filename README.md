@@ -417,6 +417,10 @@ Call 000 on your phone and choose 🚒 Fire brigade. A fire truck drives over wi
 
 When a player is down, everyone sees them lying on the ground with their name tag over them. When they're revived (by a medkit, the ambulance or their spouse), everyone sees them stand back up with a green sparkle and the message "💪 (name) is back up!". If nobody saves them in time and they come back to life at home, everyone sees them appear there and the message "🔄 (name) came back to life at home!".
 
+## Standing back up in multiplayer
+
+When you are revived or healed, other players now see you standing and walking on two legs straight away. The game always sends whether you are down, so an old "down" can't get stuck.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
