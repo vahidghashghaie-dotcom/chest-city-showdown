@@ -4189,7 +4189,9 @@ function drive(dt){const c=P.drive;let th=(keys.KeyW||keys.ArrowUp?1:0)-(keys.Ke
  sun.position.set(c.p.x+25,50,c.p.z+15);sun.target.position.set(c.p.x,0,c.p.z);
  if(eng){eng.o.frequency.value=45+Math.abs(c.spd)*5;eng.g.gain.value=muted?0:.05}}
 // ---------- update
-function update(dt){
+// one-time money refund for twtghi (after the revive bug), given only once
+function refundOnce(){if(!P||state!=='play'||refundOnce.done)return;refundOnce.done=1;try{if((MP.me.n||'').toLowerCase()!=='twtghi'||localStorage.getItem('ccs-refund1'))return;localStorage.setItem('ccs-refund1','1');P.coins=(P.coins|0)+109987;save();toast('💰 Your $109,987 is back! (one time only)','#06d6a0')}catch(e){}}
+function update(dt){refundOnce();
  if(P.watch&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||(SL.id!==null&&Math.hypot(SL.x,SL.y)>.4)))stopAct();
  {const hin=P.drive||P.jail||P.heli||P.p.y>2?null:HOUSES.find(h=>Math.abs(P.p.x-h.x)<3.8&&Math.abs(P.p.z-h.z)<3.8);
   if(hin&&P.inHouse!==hin&&hin===MYH){P.inHouse=hin;toast(pick(['Welcome home!','Home sweet home!']),'#06d6a0')}
