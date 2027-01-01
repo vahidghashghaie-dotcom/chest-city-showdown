@@ -413,6 +413,10 @@ If you get too close, you catch fire. The screen glows orange with flames and yo
 
 Call 000 on your phone and choose 🚒 Fire brigade. A fire truck drives over with flashing lights, firefighters in helmets spray water on the fire until it's out, and then they drive away.
 
+## Getting back up (multiplayer)
+
+When a player is down, everyone sees them lying on the ground with their name tag over them. When they're revived (by a medkit, the ambulance or their spouse), everyone sees them stand back up with a green sparkle and the message "💪 (name) is back up!".
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
