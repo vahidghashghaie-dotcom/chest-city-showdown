@@ -425,6 +425,10 @@ When you are revived or healed, other players now see you standing and walking o
 
 If you get out of the jail building before your time is up, you're free: the IN JAIL timer goes away and other players see you as playing again.
 
+## Knocking with G
+
+Stand at a door and press G (or N) to knock. Away from doors, G is still the laser. Friends nearby hear your knock, and if you're home they're told someone is at your door.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
