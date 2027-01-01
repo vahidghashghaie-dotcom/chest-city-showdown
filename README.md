@@ -376,7 +376,7 @@ The stronger you are, the more muscly your character looks, to you (press V for 
 - Strength 50+: a 4-pack
 - Strength 100+: a 6-pack and big bulging arms
 
-Your whole body also grows as you get stronger, up to a maximum size at strength 300. After that you just keep getting stronger. Townspeople can be buffed too: about one in five people in town is already strong, with muscles and a bigger body. Anyone who works out at the gym gets a bit stronger each visit and says "💪 I got stronger!". Strong townspeople also take more hits. Your view also rises with your size, so when you are bigger you see the world from higher up.
+Other players see your muscles too, even on dark outfits like the ninja suit, and strong players show their strength on their name tag (for example "💪 1825"). Your whole body also grows as you get stronger, up to a maximum size at strength 300. After that you just keep getting stronger. Townspeople can be buffed too: about one in five people in town is already strong, with muscles and a bigger body. Anyone who works out at the gym gets a bit stronger each visit and says "💪 I got stronger!". Strong townspeople also take more hits. Your view also rises with your size, so when you are bigger you see the world from higher up.
 
 ## Arcade
 
@@ -415,7 +415,7 @@ Call 000 on your phone and choose 🚒 Fire brigade. A fire truck drives over wi
 
 ## Getting back up (multiplayer)
 
-When a player is down, everyone sees them lying on the ground with their name tag over them. When they're revived (by a medkit, the ambulance or their spouse), everyone sees them stand back up with a green sparkle and the message "💪 (name) is back up!".
+When a player is down, everyone sees them lying on the ground with their name tag over them. When they're revived (by a medkit, the ambulance or their spouse), everyone sees them stand back up with a green sparkle and the message "💪 (name) is back up!". If nobody saves them in time and they come back to life at home, everyone sees them appear there and the message "🔄 (name) came back to life at home!".
 
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
