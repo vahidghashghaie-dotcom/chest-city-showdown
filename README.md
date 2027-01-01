@@ -429,6 +429,14 @@ If you get out of the jail building before your time is up, you're free: the IN 
 
 Stand at a door and press G (or N) to knock. Away from doors, G is still the laser. Friends nearby hear your knock, and if you're home they're told someone is at your door.
 
+## Rich Hills and homes for sale
+
+Walk west from the suburbs along the middle road, through the golden gate, into Rich Hills. It has six mansions and big houses. Rich people live in some of them, and the rest are for sale. Four suburb houses are also for sale.
+
+- Prices: suburb house $25,000, big house $80,000, mansion $250,000. Buy at the FOR SALE sign out the front.
+- Homes for sale are open houses, so you can look inside without getting in trouble.
+- At your own home's sign you can let other players live with you. They can come in without getting wanted. Anyone else who walks in is breaking in.
+
 ## Copyright
 © 2026 Rohan. All rights reserved. Not for reuse.
 
