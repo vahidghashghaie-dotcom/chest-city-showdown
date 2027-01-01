@@ -344,19 +344,25 @@ function buildRich(){{const e=boxes.find(b=>b.x1===-WB&&b.x2===-WB+1.2&&b.z1===-
   [-174,-1,'big',true,'Maple Villa',''],[-202,-1,'mansion',false,'Opal Palace','Lady Opal'],[-230,-1,'mansion',true,'Golden Crest Mansion','']];
  L.forEach(([cx,s,kind,sale,name,rich],k)=>{const id='e'+k,M=kind==='mansion',W=M?20:14,D=M?16:12,zf=s*(M?22:20),zb=zf+s*D,zc=(zf+zb)/2;
   const x1=cx-W/2,x2=cx+W/2,za=Math.min(zf,zb),zz=Math.max(zf,zb),wall=mat(M?'#f8f4e3':'#fde2c8'),trim=mat(M?'#ffd166':'#ffffff'),t=.4,DH=3.4,FH=4.4;
-  // walls of the ground floor (front has a wide door)
-  const fz1=zf-t/2,fz2=zf+t/2;slab(x1,fz1,cx-1.6,fz2,0,FH,wall);slab(cx+1.6,fz1,x2,fz2,0,FH,wall);slab(cx-1.6,fz1,cx+1.6,fz2,DH,FH,wall);
-  slab(x1,zb-t/2,x2,zb+t/2,0,FH,wall);slab(x1-t/2,za,x1+t/2,zz,0,FH,wall);slab(x2-t/2,za,x2+t/2,zz,0,FH,wall);
-  slab(x1-.3,za-.3,x2+.3,zz+.3,FH,FH+.35,trim);
-  // upper floors (outside only), windows and roof
-  const up=M?[[W-.6,D-.6,FH+.35,3.8],[W-4,D-4,FH+4.15,3.6]]:[[W-.6,D-.6,FH+.35,3.6]];
-  for(const[w,d,y,h]of up){pb(M?'#f8f4e3':'#fde2c8',cx,y,zc,w,h,d);pb(M?'#ffd166':'#ffffff',cx,y+h-.25,zc,w+.5,.3,d+.5);
-   const n=Math.floor(w/3.2);for(let i=0;i<n;i++){const wx=cx-w/2+1.6+i*(w-3.2)/Math.max(1,n-1);pb('#5aa9e6',wx,y+.9,zc-s*(d/2+.03),1.3,1.8,.06);pb('#ffffff',wx,y+.8,zc-s*(d/2+.06),1.6,.15,.1)}}
-  const topY=up[up.length-1][2]+up[up.length-1][3];
-  if(M){BK(mat('#ffd166'),new THREE.SphereGeometry(2.6,16,10,0,Math.PI*2,0,Math.PI/2).translate(cx,topY,zc));pb('#ffd166',cx,topY+2.5,zc,.2,1.4,.2)}
-  else BK(mat('#b5483b'),new THREE.ConeGeometry(Math.hypot(W,D)/2+.4,4,4,1).rotateY(Math.PI/4).scale(W/Math.hypot(W,D)*1.42,1,D/Math.hypot(W,D)*1.42).translate(cx,topY+2,zc));
-  // ground floor windows beside the door
-  for(const wx of[cx-W/2+2.4,cx-4.2,cx+4.2,cx+W/2-2.4])if(Math.abs(wx-cx)>2.6)pb('#5aa9e6',wx,1.2,zf-s*.23,1.5,1.8,.06);
+  // real floors: walls go all the way up, with stairs inside to every floor and a roof you can stand on
+  const NF=M?3:2,TOP=NF*FH,x1i=x1+t/2,x2i=x2-t/2,zai=za+t/2,zzi=zz-t/2;
+  const fz1=zf-t/2,fz2=zf+t/2;slab(x1,fz1,cx-1.6,fz2,0,TOP,wall);slab(cx+1.6,fz1,x2,fz2,0,TOP,wall);slab(cx-1.6,fz1,cx+1.6,fz2,DH,TOP,wall);
+  slab(x1,zb-t/2,x2,zb+t/2,0,TOP,wall);slab(x1-t/2,za,x1+t/2,zz,0,TOP,wall);slab(x2-t/2,za,x2+t/2,zz,0,TOP,wall);
+  const L=7.2,xa=x1i+.3,xb=xa+L,fm=mat(M?'#f1e9da':'#e0c9a6'),strip=k=>{const z1=s>0?zzi-2.4-k*2.3:zai+.3+k*2.3;return[z1,z1+2.1]};
+  slab(x1i,zai,x2i,zzi,0,.04,fm,false);
+  // each flight of stairs has its own strip, so from the top of one you walk round to the start of the next
+  for(let k=1;k<NF;k++){const y=k*FH,[h1,h2]=strip(k-1);for(const[a,b,c,e]of[[x1i,zai,x2i,h1],[x1i,h2,x2i,zzi],[x1i,h1,xa,h2],[xb,h1,x2i,h2]])if(c-a>.05&&e-b>.05){slab(a,b,c,e,y-.3,y,fm);addSurf({x1:a,z1:b,x2:c,z2:e,y})}}
+  for(let k=0;k<NF-1;k++){const y=k*FH,ang=Math.atan2(FH,L),[zs1,zs2]=strip(k);BK(mat('#8d6e63'),new THREE.BoxGeometry(Math.hypot(L,FH),.3,2.1).rotateZ(ang).translate((xa+xb)/2,y+FH/2-.17,(zs1+zs2)/2));
+   for(let i=0;i<10;i++)BK(mat('#6d4c41'),new THREE.BoxGeometry(.12,.06,2.1).translate(xa+L*(i+.5)/10,y+FH*(i+.5)/10+.03,(zs1+zs2)/2));
+   addSurf({r:1,x1:xa,x2:xb,z1:zs1,z2:zs2,y0:y,y1:y+FH});for(let i=0;i<6;i++){const h=y+FH*i/6;addBox(xa+L*i/6,zs1,xa+L*(i+1)/6,zs2,h,h-1.2);boxes[boxes.length-1].rp=1}
+   // railing along the stair hole upstairs
+   const ry=y+FH,ez=s>0?zs1:zs2;pb('#ffd166',(xa+xb-.6)/2,ry+.95,ez,L-.6,.08,.08);for(let i=0;i<=6;i++)pb('#ffd166',xa+(L-.6)*i/6,ry,ez,.06,1,.06);addBox(xa,ez-.1,xb-.6,ez+.1,ry+1,ry)}
+  slab(x1-.3,za-.3,x2+.3,zz+.3,TOP,TOP+.35,trim);addSurf({x1:x1-.3,z1:za-.3,x2:x2+.3,z2:zz+.3,y:TOP+.35});
+  // gold trim lines and windows on every floor, front and back
+  for(let k=0;k<NF;k++){const y=k*FH;if(k)pb(M?'#ffd166':'#ffffff',cx,y-.2,zc,W+.25,.22,D+.25);
+   const n=Math.floor(W/3.4);for(let i=0;i<n;i++){const wx=cx-W/2+1.7+i*(W-3.4)/Math.max(1,n-1);if(k===0&&Math.abs(wx-cx)<2.6)continue;for(const fs of[-1,1]){const zw=zc+fs*s*(D/2+.03);pb('#5aa9e6',wx,y+1.1,zw,1.3,1.8,.06);pb('#ffffff',wx,y+1,zw+fs*s*.03,1.6,.15,.1)}}}
+  if(M){BK(mat('#ffd166'),new THREE.SphereGeometry(2.6,16,10,0,Math.PI*2,0,Math.PI/2).translate(cx+W/4,TOP+.35,zc));pb('#ffd166',cx+W/4,TOP+2.9,zc,.2,1.4,.2)}
+  else BK(mat('#b5483b'),new THREE.ConeGeometry(Math.hypot(W,D)/2+.4,4,4,1).rotateY(Math.PI/4).scale(W/Math.hypot(W,D)*1.42,1,D/Math.hypot(W,D)*1.42).translate(cx,TOP+.35+2,zc));
   // porch with columns (mansions), steps, golden door frame
   if(M){const pz=zf-s*2.4;pb('#ffffff',cx,FH,pz+s*1.2,9,.3,2.6);for(const dx of[-4,-1.8,1.8,4]){BK(mat('#ffffff'),new THREE.CylinderGeometry(.32,.38,FH,12).translate(cx+dx,FH/2,pz));addBox(cx+dx-.35,pz-.35,cx+dx+.35,pz+.35,FH)}}
   pb('#e9ecef',cx,0,zf-s*.9,4.6,.14,1.4);pb('#ffd166',cx-1.7,0,zf-s*.25,.22,DH,.2);pb('#ffd166',cx+1.7,0,zf-s*.25,.22,DH,.2);pb('#ffd166',cx,DH,zf-s*.25,3.6,.22,.2);
@@ -367,14 +373,14 @@ function buildRich(){{const e=boxes.find(b=>b.x1===-WB&&b.x2===-WB+1.2&&b.z1===-
   const px=cx-(M?6:4.2),pz=s*13;pb('#ffffff',px,0,pz,M?6.6:5,.12,M?4.6:3.6);pb(bmat('#3fa7f5'),px,.12,pz,M?6:4.4,.02,M?4:3);
   for(const sg of[-1,1])if(!(cx+sg*14>X2-1))slab(cx+sg*14-.5,Math.min(s*6,s*56),cx+sg*14+.5,Math.max(s*6,s*56),0,1.3,hg);
   palm(cx-W/2-1.2,s*9);palm(cx+W/2+1.2,s*9);
-  // inside: marble floor, chandelier and fancy furniture
-  const ix1=x1+.5,ix2=x2-.5,iz1=za+.5,iz2=zz-.5,bk=zb-s*1.2;pb('#f1e9da',cx,.03,zc,W-.5,.02,D-.5);pb(M?'#9d0208':'#3d5a80',cx,.05,zc,W*.45,.02,D*.4);
-  BK(mat('#ffd166'),new THREE.SphereGeometry(.45,12,8).translate(cx,FH-.7,zc));BK(bmat('#fff3b0'),new THREE.SphereGeometry(.28,10,8).translate(cx,FH-1.1,zc));pb('#ffd166',cx,FH-.6,zc,.06,.6,.06);
-  sofa(cx-3,bk,0,-s);sofa(cx+3,bk,0,-s);tvset(ix2-.3,zc,0,-1);table(cx,zc+s*.5,0);bed(ix1+1.3,bk,0,-s);if(M){bed(ix1+1.3,zc-s*1.5,0,-s);table(cx+5,zc-s*2,0)}
-  lamp(ix1+.4,zf+s*.9,0);lamp(ix2-.4,zf+s*.9,0);plant(ix1+.4,bk,0);plant(ix2-.4,bk,0);
-  // money safe (rich!)
-  pb('#495057',ix2-.6,0,bk,.9,1,.8);pb('#ffd166',ix2-.6,.45,bk-s*.41,.2,.2,.04);
-  const pr={id,kind,sale,name,rich,cx,s,zf,box:{x1:ix1,x2:ix2,z1:iz1,z2:iz2}};PROPS[id]=pr;EST.push(pr);
+  // furniture on every floor (kept away from the stairs at the back left), with a chandelier in each room
+  const ix1=x1i+.2,ix2=x2i-.2,fr=zf+s*1.3,mid=zc-s*.6;
+  for(let k=0;k<NF;k++){const y=k*FH;BK(mat('#ffd166'),new THREE.SphereGeometry(.4,12,8).translate(cx+2,y+FH-.75,zc));BK(bmat('#fff3b0'),new THREE.SphereGeometry(.25,10,8).translate(cx+2,y+FH-1.1,zc));
+   pb(k===0?(M?'#9d0208':'#3d5a80'):k===1?'#2a9d8f':'#7b2cbf',cx+2,y+.05,mid,W*.4,.02,D*.3);lamp(ix2-.4,fr,y);plant(ix1+.4,fr,y);
+   if(k===0){sofa(cx+1,mid+s*1.4,y,s);sofa(cx+5,mid+s*1.4,y,s);tvset(ix2-.3,mid,y,-1);table(cx-2.5,fr+s*.6,y);pb('#495057',ix2-.6,y,zb-s*.9,.9,1,.8);pb('#ffd166',ix2-.6,y+.45,zb-s*1.31,.2,.2,.04)}
+   else if(k===1){bed(cx-3,fr,y,s);bed(cx+3.5,fr,y,s);tvset(ix2-.3,mid,y,-1);lamp(cx,fr,y)}
+   else{bed(cx-3,fr,y,s);table(cx+4,mid,y);tvset(ix2-.3,mid,y,-1);sofa(cx+4,fr,y,s)}}
+  const pr={id,kind,sale,name,rich,cx,s,zf,top:TOP,box:{x1:x1i,x2:x2i,z1:zai,z2:zzi}};PROPS[id]=pr;EST.push(pr);
   const sx=cx+4,sz=s*5.4;pb('#8b5a2b',sx,0,sz,.18,2.2,.18);HSK.push({x:sx,z:s*4.6,y:0,hsale:id});pr.sign=[sx,2.6,sz,s>0?Math.PI:0]});
  // path from the suburb road out to Rich Hills, with a sign
  flush();
@@ -392,7 +398,7 @@ function updRichPeople(dt){for(const r of RICHP){const v=r.v,show=!ownsHome(r.pr
 // walking into a Rich Hills home
 let RHT=0;
 function updRich(dt){updRichPeople(dt);if((RHT-=dt)<=0){RHT=1;homeRefresh()}
- if(!P||P.drive||P.jail||P.heli||P.p.y>2){return}let e=null;for(const pr of EST){const b=pr.box;if(P.p.x>b.x1&&P.p.x<b.x2&&P.p.z>b.z1&&P.p.z<b.z2){e=pr;break}}
+ if(!P||P.drive||P.jail||P.heli){return}let e=null;for(const pr of EST){const b=pr.box;if(P.p.x>b.x1&&P.p.x<b.x2&&P.p.z>b.z1&&P.p.z<b.z2&&(P.p.y||0)<pr.top){e=pr;break}}
  if(e&&P.inEst!==e){P.inEst=e;const w=homeWelcome(e.id);if(w)toast(w,'#06d6a0');else{const o=homePeer(e.id);crime(1,o?"You broke into "+(mpClean(o.st.n)||'a player')+"'s house!":"You broke into "+e.rich+"'s house!");if(COPS.length<9&&!COPS.some(c=>flat(c.p,P.p)<45))spawnCop(V(-166,e.s*2))}}
  else if(!e)P.inEst=null}
 // the FOR SALE / owner menu

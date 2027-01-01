@@ -435,6 +435,7 @@ Walk west from the suburbs along the middle road, through the golden gate, into 
 
 - Prices: suburb house $25,000, big house $80,000, mansion $250,000. Buy at the FOR SALE sign out the front.
 - Homes for sale are open houses, so you can look inside without getting in trouble.
+- Mansions have 3 real floors and big houses have 2, with stairs inside and a flat roof you can stand on.
 - At your own home's sign you can let other players live with you. They can come in without getting wanted. Anyone else who walks in is breaking in.
 
 ## Copyright
